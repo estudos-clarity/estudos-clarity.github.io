@@ -474,7 +474,192 @@ body .hero h1 em{font-weight:700}
   .hero .pf select{padding:5px 9px;font-size:.92rem}
 }
 @media (min-width:2000px) and (min-height:1200px){html{font-size:18px}}
-</style>
+
+/* ---------- botões OT / OPB e opções de cada caixa ---------- */
+.modo{margin-left:auto;display:flex;gap:10px}
+.modo button{all:unset;box-sizing:border-box;cursor:pointer;min-width:150px;text-align:center;padding:7px 20px;border:2px solid var(--line);border-radius:6px;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.35rem;font-weight:700;letter-spacing:.14em;color:var(--muted)}
+.modo button:hover{border-color:var(--gold);color:var(--gold)}
+.modo button.on{border-color:var(--gold);background:var(--gold);color:#0b0a0a}
+.modo button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tbtns.sub{margin-top:8px}
+.tbtns.inl{align-items:center}.tbtns.inl .tbtn{padding-left:6px;padding-right:6px}.tbtns.inl .arr{color:var(--gold);font-size:1.2rem;padding:0 2px}
+@media (min-width:1300px) and (min-height:700px){.cf{gap:10px;overflow-y:auto}.cf>*:not(.grow){flex-shrink:0}.cf .fl.grow textarea,.cf textarea#c-ctx{min-height:90px}}
+/* linha acima do título em letra de forma (sem a cursiva) */
+.hero .script,body.noir .hero .script{font-family:"Jost",system-ui,sans-serif!important;font-size:1.05rem!important;font-weight:400;letter-spacing:.24em;text-transform:uppercase;line-height:1.3}
+/* ---------- ORIGENS ---------- */
+.modo button{min-width:0;padding:5px 12px;font-size:1.08rem;letter-spacing:.1em}
+.modo{gap:6px}
+.filters{gap:8px 12px!important}
+.filters .chip{padding:4px 10px;font-size:.92rem}
+.filters .seg button{padding:5px 10px;font-size:.92rem}
+.filters .fgrp>label{letter-spacing:.14em}
+.filters .totp{padding:4px 10px;gap:6px;font-size:.85rem}
+.filters .totp b{font-size:1.25rem}
+body[data-modo="orig"] #carregar .h2act small{display:none}
+.og-top{display:flex;gap:10px 26px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.og-top .og-dt input{width:200px}
+.og-h{margin-left:auto;max-width:44ch}
+.og{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.og-c{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--panel2);min-width:0;min-height:0}
+.og-p{position:relative;aspect-ratio:16/9;border:1px dashed var(--gold);border-radius:4px;display:grid;place-items:center;text-align:center;cursor:pointer;color:var(--muted);font-size:.85rem;background:var(--gold-t);overflow:hidden;line-height:1.4}
+.og-p b{display:block;color:var(--gold);font-size:1.05rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.og-p:hover,.og-p.over{border-color:var(--sky)}
+.og-p.has{border-style:solid;border-color:var(--line);cursor:default;background:var(--bg)}
+.og-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.og-x{position:absolute;top:5px;right:5px;border:0;border-radius:6px;background:rgba(5,5,5,.75);color:#fff;font-size:.9rem;padding:3px 9px;cursor:pointer}
+.og-r{display:flex;gap:4px;flex-wrap:wrap}
+.og-b{all:unset;box-sizing:border-box;flex:1 1 0;text-align:center;cursor:pointer;border:1px solid var(--line);border-radius:3px;padding:4px 6px;font-size:.82rem;color:var(--muted);white-space:nowrap}
+.og-b:hover{border-color:var(--gold);color:var(--fg)}
+.og-b:focus-visible{outline:2px solid var(--gold)}
+.og-b.on{border-color:var(--tc,var(--gold));color:var(--tc,var(--gold));background:var(--tt,var(--gold-t));box-shadow:inset 0 0 0 1px var(--tc,var(--gold))}
+.og-resp-resp,.og-teste-sim{--tc:var(--ok);--tt:var(--ok-t)}
+.og-resp-falhou{--tc:var(--warn);--tt:var(--warn-t)}
+.og-t .og-b{font-size:.95rem;font-weight:500;letter-spacing:.06em;padding:5px 6px}
+.og-r.inl{align-items:center;flex-wrap:nowrap}.og-r.inl .og-b{padding-left:4px;padding-right:4px}.og-r.inl .og-b.on{flex:1.3 1 0}
+.og-r .arr{color:var(--gold);font-size:1rem;flex:0 0 auto}
+.og-top .fl{display:flex;align-items:center;gap:10px}
+.og-s{justify-content:center;margin-top:auto;padding:7px 10px}
+.og-big{display:grid;gap:8px}.og-big .og-b{font-size:1rem;padding:9px 12px}
+.row.orow{grid-template-columns:120px 150px 120px minmax(0,1fr)!important}
+.ores{display:flex;gap:6px;flex-wrap:wrap}
+.ores i{font-style:normal;font-size:.9rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--fg)}
+.ostats>h2{display:flex;align-items:center;gap:12px}
+.ostats>h2 .btn{margin-left:auto}
+.os{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.os-b{display:grid;gap:1px;background:var(--panel2);border-left:3px solid var(--tc);border-radius:3px;padding:6px 10px;font-size:.84rem;color:var(--muted);min-width:0}
+.os-b b{color:var(--tc);font-weight:500;font-size:1rem;letter-spacing:.08em}
+.os-b b small{color:var(--muted);font-family:var(--f-num);font-size:.8rem;margin-left:4px}
+.os-b span{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.os-b em{font-style:normal;font-family:var(--f-num);color:var(--fg)}
+.os-note{margin:0;color:var(--muted)}
+.ostw{overflow-x:auto}
+.ost{width:100%;border-collapse:collapse;font-size:.98rem}
+.ost th,.ost td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.ost tr:first-child th{color:var(--gold);font-weight:400;font-size:.85rem;letter-spacing:.04em}
+.ost td{font-family:var(--f-num)}
+.ost th:first-child{text-align:left;color:var(--sky)}
+/* 5 quadros; em cada um, as opções em cima, o print embaixo com a largura toda e o Salvar no pé */
+.og{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.og-c{flex-direction:column;padding:8px;gap:6px}
+.og-p{aspect-ratio:3/4}
+.og-o{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+.og-b{font-size:.82rem;padding:4px 4px}
+.og-t .og-b{font-size:.88rem}
+.og-r.inl .og-b{padding-left:2px;padding-right:2px}
+@media (max-width:1500px){.og{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* no modo ORIGENS os meses saem do topo e entram a data e o tempo gráfico */
+#meses-card:not(.is-orig) #og-dt{display:none}
+#meses-card.is-orig>h2,#meses-card.is-orig>#meses{display:none!important}
+#og-dt{display:grid;gap:10px}
+#og-dt .ogh{margin:0;font-family:var(--f-body);font-weight:400;text-transform:uppercase;letter-spacing:.28em;color:var(--gold);font-size:1.05rem;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+#og-dt .ogh small{letter-spacing:.02em;text-transform:none;color:var(--muted);font-size:.85rem}
+.og-dtw{display:flex;gap:12px 28px;align-items:center;flex-wrap:nowrap}
+#og-dt .ogh small{display:none}
+.og-dtw .fl{white-space:nowrap}.og-dtw .seg{flex-wrap:nowrap}.og-dtw input{width:180px}
+.og-dtw .fl{display:flex;align-items:center;gap:10px}
+.og-dtw input{width:200px}
+body[data-modo="orig"] .toprow,body[data-modo="lote"] .toprow{grid-template-columns:minmax(0,1.15fr) minmax(0,1.6fr)}
+body[data-modo="lote"] #carregar .h2act small{display:none}
+/* ---------- REVERSÃO DE LOTES: 2 fichas largas; opções em cima, print quadrado e comentário ao lado ---------- */
+.og.lt{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.og-c.lt{gap:8px;padding:10px}
+.og-o.lt{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.og-g{display:flex;gap:4px;align-items:center}
+.og-g .og-b{flex:0 0 auto;padding:5px 12px;font-size:.9rem}
+.og-g.og-t .og-b{font-size:.95rem;padding:5px 16px}
+.og-l{font-size:.85rem;color:var(--gold);margin-right:4px;white-space:nowrap}
+.og-pts input{width:110px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:5px 9px;color:var(--fg);font-family:var(--f-num);font-size:.95rem}
+.og-pts input:focus{border-color:var(--gold);outline:none}
+.og-pavio-com.on{--tc:var(--ok);--tt:var(--ok-t)}.og-pavio-sem.on{--tc:var(--sky);--tt:var(--sky-t)}
+.og-mid{display:flex;gap:10px;min-height:260px}
+.og-c.lt .og-p{aspect-ratio:1/1;flex:0 0 auto;height:auto;width:min(48%,460px)}
+.og-side{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
+.og-side .og-s{margin-top:0}
+.og-c.lt{padding:8px;gap:6px}
+.og-cm{flex:1 1 auto;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 12px;color:var(--fg);font-size:1rem;line-height:1.55;resize:none}
+.og-cm:focus{border-color:var(--gold);outline:none}
+.og-big.lt{display:flex;flex-wrap:wrap;gap:8px 16px}
+.os-row.lt{grid-template-columns:repeat(9,minmax(0,1fr))}
+.os-i.hl{box-shadow:inset 0 0 0 1px var(--gold)}
+/* print grande, comentário embaixo: neste modo a página rola */
+.og-c.lt .og-p{aspect-ratio:auto;width:100%;height:min(44vh,430px);flex:0 0 auto;max-width:none}
+.og-c.lt .og-cm{flex:0 0 auto;min-height:72px;resize:vertical}
+.og-o.lt{gap:5px 12px}
+/* data, tempo e pontuação de cada ficha, na linha do Salvar; sem a caixa de data do topo */
+.og-foot{display:flex;gap:10px;align-items:center}
+.og-f{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--gold);white-space:nowrap}
+.og-f input,.og-f select{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:6px 8px;color:var(--fg);font-size:.95rem}
+.og-f input[type=date]{width:150px}.og-f input.n{width:90px;font-family:var(--f-num)}
+.og-f input:focus,.og-f select:focus{border-color:var(--gold);outline:none}
+.og-foot .og-s{flex:1 1 auto;margin-top:0}
+/* ficha já salva: continua à mostra, com borda verde, até as outras serem salvas */
+.og-c.saved{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.og-s.ok{background:var(--ok-t);border-color:var(--ok);color:var(--ok)}
+.og-s.ok:hover{color:var(--ok);filter:brightness(1.1)}
+.og-desl-deslocou.on{--tc:var(--ok);--tt:var(--ok-t)}.og-desl-falhou.on{--tc:var(--warn);--tt:var(--warn-t)}
+.og-pts input{width:90px}
+.og-arr{color:var(--gold);font-size:1rem}
+/* ---------- tela Resultados ---------- */
+.res-btn{background:var(--gold)!important;border-color:var(--gold)!important;color:#140f0d!important;font-weight:500;letter-spacing:.08em}
+#res{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:20px max(28px,env(safe-area-inset-right,0px)) 60px max(28px,env(safe-area-inset-left,0px));color:var(--fg)}
+body.res-on{overflow:hidden!important}
+.res-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.res-h h2{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:2.3rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.res-h h2 small{font-family:var(--f-body);font-size:1rem;color:var(--muted);margin-left:14px;letter-spacing:.02em;text-transform:none;font-weight:400}
+.rs-fil{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);margin-bottom:16px}
+.rs-seg{display:inline-flex;gap:4px;border:1px solid var(--line);border-radius:4px;padding:3px}
+.rs-seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 16px;font-size:1.05rem;color:var(--muted);border-radius:3px}
+.rs-seg button:hover{color:var(--fg)}
+.rs-seg button.on{background:var(--gold);color:#140f0d}
+.rs-seg button:focus-visible{outline:2px solid var(--gold)}
+.rs-f{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--gold)}
+.rs-f .fsel{font-size:1rem}
+.rs-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+.rs-k{display:grid;gap:4px;padding:14px 18px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.rs-k b{font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-size:1rem}
+.rs-k .v{font-family:var(--f-num);font-size:2.1rem;color:var(--fg);font-weight:400}
+.rs-k .v small{font-size:.9rem;color:var(--muted);margin-left:6px}
+.rs-k .v.pos{color:var(--ok)}.rs-k .v.neg{color:var(--warn)}
+.rs-k span{color:var(--muted);font-size:1rem}
+.rs-k.tot{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.rs-t{font-size:1.05rem}
+.rs-t td small{display:block;font-size:.78rem;color:var(--dim);font-family:var(--f-body)}
+.rs-t td.pos{color:var(--ok)}.rs-t td.neg{color:var(--warn)}
+.rs-t th:first-child{white-space:nowrap}
+/* opções dos quadros com letra maior, mais fácil de ler */
+.og-o.lt .og-b{font-size:.95rem;padding:5px 11px;flex:0 0 auto}
+.og-o.lt .og-r{gap:4px}
+.og-o.lt .og-t .og-b,.og-o.lt .og-g.og-t .og-b{font-size:1rem;padding:5px 14px}
+.og-r.og-big{display:flex;gap:8px}.og-r.og-big .og-b{flex:0 0 auto;padding:9px 18px;font-size:1rem}
+body[data-modo="lote"] #meses-card,body[data-modo="orig"] #meses-card{display:none!important}
+body[data-modo="lote"] .toprow,body[data-modo="orig"] .toprow{grid-template-columns:minmax(0,1fr)!important}.og-g .og-b{padding:4px 9px;font-size:.86rem}.og-g.og-t .og-b{padding:4px 12px}
+.og-c.lt .og-s{margin-top:0}
+@media (min-width:1300px) and (min-height:700px){
+  html[data-modo],html[data-modo] body{height:auto!important;overflow:auto!important}
+  html[data-modo] .wrap{height:auto!important;overflow:visible!important;grid-template-rows:auto!important}
+  html[data-modo] .main{grid-template-rows:auto auto!important}
+  html[data-modo] #carregar,html[data-modo] #cmp{display:block}
+  .og.lt{flex:none}
+  .og-c.lt{overflow:visible}
+  .og-c.lt .og-p{height:min(44vh,430px);min-height:0}
+}
+.os-sel{display:inline-flex;gap:8px;align-items:center;order:2;letter-spacing:0;text-transform:none}
+.os-sel select{font-size:.95rem;letter-spacing:0;text-transform:none;padding:5px 9px}
+.os-sel small{font-size:.85rem;color:var(--muted)}
+.ostats>h2 .btn{order:3}
+.os-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.os-i{display:grid;gap:1px;background:var(--panel2);border-radius:3px;padding:6px 10px;min-width:0}
+.os-i span{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-i b{font-family:var(--f-num);font-weight:400;font-size:1.3rem;color:var(--gold)}
+.os-i small{font-size:.75rem;color:var(--dim)}
+@media (min-width:1300px) and (min-height:700px){
+  body[data-modo="orig"] #cmp{gap:0}
+  .og{flex:1;min-height:0}
+  .og-c{overflow-y:auto}
+  .og-c{min-height:0}
+  .og-p{aspect-ratio:auto;flex:1 1 auto;min-height:120px}
+  .og-top{margin-bottom:8px}
+}</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -510,7 +695,7 @@ body .hero h1 em{font-weight:700}
 
   <div class="main">
     <div class="toprow">
-      <div class="card" id="meses-card"><h2 data-e="Calendário">Meses de 2025 e 2026 <small>pela data da OT · clique para ver o mês</small></h2><div id="meses" style="display:grid;gap:18px"></div></div>
+      <div class="card" id="meses-card"><h2 data-e="Calendário"><span id="meses-t">Meses de 2025 e 2026</span> <small>pela data da OT · clique para ver o mês</small></h2><div id="meses" style="display:grid;gap:18px"></div></div>
       <div class="card big" id="k-filtro"></div>
     </div>
     <section class="card" id="carregar"><h2 data-e="Nova análise">Carregar OT <span class="h2act"><small>o resto da ficha (deslocamento e estruturas) você completa depois</small><button class="btn sm" data-lopen>Ver minhas OTs <b id="l-n" class="num"></b></button></span></h2><div id="cmp"></div></section>
@@ -530,7 +715,7 @@ body .hero h1 em{font-weight:700}
 <div class="lb" id="lb" hidden>
   <button class="c" id="lbx" aria-label="Fechar">×</button>
   <button class="nv p" id="lbp" aria-label="Anterior">‹</button>
-  <figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption></figure>
+  <figure><img id="lbimg" alt=""><figcaption id="lbcap" data-keep></figcaption></figure>
   <button class="nv n" id="lbn" aria-label="Próxima">›</button>
 </div>
 
@@ -549,13 +734,41 @@ const fds=s=>{if(!s)return "";const [y,m,d]=s.split("-");return `${d}/${m}`;};
 const IMG=new Map();const blob=id=>imgURL(id);
 const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const MESL=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-const ANOS=[2025,2026];
-
-// Atividade: tempo analítico → tempo de refino das estruturas
-const TFS=[{id:"D1",nome:"Diário",ref:"H4"},{id:"H4",nome:"4 horas",ref:"M30"},{id:"H1",nome:"1 hora",ref:"M10"},{id:"M30",nome:"30 minutos",ref:"M5"}];
-const TFM={};TFS.forEach(t=>TFM[t.id]=t);
-const TIPOS=[{id:"opb",n:1,nome:"OT de OPB",full:"OT de uma OPB muito deslocada"},{id:"corr",n:2,nome:"OT de correção 100%",full:"OT dentro de uma correção de 100%"},{id:"tend",n:3,nome:"OT de tendência",full:"OT em uma tendência"}];
-const TYM={};TIPOS.forEach(t=>TYM[t.id]=t);
+// O que está sendo estudado agora: "ot" (Origem de Trava) ou "opb"
+let MODO="ot";try{const v=localStorage.getItem("est-modo");MODO=v==="opb"||v==="orig"||v==="lote"?v:"ot";}catch(_){}
+// ORIGENS e REVERSÃO DE LOTES usam a mesma tela de quadros (print + opções + Salvar)
+const isQ=()=>MODO==="orig"||MODO==="lote";
+// OT também carrega pelos quadros (3 por vez), mas mantém a lista, a ficha completa e os pontos dela
+const usesCards=()=>isQ()||MODO==="ot"||MODO==="opb";
+const CFG={
+  ot:{um:false,anos:[2025,2026],
+    tfs:[{id:"D1",nome:"Diário",ref:"H4"},{id:"H4",nome:"4 horas",ref:"M30"},{id:"H1",nome:"1 hora",ref:"M10"},{id:"M30",nome:"30 minutos",ref:"M5"},{id:"M10",nome:"10 minutos",ref:""},{id:"M5",nome:"5 minutos",ref:""}],
+    tipos:[{id:"opb",n:1,nome:"OT de OPB",full:"OT de uma OPB muito deslocada"},{id:"corr",n:2,nome:"OT de correção 100%",full:"OT dentro de uma correção de 100%"},{id:"tend",n:3,nome:"OT de tendência",full:"OT em uma tendência"}],
+    subs:{}},
+  opb:{um:true,anos:[2026],
+    tfs:[{id:"D1",nome:"Diário",ref:"H4"},{id:"H4",nome:"4 horas",ref:"M30"},{id:"H1",nome:"1 hora",ref:"M10"},{id:"M30",nome:"30 minutos",ref:"M5"},{id:"M15",nome:"15 minutos",ref:"M5"},{id:"M10",nome:"10 minutos",ref:""},{id:"M5",nome:"5 minutos",ref:""}],
+    tipos:[{id:"desl",n:1,nome:"Deslocou",full:"Pullback, falha ou deixou origem"},{id:"ndesl",n:2,nome:"Não deslocou",full:"ORI, ORL, O2P ou OT"},{id:"ore",n:3,nome:"Produziu RE",full:"RE confirma ou RE falha"}],
+    subs:{desl:[["pullback","Pullback"],["falha","Falha"],["deixou","Deixou origem"]],ndesl:[["ori","ORI"],["orl","ORL"],["o2p","O2P"],["ot","OT"]],ore:[["confirmou","RE confirma"],["falhou","RE falha"]]}},
+  orig:{um:true,anos:[2026],
+    tfs:[{id:"H4",nome:"4 horas",ref:""},{id:"H1",nome:"1 hora",ref:""},{id:"M30",nome:"30 minutos",ref:""},{id:"M15",nome:"15 minutos",ref:""},{id:"M10",nome:"10 minutos",ref:""},{id:"M5",nome:"5 minutos",ref:""}],
+    tipos:[{id:"orl",n:1,nome:"ORL",full:""},{id:"ori",n:2,nome:"ORI",full:""},{id:"o2p",n:3,nome:"O2P",full:""}],
+    subs:{}},
+  lote:{um:true,anos:[2026],
+    tfs:[{id:"H4",nome:"4 horas",ref:""},{id:"H1",nome:"1 hora",ref:""},{id:"M30",nome:"30 minutos",ref:""},{id:"M15",nome:"15 minutos",ref:""},{id:"M10",nome:"10 minutos",ref:""},{id:"M5",nome:"5 minutos",ref:""}],
+    tipos:[{id:"ori",n:1,nome:"ORI",full:""},{id:"orl",n:2,nome:"ORL",full:""},{id:"o2p",n:3,nome:"O2P",full:""}],
+    subs:{}}
+};
+let TIPOS,TYM,TFS,TFM,ANOS,SUBS;const SUBN={};
+Object.values(CFG).forEach(c=>Object.values(c.subs).forEach(l=>l.forEach(([k,v])=>SUBN[k]=v)));
+function cfgModo(){const c=CFG[MODO];TIPOS=c.tipos;SUBS=c.subs;TFS=c.tfs;ANOS=c.anos;TYM={};TIPOS.forEach(t=>TYM[t.id]=t);TFM={};TFS.forEach(t=>TFM[t.id]=t);}
+cfgModo();
+// opções que cada caixa abre (só no OPB), para não precisar digitar
+const subRow=(tipo,cur,attr)=>tipo&&SUBS[tipo]?`<div class="tbtns sub" style="grid-template-columns:repeat(${SUBS[tipo].length},minmax(0,1fr))">${SUBS[tipo].map(([k,l])=>`<button class="tbtn ty${TYM[tipo].n} ${cur===k?"on":""}" ${attr}="${k}" aria-pressed="${cur===k}" data-keep>${l}</button>`).join("")}</div>`:"";
+// as OTs e as OPBs ficam separadas, cada uma no seu prefixo de documento
+const DATA={ot:{},opb:{},orig:{},lote:{}};
+const PFX=()=>({ot:"ot_",opb:"opb_",orig:"org_",lote:"lot_"}[MODO]);
+const modoDe=b=>b.startsWith("ot_")?"ot":b.startsWith("opb_")?"opb":b.startsWith("org_")?"orig":b.startsWith("lot_")?"lote":null;
+function ingest(b,x){const m=modoDe(b);if(m&&x&&x.id)DATA[m][x.id]=x;return m;}
 const ATIVOS=[["WIN","Mini índice (WIN)"],["WDO","Mini dólar (WDO)"]];
 
 const num=v=>{if(v===""||v==null)return null;const n=parseFloat(String(v).replace(/\s/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));return isFinite(n)?n:null;};
@@ -568,18 +781,20 @@ let pf="";try{pf=localStorage.getItem("ot-perfil")||"";}catch(_){}
 let PF=[{id:"",nome:"Eu"}];
 try{const l=JSON.parse(localStorage.getItem("ot-perfis")||"null");if(Array.isArray(l)&&l.length)PF=l;}catch(_){}
 if(!PF.some(p=>p.id===pf))pf="";
-let OTS={};               // id -> OT do perfil atual
+let OTS=DATA[MODO];               // id -> OT do perfil atual
 const ALL={};             // todos os documentos vindos da conta
-let F={tf:"all",tipo:"all",per:"tudo",mes:"2025-01",de:"",ate:"",ativo:"all"};
+let F={tf:"all",tipo:"all",sub:"all",per:"tudo",mes:"2025-01",de:"",ate:"",ativo:"all"};
 try{const f=JSON.parse(localStorage.getItem("ot-filtros")||"null");if(f)F={...F,...f};}catch(_){}
-F.ativo="all"; // só WIN: o filtro de ativo saiu da tela
+normF();F.ativo="all"; // só WIN: o filtro de ativo saiu da tela
+function normF(){if(F.tf!=="all"&&!TFM[F.tf])F.tf="all";if(F.tipo!=="all"&&!TYM[F.tipo]){F.tipo="all";F.sub="all";}if(!F.sub)F.sub="all";
+  if(F.per==="2025"&&!ANOS.includes(2025))F.per="tudo";if(!F.mes||!ANOS.includes(+F.mes.slice(0,4)))F.mes=ANOS[0]+"-01";}
 let BASE="ot",REFD=iso(new Date());
 try{BASE=localStorage.getItem("ot-base")||"ot";}catch(_){}
 let sel=null,armed=null,db=null,col=null,assets=null,mode="local";
 const saveF=()=>{try{localStorage.setItem("ot-filtros",JSON.stringify(F));localStorage.setItem("ot-base",BASE);}catch(_){}};
 
 function novaOT(){
-  const o={id:uid(),ts:Date.now(),upd:Date.now(),estudo:iso(new Date()),ativo:F.ativo!=="all"?F.ativo:"WIN",data:"",hora:"",tf:F.tf!=="all"?F.tf:"",tipo:F.tipo!=="all"?F.tipo:"",dir:"",ctx:"",f1:[],
+  const o={id:uid(),ts:Date.now(),upd:Date.now(),estudo:iso(new Date()),ativo:F.ativo!=="all"?F.ativo:"WIN",data:"",hora:"",tf:F.tf!=="all"?F.tf:"",tipo:F.tipo!=="all"?F.tipo:"",sub:"",dir:"",ctx:"",f1:[],
     dIni:"",dFim:"",pIni:"",pFim:"",dNota:"",f2:[],est:[],pts:"",licao:""};
   if(F.per==="mes")o.data=F.mes+"-01";
   return o;
@@ -594,7 +809,7 @@ function inPeriodo(d){
   if(F.per==="custom")return (!F.de||d>=F.de)&&(!F.ate||d<=F.ate);
   return true;
 }
-const passTf=o=>F.tf==="all"||o.tf===F.tf, passTipo=o=>F.tipo==="all"||o.tipo===F.tipo, passAt=o=>F.ativo==="all"||o.ativo===F.ativo;
+const passTf=o=>F.tf==="all"||o.tf===F.tf, passTipo=o=>F.tipo==="all"||(o.tipo===F.tipo&&(!F.sub||F.sub==="all"||o.sub===F.sub)), passAt=o=>F.ativo==="all"||o.ativo===F.ativo;
 const list=()=>Object.values(OTS);
 const filtradas=()=>list().filter(o=>passTf(o)&&passTipo(o)&&passAt(o)&&inPeriodo(o.data));
 function perLabel(){
@@ -608,40 +823,42 @@ function renderFiltros(){
   const mesOpts=ANOS.flatMap(y=>MES.map((m,i)=>`<option value="${y}-${pad(i+1)}">${MESL[i]} ${y}</option>`)).join("");
   $("filters").innerHTML=`
     <div class="fgrp"><label>Tempo</label><div class="seg" role="group" aria-label="Tempo gráfico analisado">${[["all","Todos"],...TFS.map(t=>[t.id,t.id])].map(([k,l])=>`<button data-ftf="${k}" class="${F.tf===k?"on":""}" aria-pressed="${F.tf===k}">${l}</button>`).join("")}</div></div>
-    <div class="fgrp"><label>Tipo</label><button class="chip ${F.tipo==="all"?"on":""}" data-fty="all">Todos</button>${TIPOS.map(t=>`<button class="chip ty${t.n} ${F.tipo===t.id?"on":""}" data-fty="${t.id}"><i></i>${t.nome}</button>`).join("")}</div>
-    <div class="fgrp"><label for="f-per">Período</label><select id="f-per" class="fsel"><option value="tudo">Todo o histórico</option><option value="2025">2025</option><option value="2026">2026</option><option value="mes">Um mês…</option><option value="custom">Período escolhido…</option></select>
+    <div class="fgrp"><label>Tipo</label><button class="chip ${F.tipo==="all"?"on":""}" data-fty="all">Todos</button>${TIPOS.map(t=>`<button class="chip ty${t.n} ${F.tipo===t.id?"on":""}" data-fty="${t.id}"><i></i>${t.nome}</button>`).join("")}${F.tipo!=="all"&&SUBS[F.tipo]?`<span style="color:var(--muted)">›</span>${SUBS[F.tipo].map(([k,l])=>`<button class="chip ty${TYM[F.tipo].n} ${F.sub===k?"on":""}" data-fsub="${k}" data-keep><i></i>${l}</button>`).join("")}`:""}</div>
+    <div class="fgrp"><label for="f-per">Período</label><select id="f-per" class="fsel"><option value="tudo">Todo o histórico</option>${ANOS.includes(2025)?`<option value="2025">2025</option>`:""}<option value="2026">2026</option><option value="mes">Um mês…</option><option value="custom">Período escolhido…</option></select>
       ${F.per==="mes"?`<select id="f-mes" class="fsel" aria-label="Mês">${mesOpts}</select>`:""}
       ${F.per==="custom"?`<input type="date" id="f-de" class="fsel dt" value="${F.de}" aria-label="De"><span style="color:var(--muted);font-size:12px">até</span><input type="date" id="f-ate" class="fsel dt" value="${F.ate}" aria-label="Até">`:""}</div>
     ${(F.tf!=="all"||F.tipo!=="all"||F.per!=="tudo")?`<button class="btn ghost sm" data-fclear>Limpar filtros</button>`:""}
-    <span class="totp" id="tot" title="Soma de todas as OTs registradas, desde o começo" style="margin-left:auto"></span>`;
+    <div class="modo" role="group" aria-label="O que você está estudando"><button data-modo="ot" class="${MODO==="ot"?"on":""}" aria-pressed="${MODO==="ot"}" data-keep>OT</button><button data-modo="opb" class="${MODO==="opb"?"on":""}" aria-pressed="${MODO==="opb"}" data-keep>OPB</button><button data-modo="orig" class="${MODO==="orig"?"on":""}" aria-pressed="${MODO==="orig"}" data-keep>ORIGENS</button><button data-modo="lote" class="${MODO==="lote"?"on":""}" aria-pressed="${MODO==="lote"}" data-keep>REV. LOTES</button></div><span class="totp" id="tot" title="Soma de todas as OTs registradas, desde o começo"></span>`;
   $("f-per").value=F.per;if($("f-mes"))$("f-mes").value=F.mes;
 }
 $("filters").addEventListener("click",e=>{
+  const md=e.target.closest("[data-modo]");if(md){setModo(md.dataset.modo);return;}
   const t=e.target.closest("[data-ftf]");if(t){F.tf=t.dataset.ftf;saveF();renderAll();return;}
-  const y=e.target.closest("[data-fty]");if(y){F.tipo=y.dataset.fty;saveF();renderAll();return;}
-  if(e.target.closest("[data-fclear]")){F={...F,tf:"all",tipo:"all",per:"tudo",ativo:"all"};saveF();renderAll();}
+  const y=e.target.closest("[data-fty]");if(y){F.tipo=y.dataset.fty;F.sub="all";saveF();renderAll();return;}
+  const sb=e.target.closest("[data-fsub]");if(sb){F.sub=F.sub===sb.dataset.fsub?"all":sb.dataset.fsub;saveF();renderAll();return;}
+  if(e.target.closest("[data-fclear]")){F={...F,tf:"all",tipo:"all",sub:"all",per:"tudo",ativo:"all"};saveF();renderAll();}
 });
 $("filters").addEventListener("change",e=>{
   const x=e.target;
-  if(x.id==="f-per"){F.per=x.value;if(F.per==="mes"&&!F.mes)F.mes="2025-01";}
+  if(x.id==="f-per"){F.per=x.value;if(F.per==="mes"&&!F.mes)F.mes=ANOS[0]+"-01";}
   else if(x.id==="f-mes")F.mes=x.value;else if(x.id==="f-de")F.de=x.value;else if(x.id==="f-ate")F.ate=x.value;else if(x.id==="f-at")F.ativo=x.value;else return;
   saveF();renderAll();
 });
 
 // ---------- placar ----------
 function estStats(os){let y=0,n=0,t=0;os.forEach(o=>(o.est||[]).forEach(s=>{t++;if(s.op===true)y++;else if(s.op===false)n++;}));return {y,n,t};}
-function renderPlacar(){
+function renderPlacar(){$("k-filtro").className=isQ()?"card ostats":"card big";if(isQ()){renderOStats();return;}
   const os=filtradas(),tot=os.reduce((s,o)=>s+ptsOf(o),0),es=estStats(os),comp=os.filter(o=>checklist(o).every(c=>c[1])).length;
   const cnt=id=>list().filter(o=>o.tipo===id).length;
   $("feats").innerHTML=TIPOS.map(t=>`<div class="feat ty${t.n}"><i>${cnt(t.id)}</i><span>${t.nome}<small>${t.full.replace(/^OT /,"").replace(/^de uma |^dentro de uma |^em uma /,"")}</small></span></div>`).join("");
-  $("k-filtro").innerHTML=`<h2 data-e="Resultado" style="margin:0;font-family:var(--f-display);font-size:1.45rem;color:var(--gold)">Pontos no filtro atual</h2><div><div class="k">${esc(perLabel())}</div><div class="v ${pcls(tot)}">${fmtP(tot)}</div><div class="k" style="margin-top:6px">${os.length} OT${os.length===1?"":"s"}${F.tf!=="all"?" · "+F.tf:""}${F.tipo!=="all"?" · "+TYM[F.tipo].nome:""}${F.ativo!=="all"?" · "+esc(F.ativo):""}</div></div>
+  $("k-filtro").innerHTML=`<h2 data-e="Resultado" style="margin:0;font-family:var(--f-display);font-size:1.45rem;color:var(--gold)">Pontos no filtro atual</h2><div><div class="k">${esc(perLabel())}</div><div class="v ${pcls(tot)}">${fmtP(tot)}</div><div class="k" style="margin-top:6px">${os.length} OT${os.length===1?"":"s"}${F.tf!=="all"?" · "+F.tf:""}${F.tipo!=="all"?" · "+TYM[F.tipo].nome+(F.sub&&F.sub!=="all"?" › "+SUBN[F.sub]:""):""}${F.ativo!=="all"?" · "+esc(F.ativo):""}</div></div>
     <div class="mini"><div><b>${es.t?Math.round(es.y/es.t*100)+"%":"–"}</b><span>estruturas com entrada (${es.y} de ${es.t})</span></div><div><b>${os.length?Math.round(tot/os.length):"–"}</b><span>pontos por OT, em média</span></div><div><b>${comp}/${os.length}</b><span>fichas com entrega completa</span></div></div>`;
   // total desde o começo, de todas as OTs do perfil
   const all=list(),at=all.reduce((s,o)=>s+ptsOf(o),0);
-  $("tot").innerHTML=`Total desde o começo <b class="${pcls(at)}">${fmtP(at)} pts</b>${all.length} OT${all.length===1?"":"s"}`;
+  $("tot").innerHTML=`Total <b class="${pcls(at)}">${fmtP(at)} pts</b>${all.length} OT${all.length===1?"":"s"}`;
 }
 // ---------- meses ----------
-function renderMeses(){
+function renderMeses(){$("meses-card").classList.toggle("is-orig",isQ());if(isQ()){renderODt();return;}$("meses-t").textContent="Meses de "+ANOS.join(" e ");
   const os=list().filter(o=>passTf(o)&&passTipo(o)&&passAt(o)&&o.data);
   const by={};os.forEach(o=>{const k=o.data.slice(0,7);(by[k]=by[k]||{n:0,p:0});by[k].n++;by[k].p+=ptsOf(o);});
   const mx=Math.max(1,...Object.values(by).map(v=>v.n));
@@ -652,19 +869,19 @@ function renderMeses(){
 $("meses").addEventListener("click",e=>{const b=e.target.closest("[data-mes]");if(!b)return;if(F.per==="mes"&&F.mes===b.dataset.mes){F.per="tudo";}else{F.per="mes";F.mes=b.dataset.mes;}saveF();renderAll();});
 
 // ---------- lista ----------
-function checklist(o){
+function checklist(o){if(MODO==="lote")return [["Print da reversão",(o.f1||[]).length>0],["Tipo de origem",!!o.tipo],["Testou ou não testou",!!o.teste],["Falha ou sem falha",!!o.falha],["Pagou lote: com ou sem pavio",!!o.pavio],["Até onde pagou",!!o.nivel],["Pontuação",num(o.pts)!=null],["Data",!!o.data],["Tempo gráfico",!!o.tf]];if(MODO==="orig")return [["Print da reversão",(o.f1||[]).length>0],["Tipo de origem",!!o.tipo],["Testou ou não testou",!!o.teste],["Respeitou ou falhou",!!o.resp],["Com ou sem falha",!!o.falha&&(o.falha!=="com"||!!o.alvos)],["Data",!!o.data],["Tempo gráfico",!!o.tf]];
   const es=o.est||[];
-  return [["Nome do ativo",!!o.ativo],["OT marcada (print)",(o.f1||[]).length>0],["Classificação da OT",!!o.tipo],["Deslocamento marcado",!!((o.dIni||o.pIni)&&(o.dFim||o.pFim))||(o.f2||[]).length>0],
+  return [["Nome do ativo",!!o.ativo],["OT marcada (print)",(o.f1||[]).length>0],["Classificação da OT",!!o.tipo&&(!SUBS[o.tipo]||!!o.sub)],["Deslocamento marcado",!!((o.dIni||o.pIni)&&(o.dFim||o.pFim))||(o.f2||[]).length>0],
     ["Estruturas identificadas",es.length>0],["Oportunidades de entrada",es.some(s=>s.op===true)],["Casos sem oportunidade indicados",es.length>0&&es.every(s=>s.op===true||s.op===false)],["Data da ocorrência",!!o.data],["Tempo gráfico analisado",!!o.tf]];
 }
-function rowHTML(o){
+function rowHTML(o){if(isQ())return rowOrig(o);
   const t=TYM[o.tipo],ck=checklist(o),done=ck.filter(c=>c[1]).length,p=num(o.pts),es=o.est||[],y=es.filter(s=>s.op===true).length,n=es.filter(s=>s.op===false).length;
   const th=(o.f1||[])[0]||(o.f2||[])[0];
   return `<button class="row ${t?"ty"+t.n:""}" data-open="${o.id}">
     ${th?`<img class="th" src="${blob(th.id)}" alt="" loading="lazy">`:`<span class="th"></span>`}
-    <span class="rd"><b>${o.data?fd(o.data):"sem data"}</b><span>${o.candle?"candle "+esc(o.candle):"sem nº de candle"}${o.dir?" · "+(o.dir==="c"?"compra":"venda"):""}</span></span>
-    <span class="rx"><span class="tag tg">${t?esc(t.nome):"sem classificação"}</span><p>${esc((o.ctx||"").slice(0,120))||"Sem contexto escrito"}</p></span>
-    <span class="tf">${o.tf?`${o.tf} <em>→ ${TFM[o.tf].ref}</em>`:`<em>sem tempo</em>`}</span>
+    <span class="rd"><b>${o.data?fd(o.data):"sem data"}</b><span>${o.dir?(o.dir==="c"?"compra":"venda"):""}</span></span>
+    <span class="rx"><span class="tag tg" data-keep>${t?esc(t.nome)+(o.sub&&SUBN[o.sub]?" · "+SUBN[o.sub]:"")+(o.desl?" · "+(o.desl==="falhou"?"Falhou":"Deslocou"):""):"sem classificação"}</span><p data-keep>${esc((o.ctx||"").slice(0,120))||"Sem contexto escrito"}</p></span>
+    <span class="tf">${o.tf?`${o.tf}${TFM[o.tf]&&TFM[o.tf].ref?` <em>→ ${TFM[o.tf].ref}</em>`:""}`:`<em>sem tempo</em>`}</span>
     <span class="ops" title="Estruturas com e sem oportunidade"><span class="y">✓ ${y}</span><span class="n">✕ ${n}</span></span>
     <span class="cmp ${done===ck.length?"full":""}"><span>${done===ck.length?"entrega completa":done+"/"+ck.length+" itens"}</span><span class="bar"><i style="width:${done/ck.length*100}%"></i></span></span>
     <span class="pts ${p==null?"nil":pcls(p)}">${p==null?"– pts":fmtP(p)+" pts"}</span></button>`;
@@ -672,11 +889,11 @@ function rowHTML(o){
 function renderLista(){
   const os=filtradas().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||b.ts-a.ts);
   $("l-sub").textContent=`${os.length} de ${list().length} · ${perLabel()}`;$("l-n").textContent=list().length?"("+list().length+")":"";
-  if(!list().length){$("lista").innerHTML=`<div class="empty">Nenhuma OT registrada ainda.<br>Toque em <b>+ Nova OT</b> para começar a varredura de 2025 e 2026. Cada OT vira uma ficha com as 4 partes da atividade.</div>`;return;}
+  if(!list().length){$("lista").innerHTML=`<div class="empty">Nenhuma OT registrada ainda.<br>Toque em <b>+ Nova OT</b> para começar a varredura de ${ANOS.join(" e ")}. Cada OT vira uma ficha completa.</div>`;return;}
   if(!os.length){$("lista").innerHTML=`<div class="empty">Nenhuma OT com esses filtros.</div>`;return;}
   const gs=[];os.forEach(o=>{const k=o.data?o.data.slice(0,7):"";let g=gs.find(x=>x.k===k);if(!g)gs.push(g={k,os:[]});g.os.push(o);});
   $("lista").innerHTML=gs.map(g=>{const p=g.os.reduce((s,o)=>s+ptsOf(o),0);const l=g.k?MESL[+g.k.slice(5)-1]+" de "+g.k.slice(0,4):"Sem data";
-    return `<div class="grp"><h3>${l}<span>${g.os.length} OT${g.os.length===1?"":"s"} · ${fmtP(p)} pts</span></h3>${g.os.map(rowHTML).join("")}</div>`;}).join("");
+    return `<div class="grp"><h3>${l}<span>${g.os.length} OT${g.os.length===1?"":"s"}${MODO==="orig"?"":" · "+fmtP(p)+" pts"}</span></h3>${g.os.map(rowHTML).join("")}</div>`;}).join("");
 }
 $("lista").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)abrir(b.dataset.open);});
 // painel lateral "Minhas OTs"
@@ -702,23 +919,23 @@ function galHTML(slot,fotos,label,small){
     ${up?`<div class="addph">enviando ${up}…</div>`:""}
     ${assets?`<button class="addph" data-gup="${slot}"><span><b>+</b>${label}<br><small>vários de uma vez, arraste ou cole com Ctrl+V</small></span></button>`:`<div class="addph"><span>Os prints ficam disponíveis com o painel aberto no Claude, na sua conta.</span></div>`}</div>`;
 }
-function renderFicha(){
+function renderFicha(){if(isQ()){renderFichaOrig();return;}
   const o=OTS[sel];if(!o){fechar();return;}
   const t=TYM[o.tipo],tf=TFM[o.tf],dp=deslPts(o),es=o.est||[],sumE=es.reduce((s,x)=>s+(num(x.pts)||0),0),ck=checklist(o);
-  $("dr-h").innerHTML=`<h2>${o.data?"OT de "+fd(o.data):"Nova OT"}${o.tf?" · "+o.tf:""}${o.candle?" · candle "+esc(o.candle):""}</h2>
+  $("dr-h").innerHTML=`<h2>${o.data?"OT de "+fd(o.data):"Nova OT"}${o.tf?" · "+o.tf:""}</h2>
     <span class="acts"><button class="btn ghost sm ${armed==="ot"?"arm":""}" data-otdel>${armed==="ot"?"Confirmar exclusão":"Excluir"}</button><button class="btn sm" data-close>Fechar</button></span>`;
   const opt=(v,l,c)=>`<option value="${esc(v)}" ${v===c?"selected":""}>${esc(l)}</option>`;
   $("dr-b").innerHTML=`
   <section class="part"><header><h3><small>PARTE 1</small>Identificação da OT</h3><span>Estudado em ${fd(o.estudo)}</span></header>
     <div class="fr">
-      <label class="fl">Nº do candle<input class="n" id="o-candle" data-of="candle" inputmode="numeric" value="${esc(o.candle)}" placeholder="ex.: 23"></label>
-      <label class="fl">Data da ocorrência<input type="date" id="o-data" data-of="data" value="${esc(o.data)}" min="2025-01-01" max="2026-12-31"></label>
+      
+      <label class="fl">Data da ocorrência<input type="date" id="o-data" data-of="data" value="${esc(o.data)}" min="${ANOS[0]}-01-01" max="2026-12-31"></label>
       <label class="fl">Hora<input type="time" id="o-hora" data-of="hora" value="${esc(o.hora)}"></label>
       <label class="fl">Direção<select id="o-dir" data-of="dir">${opt("","Escolha",o.dir)}${opt("c","Compra",o.dir)}${opt("v","Venda",o.dir)}</select></label>
     </div>
     <div class="fl">Tempo gráfico analisado<div class="seg" role="group" aria-label="Tempo gráfico analisado">${TFS.map(x=>`<button data-tf="${x.id}" class="${o.tf===x.id?"on":""}" aria-pressed="${o.tf===x.id}">${x.id} · ${x.nome}</button>`).join("")}</div>
-      <span class="hint">${tf?`Estruturas deste deslocamento serão marcadas no <b style="color:var(--accent)">${tf.ref}</b>.`:"Escolha o tempo para saber em qual refinar as estruturas."}</span></div>
-    <div class="fl">Classificação<div class="tipos">${TIPOS.map(x=>`<button class="tipo ty${x.n} ${o.tipo===x.id?"on":""}" data-tipo="${x.id}" aria-pressed="${o.tipo===x.id}"><b>${x.nome}</b><span>${x.full}</span></button>`).join("")}</div></div>
+      <span class="hint">${tf&&tf.ref?`Estruturas deste deslocamento serão marcadas no <b style="color:var(--accent)">${tf.ref}</b>.`:"Escolha o tempo para saber em qual refinar as estruturas."}</span></div>
+    <div class="fl">Classificação<div class="tipos">${TIPOS.map(x=>`<button class="tipo ty${x.n} ${o.tipo===x.id?"on":""}" data-tipo="${x.id}" aria-pressed="${o.tipo===x.id}"><b>${x.nome}</b><span>${x.full}</span></button>`).join("")}</div>${subRow(o.tipo,o.sub,"data-sub")}</div>${MODO==="ot"?`<div class="fl">Resultado<div class="og-r og-big">${OOPT_OT.desl.map(([v,l])=>`<button class="og-b og-desl-${v} ${o.desl===v?"on":""}" data-oo="desl|${v}" aria-pressed="${o.desl===v}">${l}</button>`).join("")}</div></div>${PERN[o.desl]?`<div class="fr">${PERN[o.desl].map(([k,l,ph])=>`<label class="fl">${l.replace("Pts","Pontos")}<input class="n" id="o-${k}" data-of="${k}" inputmode="decimal" value="${esc(o[k])}" placeholder="${ph}"></label>`).join("")}</div>`:""}`:""}
     ${galHTML("f1",o.f1||[],"Print da OT marcada")}
     <label class="fl">Contexto e explicação da OT<textarea id="o-ctx" data-of="ctx" placeholder="Contextualize: onde o preço estava, qual a estrutura maior, por que essa é uma OT e por que recebeu essa classificação.">${esc(o.ctx)}</textarea></label>
   </section>
@@ -733,7 +950,7 @@ function renderFicha(){
     ${galHTML("f2",o.f2||[],"Print do deslocamento",true)}
     <label class="fl">Observações do deslocamento<textarea id="o-dNota" data-of="dNota" style="min-height:70px" placeholder="Como o preço se deslocou, onde e por que encerrou.">${esc(o.dNota)}</textarea></label>
   </section>
-  <section class="part"><header><h3><small>PARTE 3 E 4</small>Estruturas e oportunidades${tf?` no ${tf.ref}`:""}</h3><span>${es.length} estrutura${es.length===1?"":"s"} · ✓ ${es.filter(s=>s.op===true).length} · ✕ ${es.filter(s=>s.op===false).length}</span></header>
+  <section class="part"><header><h3><small>PARTE 3 E 4</small>Estruturas e oportunidades${tf&&tf.ref?` no ${tf.ref}`:""}</h3><span>${es.length} estrutura${es.length===1?"":"s"} · ✓ ${es.filter(s=>s.op===true).length} · ✕ ${es.filter(s=>s.op===false).length}</span></header>
     <div class="ests">${es.map((s,i)=>`<div class="est ${s.op===true?"y":s.op===false?"n":""}">
       <div class="esth"><span class="en">${i+1}</span><input id="e-n-${s.id}" data-ef="nome" data-eid="${s.id}" value="${esc(s.nome)}" placeholder="Nome da estrutura (ex.: topo e fundo, falha, pullback)" aria-label="Nome da estrutura ${i+1}">
         <span class="yn" role="group" aria-label="Gerou oportunidade de entrada?"><button class="y ${s.op===true?"on":""}" data-op="${s.id}|1" aria-pressed="${s.op===true}">✓ Houve entrada</button><button class="n ${s.op===false?"on":""}" data-op="${s.id}|0" aria-pressed="${s.op===false}">✕ Não houve</button></span>
@@ -768,7 +985,8 @@ $("dr-h").addEventListener("click",e=>{
 $("dr-b").addEventListener("click",e=>{
   const o=cur();if(!o)return;const x=e.target;
   const tf=x.closest("[data-tf]");if(tf){o.tf=o.tf===tf.dataset.tf?"":tf.dataset.tf;touch(0);renderFicha();return;}
-  const ty=x.closest("[data-tipo]");if(ty){o.tipo=o.tipo===ty.dataset.tipo?"":ty.dataset.tipo;touch(0);renderFicha();return;}
+  const ty=x.closest("[data-tipo]");if(ty){o.tipo=o.tipo===ty.dataset.tipo?"":ty.dataset.tipo;o.sub="";touch(0);renderFicha();return;}
+  const sb=x.closest("[data-sub]");if(sb){o.sub=o.sub===sb.dataset.sub?"":sb.dataset.sub;touch(0);renderFicha();return;}
   const op=x.closest("[data-op]");if(op){const [id,v]=op.dataset.op.split("|"),s=(o.est||[]).find(y=>y.id===id);if(s){const nv=v==="1";s.op=s.op===nv?null:nv;touch(0);renderFicha();}return;}
   if(x.closest("[data-eadd]")){const s={id:uid(),nome:"",op:null,onde:"",pts:"",fotos:[]};(o.est=o.est||[]).push(s);touch(0);renderFicha();const i=$("e-n-"+s.id);if(i)i.focus();return;}
   const ed=x.closest("[data-edel]");if(ed){const id=ed.dataset.edel;if(armed!=="e"+id){armed="e"+id;renderFicha();return;}armed=null;const s=o.est.find(y=>y.id===id);
@@ -819,26 +1037,26 @@ async function upload(slot,files,oid){
   }
   toast(err||(ok===1?"Print salvo.":ok+" prints salvos."),!err);renderLista();return ok;
 }
-$("file").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(uploadFor==="@cmp")cmpAdd(fs);else if(uploadFor==="@hero")heroUpload(fs);else if(uploadFor)upload(uploadFor,fs);});
+$("file").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(uploadFor==="@cmp")cmpAdd(fs);else if(uploadFor&&uploadFor.startsWith("@co:"))oSet(+uploadFor.slice(4),fs[0]);else if(uploadFor==="@hero")heroUpload(fs);else if(uploadFor)upload(uploadFor,fs);});
 
 // ---------- caixa "Carregar OT": registra a OT direto da tela principal ----------
-let C={files:[],tf:"",tipo:"",ctx:"",pts:"",data:"",candle:""};
-function cmpAdd(fs){fs=(fs||[]).filter(f=>f&&f.size>0&&(/^image\//.test(f.type)||!f.type));if(!fs.length){toast("Escolha arquivos de imagem.");return;}
-  fs.forEach(f=>C.files.push({f,url:URL.createObjectURL(f)}));renderCmp();}
-function renderCmp(){
+let C={files:[],tf:"",tipo:"",sub:"",ctx:"",pts:"",data:"",candle:""};
+function cmpAdd(fs){if(usesCards()){oAdd(fs);return;}fs=(fs||[]).filter(f=>f&&f.size>0&&(/^image\//.test(f.type)||!f.type));if(!fs.length){toast("Escolha arquivos de imagem.");return;}
+  if(CFG[MODO].um){C.files.forEach(x=>URL.revokeObjectURL(x.url));C.files=[];fs=fs.slice(0,1);}fs.forEach(f=>C.files.push({f,url:URL.createObjectURL(f)}));renderCmp();}
+function renderCmp(){if(!usesCards()&&$("og-clr"))$("og-clr").remove();if(usesCards()){renderCmpOrig();return;}
   const opt=(v,l,c)=>`<option value="${esc(v)}" ${v===c?"selected":""}>${esc(l)}</option>`;
   $("cmp").innerHTML=`<div class="cmp-grid">
     <div class="shot ${C.files.length?"has":""}" ${C.files.length?"":`data-cpick role="button" tabindex="0" aria-label="Escolher o print da tela"`} data-cdrop>${C.files.length
-      ?`<div class="shots">${C.files.map((x,i)=>`<div class="one ${i===0?"main":""}"><img src="${x.url}" alt="Print ${i+1} da OT"><button data-crm="${i}" aria-label="Tirar este print">×</button></div>`).join("")}<button class="more" data-cpick>+ mais prints</button></div>`
+      ?`<div class="shots">${C.files.map((x,i)=>`<div class="one ${i===0?"main":""}"><img src="${x.url}" alt="Print ${i+1} da OT"><button data-crm="${i}" aria-label="Tirar este print">×</button></div>`).join("")}${CFG[MODO].um?"":`<button class="more" data-cpick>+ mais prints</button>`}</div>`
       :`<div><b>Print da tela</b><span>Clique para escolher, arraste para cá<br>ou cole com Ctrl+V</span></div>`}</div>
     <div class="cf">
       <div class="fl">Tempo gráfico<div class="seg" role="group" aria-label="Tempo gráfico">${TFS.map(t=>`<button data-ctf="${t.id}" class="${C.tf===t.id?"on":""}" aria-pressed="${C.tf===t.id}">${t.id}</button>`).join("")}</div>
-        <span class="hint">${C.tf?"Estruturas no "+TFM[C.tf].ref:"D1 → H4 · H4 → M30 · H1 → M10 · M30 → M5"}</span></div>
-      <div class="fl">Qual OT foi<div class="tbtns">${TIPOS.map(t=>`<button class="tbtn ty${t.n} ${C.tipo===t.id?"on":""}" data-cty="${t.id}" aria-pressed="${C.tipo===t.id}">${t.nome}</button>`).join("")}</div></div>
-      <label class="fl grow">Explicação sobre o movimento<textarea id="c-ctx" placeholder="Contexto, por que é uma OT, o deslocamento que ela gerou.">${esc(C.ctx)}</textarea></label>
+        <span class="hint">${C.tf?"Estruturas no "+TFM[C.tf].ref:TFS.map(t=>t.id+" → "+t.ref).join(" · ")}</span></div>
+      <div class="fl">${MODO==="opb"?"O que a OPB fez":"Qual OT foi"}${C.tipo&&SUBS[C.tipo]?`<div class="tbtns inl" style="grid-template-columns:minmax(0,1.25fr) auto repeat(${SUBS[C.tipo].length},minmax(0,1fr))"><button class="tbtn ty${TYM[C.tipo].n} on" data-cty="${C.tipo}" aria-pressed="true" title="Clique para escolher outra caixa">${TYM[C.tipo].nome} ×</button><span class="arr" aria-hidden="true">→</span>${SUBS[C.tipo].map(([k,l])=>`<button class="tbtn ty${TYM[C.tipo].n} ${C.sub===k?"on":""}" data-csub="${k}" aria-pressed="${C.sub===k}" data-keep>${l}</button>`).join("")}</div>`:`<div class="tbtns">${TIPOS.map(t=>`<button class="tbtn ty${t.n} ${C.tipo===t.id?"on":""}" data-cty="${t.id}" aria-pressed="${C.tipo===t.id}">${t.nome}</button>`).join("")}</div>`}</div>
+      <label class="fl grow">Explicação sobre o movimento<textarea id="c-ctx" placeholder="${MODO==="opb"?"Contexto, onde a OPB se formou e o que o preço fez depois.":"Contexto, por que é uma OT, o deslocamento que ela gerou."}">${esc(C.ctx)}</textarea></label>
       <div class="f2">
         <label class="fl">Pontuação<input id="c-pts" class="n" inputmode="decimal" value="${esc(C.pts)}" placeholder="ex.: 850"></label>
-        <label class="fl">Data<input type="date" id="c-data" value="${esc(C.data)}" min="2025-01-01" max="2026-12-31"></label>
+        <label class="fl">Data<input type="date" id="c-data" value="${esc(C.data)}" min="${ANOS[0]}-01-01" max="2026-12-31"></label>
         <label class="fl">Nº do candle<input id="c-cnd" class="n" inputmode="numeric" value="${esc(C.candle||"")}" placeholder="ex.: 23"></label>
       </div>
     </div></div>
@@ -849,8 +1067,9 @@ $("cmp").addEventListener("click",e=>{
   if(x.closest("[data-crm]")){const i=+x.closest("[data-crm]").dataset.crm;const r=C.files.splice(i,1)[0];if(r)URL.revokeObjectURL(r.url);renderCmp();return;}
   if(x.closest("[data-cpick]")){uploadFor="@cmp";$("file").click();return;}
   const t=x.closest("[data-ctf]");if(t){C.tf=C.tf===t.dataset.ctf?"":t.dataset.ctf;renderCmp();return;}
-  const y=x.closest("[data-cty]");if(y){C.tipo=C.tipo===y.dataset.cty?"":y.dataset.cty;renderCmp();return;}
-  if(x.closest("[data-cclear]")){C.files.forEach(f=>URL.revokeObjectURL(f.url));C={...C,files:[],tipo:"",ctx:"",pts:"",candle:""};renderCmp();return;}
+  const y=x.closest("[data-cty]");if(y){C.tipo=C.tipo===y.dataset.cty?"":y.dataset.cty;C.sub="";renderCmp();return;}
+  const sb=x.closest("[data-csub]");if(sb){C.sub=C.sub===sb.dataset.csub?"":sb.dataset.csub;renderCmp();return;}
+  if(x.closest("[data-cclear]")){C.files.forEach(f=>URL.revokeObjectURL(f.url));C={...C,files:[],tipo:"",sub:"",ctx:"",pts:"",candle:""};renderCmp();return;}
   const s=x.closest("[data-csave]");if(s)cmpSave(s.dataset.csave==="1");
 });
 $("cmp").addEventListener("keydown",e=>{const p=e.target.closest&&e.target.closest(".shot[data-cpick]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();uploadFor="@cmp";$("file").click();}});
@@ -862,11 +1081,11 @@ $("cmp").addEventListener("drop",e=>{const z=e.target.closest("[data-cdrop]");if
 async function cmpSave(abrirDepois){
   if(!C.files.length&&!C.tf&&!C.tipo&&!C.ctx.trim()&&!C.pts.trim()){toast("Preencha pelo menos o print, o tempo ou o tipo da OT.");return;}
   if(C.files.length&&!assets){toast("Os prints só podem ser enviados com o painel aberto no Claude, entrando na sua conta.");return;}
-  const o=novaOT();Object.assign(o,{tf:C.tf,tipo:C.tipo,ctx:C.ctx,pts:C.pts,data:C.data,candle:(C.candle||"").trim(),ativo:"WIN"});
+  const o=novaOT();Object.assign(o,{tf:C.tf,tipo:C.tipo,sub:C.sub,ctx:C.ctx,pts:C.pts,data:C.data,candle:(C.candle||"").trim(),ativo:"WIN"});
   OTS[o.id]=o;saveOT(o.id,0);
   const files=C.files.map(x=>x.f),urls=C.files.map(x=>x.url);
   // mantém tempo, data e ativo para agilizar a próxima OT da varredura
-  C={files:[],tf:C.tf,tipo:"",ctx:"",pts:"",data:C.data,candle:""};renderCmp();renderAll(true);
+  C={files:[],tf:C.tf,tipo:"",sub:"",ctx:"",pts:"",data:C.data,candle:""};renderCmp();renderAll(true);
   toast("OT salva"+(files.length?". Enviando "+files.length+" print"+(files.length>1?"s":"")+"…":"."),true);
   if(abrirDepois)abrir(o.id);
   if(files.length)await upload("f1",files,o.id);
@@ -911,7 +1130,7 @@ function pfOk(){
 }
 function switchPerfil(id){
   flushAll();pf=id;try{localStorage.setItem("ot-perfil",pf);}catch(_){}
-  OTS={};if(mode==="db"){for(const k in ALL){const b=unP(k);if(b&&b.startsWith("ot_"))OTS[ALL[k].id]=ALL[k];}}else lsLoad();
+  for(const k in DATA)DATA[k]={};OTS=DATA[MODO];if(mode==="db"){for(const k in ALL){const b=unP(k);if(b)ingest(b,ALL[k]);}}else lsLoad();
   if(!$("dr").hidden){$("dr").hidden=true;$("scrim").hidden=true;}sel=null;armed=null;
   renderPerfil();renderAll();toast("Agora você está nos estudos de "+pfNome(pf)+".",true);
 }
@@ -921,8 +1140,8 @@ $("pf-form").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault
 
 // ---------- persistência: uma OT por documento, na área particular da conta ----------
 function setStatus(c,t){const s=$("status");s.className="status "+c;s.lastElementChild.textContent=t;s.title=t;}
-const LSk=()=>"ot-dados"+(pf?"::"+pf:"");
-function lsLoad(){try{const x=JSON.parse(localStorage.getItem(LSk())||"null");OTS=x&&typeof x==="object"?x:{};}catch(_){OTS={};}}
+const LSk=()=>({ot:"ot-dados",opb:"opb-dados",orig:"org-dados",lote:"lot-dados"}[MODO])+(pf?"::"+pf:"");
+function lsLoad(){try{const x=JSON.parse(localStorage.getItem(LSk())||"null");OTS=DATA[MODO]=x&&typeof x==="object"?x:{};}catch(_){OTS=DATA[MODO]={};}}
 function lsSave(){try{localStorage.setItem(LSk(),JSON.stringify(OTS));}catch(_){}}
 const timers={},chains={},dirty={},gen={},pend={};
 function write(docId,body,delay){
@@ -935,8 +1154,8 @@ function write(docId,body,delay){
   pend[full]=run;timers[full]=setTimeout(run,delay);
 }
 function flushAll(){for(const k in pend){clearTimeout(timers[k]);const f=pend[k];delete pend[k];f();}}
-const saveOT=(id,d=600)=>write("ot_"+id,()=>OTS[id],d);
-function delOT(id){lsSave();if(mode!=="db")return;const full=P("ot_"+id);clearTimeout(timers[full]);delete pend[full];delete ALL[full];dirty[full]=true;
+const saveOT=(id,d=600)=>write(PFX()+id,()=>OTS[id],d);
+function delOT(id){lsSave();if(mode!=="db")return;const full=P(PFX()+id);clearTimeout(timers[full]);delete pend[full];delete ALL[full];dirty[full]=true;
   (chains[full]||Promise.resolve()).then(()=>col.doc(full).delete()).catch(()=>setStatus("warn","Não foi possível apagar")).finally(()=>{delete dirty[full];});}
 function busy(){const a=document.activeElement;return a&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)&&!!a.closest("#dr");}
 let pendingRender=false;
@@ -982,8 +1201,328 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 let tema="noir"; // só o tema Noir agora; o seletor de tema saiu do topo
 function aplicaTema(){document.body.classList.toggle("claro",tema==="claro");document.body.classList.toggle("noir",tema==="noir");document.querySelectorAll("[data-tema]").forEach(b=>{b.classList.toggle("on",b.dataset.tema===tema);b.setAttribute("aria-pressed",b.dataset.tema===tema);});}
 document.querySelectorAll("[data-tema]").forEach(b=>b.addEventListener("click",()=>{tema=b.dataset.tema;try{localStorage.setItem("ot-tema2",tema);}catch(_){}aplicaTema();}));
+const HERO={
+  ot:{eb:"Clarity Trading School · Atividade 01",sc:"Origem de Trava",h1:"Estudo de <em>OTs</em>",sub:"Varredura completa de 2025 e 2026 no D1, H4, H1, M30, M10 e M5: da OT ao deslocamento, do deslocamento à estrutura, da estrutura à oportunidade de entrada.",tt:"Estudo de OTs"},
+  opb:{eb:"Clarity Trading School",sc:"Varredura 2026",h1:"Estudo de <em>OPB</em>",sub:"Varredura de 2026 no D1, H4, H1, M30, M15, M10 e M5: o que cada OPB fez depois de formada, se deslocou, não deslocou ou produziu RE.",tt:"Estudo de OPB"},
+  orig:{eb:"Clarity Trading School",sc:"ORL · ORI · O2P",h1:"Estudo de <em>Origens</em>",sub:"Reversões de 2026: se a origem testou, se respeitou, se falhou e quantos alvos pagou, por tempo gráfico.",tt:"Estudo de Origens"},
+  lote:{eb:"Clarity Trading School",sc:"ORI · ORL · O2P",h1:"Reversão de <em>Lotes</em>",sub:"Reversões de lote em 2026: se testou, se falhou, se pagou o lote com ou sem pavio, até onde pagou e quantos pontos.",tt:"Reversão de Lotes"}
+};
+function textoModo(){const x=HERO[MODO],q=s=>document.querySelector(".hero "+s);
+  q(".eyebrow").textContent=x.eb;q(".script").textContent=x.sc;q("h1").innerHTML=x.h1;q(".sub").textContent=x.sub;document.title=x.tt;
+  document.body.dataset.modo=MODO;document.documentElement.dataset.modo=MODO;relabel(document.body);}
+// No modo OPB, os textos fixos da tela ("Carregar OT", "Minhas OTs"…) viram OPB. O que você escreveu nunca é trocado.
+const CONV={opb:s=>s.replace(/\bOTs\b/g,"OPBs").replace(/\bOT\b/g,"OPB"),orig:s=>s.replace(/\bOTs\b/g,"origens").replace(/\bOT\b/g,"origem"),lote:s=>s.replace(/\bOTs\b/g,"reversões").replace(/\bOT\b/g,"reversão")};
+const ATTRS=["placeholder","aria-label","title"];
+function relabel(root){
+  if(!root)return;if(root.nodeType===3)root=root.parentElement;if(!root||(root.closest&&root.closest("[data-keep],textarea,script,style")))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){const p=n.parentElement;if(!p||p.closest("[data-keep],textarea,script,style"))continue;
+    if(n.__ot===undefined||n.nodeValue!==n.__cv)n.__ot=n.nodeValue;
+    const v=CONV[MODO]?CONV[MODO](n.__ot):n.__ot;n.__cv=v;if(n.nodeValue!==v)n.nodeValue=v;}
+  const els=[root,...root.querySelectorAll("[placeholder],[aria-label],[title]")];
+  els.forEach(el=>{if(!el.getAttribute||el.closest("[data-keep]"))return;ATTRS.forEach(a=>{if(!el.hasAttribute(a))return;const cur=el.getAttribute(a),o=el.__oa||(el.__oa={});
+    if(o[a]===undefined||cur!==o[a+"v"])o[a]=cur;const v=CONV[MODO]?CONV[MODO](o[a]):o[a];o[a+"v"]=v;if(cur!==v)el.setAttribute(a,v);});});
+}
+new MutationObserver(ms=>{if(!CONV[MODO])return;ms.forEach(m=>m.addedNodes.forEach(n=>relabel(n.nodeType===3?n.parentElement:n)));}).observe(document.body,{childList:true,subtree:true});
+function setModo(m){
+  if(m===MODO||!CFG[m])return;flushAll();MODO=m;try{localStorage.setItem("est-modo",m);}catch(_){}
+  cfgModo();OTS=DATA[MODO];if(mode!=="db")lsLoad();
+  normF();F.tipo="all";F.sub="all";saveF();
+  if(C.tf&&!TFM[C.tf])C.tf="";C.tipo="";C.sub="";
+  if(CFG[MODO].um&&C.files.length>1){C.files.slice(1).forEach(x=>URL.revokeObjectURL(x.url));C.files=C.files.slice(0,1);}
+  if(!$("dr").hidden){$("dr").hidden=true;$("scrim").hidden=true;}sel=null;armed=null;
+  textoModo();renderCmp();renderAll();layoutBanner();
+  toast("Agora você está no "+HERO[MODO].tt+".",true);
+}
+// ---------- ORIGENS: 4 quadros de print, cada um com as opções e o próprio Salvar ----------
+const OOPTS={
+  orig:{teste:[["sim","Testou"],["nao","Não testou"]],resp:[["resp","Respeitou"],["falhou","Falhou"]],falha:[["com","Com falha"],["sem","Sem falha"]],alvos:[["1","Pagou 1 alvo"],["2","Pagou 2 alvos"]]},
+  lote:{teste:[["sim","Testou reversão"],["nao","Não testou"]],falha:[["com","Falha"],["sem","Sem falha"]],pavio:[["com","Com pavio"],["sem","Sem pavio"]],nivel:[["100","100"],["68.1","68.1"],["50","50"]]}
+};
+const OOPT=OOPTS.orig;
+// nomes que aparecem na lista de fichas
+const OLBLS={orig:{},lote:{}};for(const m in OOPTS)for(const k in OOPTS[m])OOPTS[m][k].forEach(([v,l])=>OLBLS[m][k+"|"+v]=l);
+Object.assign(OLBLS.lote,{"pavio|com":"Lote com pavio","pavio|sem":"Lote sem pavio","nivel|100":"Pagou 100","nivel|68.1":"Pagou 68.1","nivel|50":"Pagou 50"});
+const OLBL=OLBLS.orig;
+const QNOME={orig:["origem","origens","Origem"],lote:["reversão","reversões","Reversão"],ot:["OT","OTs","OT"],opb:["OPB","OPBs","OPB"]};
+// OT nos quadros: o tipo, se falhou ou deslocou, e os pontos da 2ª e 3ª pernada
+const OOPT_OT={desl:[["falhou","Falhou"],["deslocou","Deslocou"]]};
+function optsOT(o,attr,i){
+  const bt=(k,v,l)=>`<button class="og-b og-${k}-${v} ${o[k]===v?"on":""}" ${attr(k,v)} aria-pressed="${o[k]===v}">${l}</button>`;
+  return `<div class="og-g og-t">${TIPOS.map(t=>`<button class="og-b ty${t.n} ${o.tipo===t.id?"on":""}" ${attr("tipo",t.id)} aria-pressed="${o.tipo===t.id}">${t.nome}</button>`).join("")}</div>`
+    +`<div class="og-g">${OOPT_OT.desl.map(([v,l])=>bt("desl",v,l)).join("")}</div>`
+    // escolhido o resultado, abrem os pontos das pernadas dele
+    +(PERN[o.desl]?`<span class="arr og-arr" aria-hidden="true">→</span>`+ptsPern(o,(k)=>`data-ocf="${i}|${k}"`):"");
+}
+// OPB nos quadros: as 3 caixas e, escolhida uma, as opções dela na mesma linha (com a seta)
+function optsOPB(o,attr){
+  const bt=(k,v,l,cls)=>`<button class="og-b ${cls||""} ${o[k]===v?"on":""}" ${attr(k,v)} aria-pressed="${o[k]===v}" data-keep>${l}</button>`;
+  const t=TYM[o.tipo];
+  return `<div class="og-g og-t">${TIPOS.map(x=>bt("tipo",x.id,x.nome,"ty"+x.n)).join("")}</div>`
+    +(t&&SUBS[o.tipo]?`<span class="arr og-arr" aria-hidden="true">→</span><div class="og-g">${SUBS[o.tipo].map(([k,l])=>bt("sub",k,l,"ty"+t.n)).join("")}</div>`:"");
+}
+// Deslocou: 2ª e 3ª pernada · Falhou: 1ª e 2ª pernada
+const PERN={deslocou:[["p2","Pts 2ª pernada","ex.: 300"],["p3","Pts 3ª pernada","ex.: 450"]],falhou:[["p1","Pts 1ª pernada","ex.: -120"],["p2","Pts 2ª pernada","ex.: 300"]]};
+function ptsPern(o,attr){
+  return (PERN[o.desl]||[]).map(([k,l,ph])=>
+    `<label class="og-g og-pts"><span class="og-l">${l}</span><input class="n" ${attr(k)} inputmode="decimal" value="${esc(o[k])}" placeholder="${ph}" aria-label="${l}"></label>`).join("");
+}
+const somaPern=o=>{const ps=(PERN[o.desl]||[]).map(([k])=>num(o[k]));return ps.length&&ps.some(x=>x!=null)?String(ps.reduce((s,x)=>s+(x||0),0)):"";};
+// Reversão de lotes: as perguntas lado a lado, cada uma com o seu nome
+function optsLote(o,attr){
+  const bt=(k,v,l)=>`<button class="og-b og-${k}-${v} ${o[k]===v?"on":""}" ${attr(k,v)} aria-pressed="${o[k]===v}">${l}</button>`;
+  const grp=(lab,k)=>`<div class="og-g">${lab?`<span class="og-l">${lab}</span>`:""}${OOPTS.lote[k].map(([v,l])=>bt(k,v,l)).join("")}</div>`;
+  return `<div class="og-g og-t">${TIPOS.map(t=>`<button class="og-b ty${t.n} ${o.tipo===t.id?"on":""}" ${attr("tipo",t.id)} aria-pressed="${o.tipo===t.id}">${t.nome}</button>`).join("")}</div>`
+    +grp("","teste")+grp("","falha")+grp("Pagou lote:","pavio")+grp("Pagou:","nivel");
+}
+function setOpt(o,k,v){o[k]=o[k]===v?"":v;if(k==="teste"&&!o.teste)o.resp="";if(k==="falha"&&o.falha!=="com")o.alvos="";
+  if(k==="desl"){o.p1="";o.p2="";o.p3="";}
+  if(k==="tipo"&&MODO==="opb")o.sub="";}
+const OCURTO={"alvos|1":"1 alvo","alvos|2":"2 alvos"};
+function optsHTML(o,attr,coluna){
+  if(MODO==="lote")return optsLote(o,attr);
+  if(coluna){ // ao lado do print: uma linha por pergunta, a seguinte aparece depois de responder
+    const bt=(k,v,l)=>`<button class="og-b og-${k}-${v} ${o[k]===v?"on":""}" ${attr(k,v)} aria-pressed="${o[k]===v}">${l}</button>`;
+    const g=(k,show=true)=>show?`<div class="og-r">${OOPT[k].map(([v,l])=>bt(k,v,OCURTO[k+"|"+v]||l)).join("")}</div>`:"";
+    return `<div class="og-r og-t">${TIPOS.map(t=>`<button class="og-b ty${t.n} ${o.tipo===t.id?"on":""}" ${attr("tipo",t.id)} aria-pressed="${o.tipo===t.id}">${t.nome}</button>`).join("")}</div>`
+      +g("teste")+(o.teste?`<span class="og-a">↳ e depois</span>`+g("resp"):"")+g("falha")+(o.falha==="com"?`<span class="og-a">↳ pagou</span>`+g("alvos"):"");
+  }
+  const bt=(k,v,l)=>`<button class="og-b og-${k}-${v} ${o[k]===v?"on":""}" ${attr(k,v)} aria-pressed="${o[k]===v}">${l}</button>`;
+  // escolhida a primeira opção, as seguintes aparecem na mesma linha, depois da seta
+  const g=(k,k2,abre)=>o[k]&&abre?`<div class="og-r inl">${bt(k,o[k],OLBL[k+"|"+o[k]]+" ×")}<span class="arr" aria-hidden="true">→</span>${OOPT[k2].map(([v,l])=>bt(k2,v,OCURTO[k2+"|"+v]||l)).join("")}</div>`
+    :`<div class="og-r">${OOPT[k].map(([v,l])=>bt(k,v,l)).join("")}</div>`;
+  return `<div class="og-r og-t">${TIPOS.map(t=>`<button class="og-b ty${t.n} ${o.tipo===t.id?"on":""}" ${attr("tipo",t.id)} aria-pressed="${o.tipo===t.id}">${t.nome}</button>`).join("")}</div>`+g("teste","resp",true)+g("falha","alvos",o.falha==="com");
+}
+let CD={data:"",tf:""};
+const novoCard=()=>({file:null,url:"",tipo:"",teste:"",resp:"",falha:"",alvos:"",pavio:"",nivel:"",pts:"",ctx:"",data:"",tf:"",desl:"",p1:"",p2:"",p3:""});
+// quantos quadros em cada modo: 5 origens estreitas, 2 reversões de lote largas
+const NCARDS={orig:3,lote:3,ot:3,opb:3},novosCards=()=>Array.from({length:NCARDS[MODO]||5},novoCard);
+const COS={};const co=()=>COS[MODO]||(COS[MODO]=novosCards());
+// data e tempo gráfico: ficam no quadro de cima, no lugar dos meses (o filtro de período já tem os meses)
+function renderODt(){
+  let b=$("og-dt");if(!b){b=document.createElement("div");b.id="og-dt";$("meses-card").appendChild(b);}
+  b.innerHTML=`<h2 class="ogh">Data e tempo gráfico <small>valem para os quadros que você salvar</small></h2><div class="og-dtw"><label class="fl og-dt">Data<input type="date" id="co-data" value="${esc(CD.data)}" min="2026-01-01" max="2026-12-31"></label>
+    <div class="fl">Tempo gráfico<div class="seg" role="group" aria-label="Tempo gráfico">${TFS.map(t=>`<button data-otf="${t.id}" class="${CD.tf===t.id?"on":""}" aria-pressed="${CD.tf===t.id}">${t.id}</button>`).join("")}</div></div></div>`;
+}
+$("meses-card").addEventListener("click",e=>{const t=e.target.closest("[data-otf]");if(!t)return;CD.tf=CD.tf===t.dataset.otf?"":t.dataset.otf;renderODt();});
+$("meses-card").addEventListener("input",e=>{if(e.target.id==="co-data")CD.data=e.target.value;});
+$("meses-card").addEventListener("change",e=>{if(e.target.id==="co-data")CD.data=e.target.value;});
+function renderCmpOrig(){
+  const h2a=document.querySelector("#carregar .h2act");if(h2a&&!$("og-clr"))h2a.insertAdjacentHTML("afterbegin",`<button class="btn ghost sm" id="og-clr" title="Esvazia os quadros que ainda não foram salvos">Limpar os quadros</button>`);
+  const pr=(c,i)=>`<div class="og-p ${c.url?"has":""}" data-odrop="${i}" ${c.url?"":`data-ocpick="${i}" role="button" tabindex="0" aria-label="Escolher o print ${i+1}"`}>${c.url?`<img src="${c.url}" alt="Print ${i+1}"><button class="og-x" data-orm="${i}" aria-label="Tirar este print">×</button>`:`<span><b>Print ${i+1}</b>clique, arraste ou cole</span>`}</div>`;
+  const sv=(c,i)=>`<button class="btn pri og-s ${c.sid?"ok":""}" data-osave="${i}" title="${c.sid?"Já salva: clique para gravar as mudanças nesta mesma ficha":""}">${c.sid?"✓ Salva · Atualizar":"Salvar"}</button>`;
+  if(MODO==="lote"||MODO==="ot"||MODO==="opb"||MODO==="orig"){
+    const ot=MODO==="ot",opb=MODO==="opb",org=MODO==="orig",at=i=>(k,v)=>`data-oc="${i}|${k}|${v}"`;
+    $("cmp").innerHTML=`<div class="og lt">${co().map((c,i)=>`<div class="og-c lt ${c.sid?"saved":""}">
+      <div class="og-o lt">${ot?optsOT(c,at(i),i):opb?optsOPB(c,at(i)):org?optsHTML(c,at(i)):optsLote(c,at(i))}</div>
+      ${pr(c,i)}
+      <textarea class="og-cm" data-ocf="${i}|ctx" placeholder="${ot?"Comentário / explicação da OT":opb?"Comentário / onde a OPB se formou e o que o preço fez depois":org?"Comentário / explicação da origem":"Comentário / explicação da reversão"}" aria-label="Comentário" data-keep>${esc(c.ctx)}</textarea>
+      <div class="og-foot"><label class="og-f">Data<input type="date" data-ocf="${i}|data" value="${esc(c.data)}" min="${ANOS[0]}-01-01" max="2026-12-31" aria-label="Data"></label>
+        <label class="og-f">Tempo<select data-ocf="${i}|tf" aria-label="Tempo gráfico"><option value="">–</option>${TFS.map(t=>`<option value="${t.id}" ${c.tf===t.id?"selected":""}>${t.id}</option>`).join("")}</select></label>
+        ${ot?"":`<label class="og-f">Pontuação<input class="n" data-ocf="${i}|pts" inputmode="decimal" value="${esc(c.pts)}" placeholder="ex.: 350" aria-label="Pontuação"></label>`}
+        ${sv(c,i)}</div></div>`).join("")}</div>`;
+    return;
+  }
+  $("cmp").innerHTML=`
+    <div class="og">${co().map((c,i)=>`<div class="og-c ${c.sid?"saved":""}">
+      <div class="og-o">${optsHTML(c,(k,v)=>`data-oc="${i}|${k}|${v}"`)}</div>
+      ${pr(c,i)}
+      ${sv(c,i)}</div>`).join("")}</div>`;
+}
+function oSet(i,f){if(!f)return;const c=co()[i];if(c.url)URL.revokeObjectURL(c.url);c.file=f;c.url=URL.createObjectURL(f);renderCmp();}
+function oAdd(fs){fs=(fs||[]).filter(f=>f&&f.size>0&&(/^image\//.test(f.type)||!f.type));if(!fs.length){toast("Escolha arquivos de imagem.");return;}
+  const L=co();for(const f of fs){let i=L.findIndex(c=>!c.url);if(i<0)i=L.length-1;oSet(i,f);}}
+async function oSave(i){
+  const L=co(),c=L[i];
+  if(!c.url&&!c.tipo){toast("Coloque o print ou escolha o tipo.");return;}
+  if(c.file&&!assets){toast("Os prints só podem ser enviados com o painel aberto no Claude, entrando na sua conta.");return;}
+  const lote=MODO==="lote"||MODO==="ot"||MODO==="opb"||MODO==="orig";
+  // na OT, a pontuação da ficha é a soma das pernadas do resultado escolhido
+  const ptsOT=somaPern(c);
+  const campos={data:lote?c.data:CD.data,tf:lote?c.tf:CD.tf,tipo:c.tipo,sub:c.sub||"",teste:c.teste,resp:c.resp,falha:c.falha,alvos:c.alvos,pavio:c.pavio,nivel:c.nivel,pts:MODO==="ot"?ptsOT:c.pts,ctx:c.ctx,desl:c.desl,p1:c.p1,p2:c.p2,p3:c.p3,ativo:"WIN"};
+  // ficha já salva: corrige a mesma, sem criar outra
+  const ja=c.sid&&OTS[c.sid];
+  const o=ja||novaOT();Object.assign(o,campos);o.upd=Date.now();
+  OTS[o.id]=o;saveOT(o.id,0);c.sid=o.id;
+  const f=c.file;c.file=null; // o print fica à mostra no quadro; só é enviado uma vez
+  // as fichas continuam à mostra até todas estarem salvas; aí esvaziam juntas
+  if(L.every(x=>x.sid)){L.forEach((x,j)=>{if(x.url&&!f)URL.revokeObjectURL(x.url);L[j]=lote?Object.assign(novoCard(),{data:x.data,tf:x.tf}):novoCard();});
+    toast("Todas salvas. Os quadros estão livres para os próximos"+(f?" (enviando o último print…)":"")+".",true);}
+  else toast(QNOME[MODO][2]+(ja?" atualizada":" salva")+(f?". Enviando o print…":"."),true);
+  renderCmp();renderAll(true);
+  if(f){await upload("f1",[f],o.id);}
+}
+$("cmp").addEventListener("click",e=>{if(!usesCards())return;const x=e.target;
+  const rm=x.closest("[data-orm]");if(rm){const c=co()[+rm.dataset.orm];if(c.url)URL.revokeObjectURL(c.url);c.file=null;c.url="";renderCmp();return;}
+  const pk=x.closest("[data-ocpick]");if(pk){uploadFor="@co:"+pk.dataset.ocpick;$("file").click();return;}
+  const t=x.closest("[data-otf]");if(t){CD.tf=CD.tf===t.dataset.otf?"":t.dataset.otf;renderCmp();return;}
+  const b=x.closest("[data-oc]");if(b){const [i,k,v]=b.dataset.oc.split("|");setOpt(co()[+i],k,v);renderCmp();return;}
+  const s=x.closest("[data-osave]");if(s){oSave(+s.dataset.osave);return;}
+});
+document.addEventListener("click",e=>{if(usesCards()&&e.target.closest("#og-clr")){co().forEach(c=>c.url&&URL.revokeObjectURL(c.url));COS[MODO]=novosCards();renderCmp();}});
+$("cmp").addEventListener("input",e=>{if(e.target.id==="co-data")CD.data=e.target.value;
+  const f=e.target.dataset&&e.target.dataset.ocf;if(f&&usesCards()){const [i,k]=f.split("|");const c=co()[+i];if(c)c[k]=e.target.value;}});
+$("cmp").addEventListener("change",e=>{if(e.target.id==="co-data")CD.data=e.target.value;
+  const f=e.target.dataset&&e.target.dataset.ocf;if(f&&usesCards()){const [i,k]=f.split("|");const c=co()[+i];if(c)c[k]=e.target.value;}});
+$("cmp").addEventListener("keydown",e=>{const p=e.target.closest&&e.target.closest("[data-ocpick]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();uploadFor="@co:"+p.dataset.ocpick;$("file").click();}});
+$("cmp").addEventListener("dragover",e=>{const z=e.target.closest("[data-odrop]");if(z){e.preventDefault();z.classList.add("over");}});
+$("cmp").addEventListener("dragleave",e=>{const z=e.target.closest("[data-odrop]");if(z&&!z.contains(e.relatedTarget))z.classList.remove("over");});
+$("cmp").addEventListener("drop",e=>{const z=e.target.closest("[data-odrop]");if(!z)return;e.preventDefault();z.classList.remove("over");const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type));if(fs.length===1)oSet(+z.dataset.odrop,fs[0]);else oAdd(fs);});
+// lista e ficha de uma origem
+function rowOrig(o){const t=TYM[o.tipo],th=(o.f1||[])[0];
+  const res=(MODO==="lote"?["teste","falha","pavio","nivel"]:["teste","resp","falha","alvos"]).map(k=>o[k]&&OLBLS[MODO][k+"|"+o[k]]).filter(Boolean);
+  if(num(o.pts)!=null)res.push(fmtP(num(o.pts))+" pts");
+  return `<button class="row orow ${t?"ty"+t.n:""}" data-open="${o.id}">${th?`<img class="th" src="${blob(th.id)}" alt="" loading="lazy">`:`<span class="th"></span>`}
+    <span class="rd"><b>${o.data?fd(o.data):"sem data"}</b><span>${o.tf||"sem tempo"}</span></span>
+    <span class="rx"><span class="tag tg" data-keep>${t?t.nome:"sem tipo"}</span></span>
+    <span class="ores" data-keep>${res.length?res.map(r=>`<i>${r}</i>`).join(""):"<i>sem opções marcadas</i>"}</span></button>`;}
+function renderFichaOrig(){
+  const o=OTS[sel];if(!o){fechar();return;}const t=TYM[o.tipo],ck=checklist(o);
+  $("dr-h").innerHTML=`<h2>${t?t.nome:QNOME[MODO][2]}${o.data?" · "+fd(o.data):""}${o.tf?" · "+o.tf:""}</h2><span class="acts"><button class="btn ghost sm ${armed==="ot"?"arm":""}" data-otdel>${armed==="ot"?"Confirmar exclusão":"Excluir"}</button><button class="btn sm" data-close>Fechar</button></span>`;
+  $("dr-b").innerHTML=`<section class="part"><header><h3><small>ORIGEM</small>Reversão</h3><span>Estudado em ${fd(o.estudo)}</span></header>
+    <div class="fr"><label class="fl">Data<input type="date" id="o-data" data-of="data" value="${esc(o.data)}" min="2026-01-01" max="2026-12-31"></label></div>
+    <div class="fl">Tempo gráfico<div class="seg" role="group" aria-label="Tempo gráfico">${TFS.map(x=>`<button data-tf="${x.id}" class="${o.tf===x.id?"on":""}" aria-pressed="${o.tf===x.id}">${x.id}</button>`).join("")}</div></div>
+    <div class="og-big ${MODO==="lote"?"lt":""}">${optsHTML(o,(k,v)=>`data-oo="${k}|${v}"`)}</div>
+    ${isQ()?`<div class="fr"><label class="fl">Pontuação<input class="n" id="o-pts" data-of="pts" inputmode="decimal" value="${esc(o.pts)}" placeholder="ex.: 350"></label></div>
+    <label class="fl">Comentário / explicação<textarea id="o-ctx" data-of="ctx" placeholder="Comentário / explicação da reversão">${esc(o.ctx)}</textarea></label>`:""}
+    ${galHTML("f1",o.f1||[],"Print da reversão")}</section>
+    <section class="part"><header><h3><small>ENTREGA</small>Itens da ficha</h3><span>${ck.filter(c=>c[1]).length} de ${ck.length} itens</span></header>
+    <div class="chk">${ck.map(([l,ok])=>`<div class="${ok?"ok":""}"><i>${ok?"✓":""}</i>${l}</div>`).join("")}</div></section>`;
+  document.querySelectorAll("#dr-b .leg").forEach(autosize);
+}
+$("dr-b").addEventListener("click",e=>{const b=e.target.closest("[data-oo]");if(!b||!usesCards())return;const o=cur();if(!o)return;const [k,v]=b.dataset.oo.split("|");setOpt(o,k,v);touch(0);renderFicha();});
+// comparativos
+const pc=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+function oStats(os){const s={n:os.length,ts:0,tn:0,tsr:0,tsf:0,tnr:0,tnf:0,fc:0,fs:0,a1:0,a2:0};
+  os.forEach(o=>{if(o.teste==="sim"){s.ts++;if(o.resp==="resp")s.tsr++;else if(o.resp==="falhou")s.tsf++;}else if(o.teste==="nao"){s.tn++;if(o.resp==="resp")s.tnr++;else if(o.resp==="falhou")s.tnf++;}
+    if(o.falha==="com"){s.fc++;if(o.alvos==="1")s.a1++;else if(o.alvos==="2")s.a2++;}else if(o.falha==="sem")s.fs++;});return s;}
+// comparativos: escolha a origem e o tempo gráfico e veja os números
+let OSEL={tipo:"all",tf:"all"};
+// reversão de lotes: quanto paga o lote com pavio, sem pavio, até onde e quantos pontos
+function lStats(os){const s={n:os.length,ts:0,tn:0,fc:0,fs:0,pc:0,ps:0,n100:0,n68:0,n50:0,pts:0,np:0};
+  os.forEach(o=>{if(o.teste==="sim")s.ts++;else if(o.teste==="nao")s.tn++;if(o.falha==="com")s.fc++;else if(o.falha==="sem")s.fs++;
+    if(o.pavio==="com")s.pc++;else if(o.pavio==="sem")s.ps++;if(o.nivel==="100")s.n100++;else if(o.nivel==="68.1")s.n68++;else if(o.nivel==="50")s.n50++;
+    const p=num(o.pts);if(p!=null){s.pts+=p;s.np++;}});return s;}
+function renderLStats(){
+  const all=list(),os=all.filter(o=>inPeriodo(o.data)&&(OSEL.tipo==="all"||o.tipo===OSEL.tipo)&&(OSEL.tf==="all"||o.tf===OSEL.tf)),s=lStats(os);
+  const it=(l,v,n,c)=>`<div class="os-i ${c||""}"><span>${l}</span><b>${v}</b>${n?`<small>${n}</small>`:""}</div>`,de=(a,b)=>b?a+" de "+b:"",nv=s.n100+s.n68+s.n50;
+  $("k-filtro").innerHTML=`<h2>Comparativos <span class="os-sel"><select id="os-tipo" class="fsel" aria-label="Origem"><option value="all">Todas as origens</option>${TIPOS.map(t=>`<option value="${t.id}">${t.nome}</option>`).join("")}</select><select id="os-tf" class="fsel" aria-label="Tempo gráfico"><option value="all">Todos os tempos</option>${TFS.map(t=>`<option value="${t.id}">${t.id}</option>`).join("")}</select><small>${esc(perLabel())}</small></span><button class="btn sm" data-ocomp>Ver tabelas</button></h2>
+    <div class="os-row lt">${it("Reversões",s.n)}${it("Paga lote com pavio",pc(s.pc,s.pc+s.ps),de(s.pc,s.pc+s.ps),"hl")}${it("Paga lote sem pavio",pc(s.ps,s.pc+s.ps),de(s.ps,s.pc+s.ps),"hl")}${it("Testou reversão",pc(s.ts,s.ts+s.tn),de(s.ts,s.ts+s.tn))}${it("Falha",pc(s.fc,s.fc+s.fs),de(s.fc,s.fc+s.fs))}${it("Pagou 100",pc(s.n100,nv),de(s.n100,nv))}${it("Pagou 68.1",pc(s.n68,nv),de(s.n68,nv))}${it("Pagou 50",pc(s.n50,nv),de(s.n50,nv))}${it("Pontos",s.np?fmtP(s.pts):"–",s.np?"média "+fmtP(Math.round(s.pts/s.np)):"")}</div>`;
+  $("os-tipo").value=OSEL.tipo;$("os-tf").value=OSEL.tf;
+  const ta=lStats(all);$("tot").innerHTML=`Total <b>${all.length}</b> ${all.length===1?"reversão":"reversões"} · com pavio <b>${pc(ta.pc,ta.pc+ta.ps)}</b>`;
+}
+function renderOStats(){
+  if(MODO==="lote"){renderLStats();return;}
+  const all=list(),os=all.filter(o=>inPeriodo(o.data)&&(OSEL.tipo==="all"||o.tipo===OSEL.tipo)&&(OSEL.tf==="all"||o.tf===OSEL.tf)),s=oStats(os);
+  const it=(l,v,n)=>`<div class="os-i"><span>${l}</span><b>${v}</b>${n?`<small>${n}</small>`:""}</div>`,de=(a,b)=>b?a+" de "+b:"";
+  $("k-filtro").innerHTML=`<h2>Comparativos <span class="os-sel"><select id="os-tipo" class="fsel" aria-label="Origem"><option value="all">Todas as origens</option>${TIPOS.map(t=>`<option value="${t.id}">${t.nome}</option>`).join("")}</select><select id="os-tf" class="fsel" aria-label="Tempo gráfico"><option value="all">Todos os tempos</option>${TFS.map(t=>`<option value="${t.id}">${t.id}</option>`).join("")}</select><small>${esc(perLabel())}</small></span><button class="btn sm" data-ocomp>Ver tabelas</button></h2>
+    <div class="os-row">${it("Origens",s.n)}${it("Testa",pc(s.ts,s.ts+s.tn),de(s.ts,s.ts+s.tn))}${it("Testou → respeitou",pc(s.tsr,s.tsr+s.tsf),de(s.tsr,s.tsr+s.tsf))}${it("Testou → voltou",pc(s.tsf,s.tsr+s.tsf),de(s.tsf,s.tsr+s.tsf))}${it("Não testou → respeitou",pc(s.tnr,s.tnr+s.tnf),de(s.tnr,s.tnr+s.tnf))}${it("Com falha",pc(s.fc,s.fc+s.fs),de(s.fc,s.fc+s.fs))}${it("Falha → 2 alvos",pc(s.a2,s.a1+s.a2),de(s.a2,s.a1+s.a2))}</div>`;
+  $("os-tipo").value=OSEL.tipo;$("os-tf").value=OSEL.tf;
+  const ta=oStats(all);$("tot").innerHTML=`Total <b>${all.length}</b> ${all.length===1?"origem":"origens"} · respeitam <b>${pc(ta.tsr+ta.tnr,ta.tsr+ta.tsf+ta.tnr+ta.tnf)}</b>`;
+}
+function abreCompLote(){
+  sel=null;armed=null;const os=list().filter(o=>inPeriodo(o.data));
+  const head=`<tr><th></th><th>Qtd</th><th>Lote com pavio</th><th>Lote sem pavio</th><th>Testou reversão</th><th>Falha</th><th>Pagou 100</th><th>Pagou 68.1</th><th>Pagou 50</th><th>Pontos</th><th>Média</th></tr>`;
+  const linha=(lab,s)=>{const nv=s.n100+s.n68+s.n50;return `<tr><th>${lab}</th><td>${s.n}</td><td>${pc(s.pc,s.pc+s.ps)}</td><td>${pc(s.ps,s.pc+s.ps)}</td><td>${pc(s.ts,s.ts+s.tn)}</td><td>${pc(s.fc,s.fc+s.fs)}</td><td>${pc(s.n100,nv)}</td><td>${pc(s.n68,nv)}</td><td>${pc(s.n50,nv)}</td><td>${s.np?fmtP(s.pts):"–"}</td><td>${s.np?fmtP(Math.round(s.pts/s.np)):"–"}</td></tr>`;};
+  const tab=(titulo,sub,rows)=>`<section class="part"><header><h3>${titulo}</h3><span>${sub}</span></header><div class="ostw"><table class="ost">${head}${rows}</table></div></section>`;
+  $("dr-h").innerHTML=`<h2>Comparativos da reversão de lotes</h2><span class="acts"><button class="btn sm" data-close>Fechar</button></span>`;
+  $("dr-b").innerHTML=`<p class="os-note">${esc(perLabel())} · ${os.length} ${os.length===1?"reversão":"reversões"}. Cada porcentagem conta só as fichas em que aquela opção foi marcada.</p>`+
+    tab("Por origem","ORI, ORL e O2P",TIPOS.map(t=>linha(t.nome,lStats(os.filter(o=>o.tipo===t.id)))).join(""))+
+    tab("Por tempo gráfico","em quais tempos o lote paga com e sem pavio",TFS.map(x=>linha(x.id,lStats(os.filter(o=>o.tf===x.id)))).join(""))+
+    TIPOS.map(t=>tab(t.nome+" por tempo gráfico","",TFS.map(x=>linha(x.id,lStats(os.filter(o=>o.tipo===t.id&&o.tf===x.id)))).join(""))).join("");
+  $("dr").hidden=false;$("scrim").hidden=false;$("dr-b").scrollTop=0;
+}
+function abreComp(){
+  if(MODO==="lote"){abreCompLote();return;}
+  sel=null;armed=null;const os=list().filter(o=>inPeriodo(o.data));
+  const head=`<tr><th></th><th>Qtd</th><th>Testa</th><th>Não testa</th><th>Testou → respeitou</th><th>Testou → voltou</th><th>Não testou → respeitou</th><th>Com falha</th><th>Falha → 1 alvo</th><th>Falha → 2 alvos</th></tr>`;
+  const linha=(lab,s)=>`<tr><th>${lab}</th><td>${s.n}</td><td>${pc(s.ts,s.ts+s.tn)}</td><td>${pc(s.tn,s.ts+s.tn)}</td><td>${pc(s.tsr,s.tsr+s.tsf)}</td><td>${pc(s.tsf,s.tsr+s.tsf)}</td><td>${pc(s.tnr,s.tnr+s.tnf)}</td><td>${pc(s.fc,s.fc+s.fs)}</td><td>${pc(s.a1,s.a1+s.a2)}</td><td>${pc(s.a2,s.a1+s.a2)}</td></tr>`;
+  const tab=(titulo,sub,rows)=>`<section class="part"><header><h3>${titulo}</h3><span>${sub}</span></header><div class="ostw"><table class="ost">${head}${rows}</table></div></section>`;
+  $("dr-h").innerHTML=`<h2>Comparativos das origens</h2><span class="acts"><button class="btn sm" data-close>Fechar</button></span>`;
+  $("dr-b").innerHTML=`<p class="os-note">${esc(perLabel())} · ${os.length} ${os.length===1?"origem":"origens"}. Cada porcentagem conta só as fichas em que aquela opção foi marcada.</p>`+
+    tab("Por tipo de origem","ORL, ORI e O2P",TIPOS.map(t=>linha(t.nome,oStats(os.filter(o=>o.tipo===t.id)))).join(""))+
+    tab("Por tempo gráfico","quais tempos respeitam mais",TFS.map(x=>linha(x.id,oStats(os.filter(o=>o.tf===x.id)))).join(""))+
+    TIPOS.map(t=>tab(t.nome+" por tempo gráfico","",TFS.map(x=>linha(x.id,oStats(os.filter(o=>o.tipo===t.id&&o.tf===x.id)))).join(""))).join("");
+  $("dr").hidden=false;$("scrim").hidden=false;$("dr-b").scrollTop=0;
+}
+$("k-filtro").addEventListener("click",e=>{if(e.target.closest("[data-ocomp]"))abreComp();});
+$("k-filtro").addEventListener("change",e=>{if(e.target.id==="os-tipo"){OSEL.tipo=e.target.value;renderOStats();}else if(e.target.id==="os-tf"){OSEL.tf=e.target.value;renderOStats();}});
+// ---------- RESULTADOS: a pontuação de todos os operacionais, por dia, semana ou mês ----------
+const OPS=[["ot","OT"],["opb","OPB"],["orig","Origens"],["lote","Rev. Lotes"]];
+const OPN=Object.fromEntries(OPS);
+// as opções de cada operacional viram filtros
+const RFILT={
+  ot:[["desl","Resultado",OOPT_OT.desl]],
+  opb:[["sub","Opção",Object.values(CFG.opb.subs).flat()]],
+  orig:Object.keys(OOPTS.orig).map(k=>[k,{teste:"Testou",resp:"Respeitou",falha:"Falha",alvos:"Alvos"}[k],OOPTS.orig[k]]),
+  lote:Object.keys(OOPTS.lote).map(k=>[k,{teste:"Testou",falha:"Falha",pavio:"Pagou lote",nivel:"Pagou"}[k],OOPTS.lote[k]])
+};
+let RS={op:"all",grp:"mes",per:"tudo",de:"",ate:"",tf:"all",tipo:"all",f:{}};
+function rRecs(){
+  const ops=RS.op==="all"?OPS.map(x=>x[0]):[RS.op],out=[];
+  ops.forEach(m=>Object.values(DATA[m]||{}).forEach(o=>{
+    if(!o)return;const d=o.data||"";
+    if(RS.per!=="tudo"){if(!d)return;if(RS.per==="custom"){if((RS.de&&d<RS.de)||(RS.ate&&d>RS.ate))return;}else if(!d.startsWith(RS.per))return;}
+    if(RS.tf!=="all"&&o.tf!==RS.tf)return;
+    if(RS.op!=="all"){if(RS.tipo!=="all"&&o.tipo!==RS.tipo)return;for(const k in RS.f)if(RS.f[k]!=="all"&&o[k]!==RS.f[k])return;}
+    out.push({m,o,p:num(o.pts),d});}));
+  return out;
+}
+function rKey(d){if(!d)return "";if(RS.grp==="dia")return d;if(RS.grp==="semana")return iso(monday(parse(d)));return d.slice(0,7);}
+function rLabel(k){if(!k)return "Sem data";const DS=["dom","seg","ter","qua","qui","sex","sáb"];
+  if(RS.grp==="dia")return fd(k)+" · "+DS[parse(k).getDay()];
+  if(RS.grp==="semana"){const b=addDays(parse(k),6);return "Semana de "+fds(k)+" a "+fds(iso(b))+"/"+b.getFullYear();}
+  const [y,m]=k.split("-");return MESL[+m-1]+" de "+y;}
+const rSt=rs=>{const ps=rs.map(r=>r.p).filter(x=>x!=null),t=ps.reduce((s,x)=>s+x,0);
+  return {n:rs.length,np:ps.length,t,med:ps.length?t/ps.length:null,pos:ps.filter(x=>x>0).length,max:ps.length?Math.max(...ps):null,min:ps.length?Math.min(...ps):null};};
+const rP=x=>x==null?"–":fmtP(Math.round(x)),rPos=s=>s.np?Math.round(s.pos/s.np*100)+"%":"–";
+function renderRes(){
+  const recs=rRecs(),ops=RS.op==="all"?OPS:[[RS.op,OPN[RS.op]]],cfg=RS.op==="all"?null:CFG[RS.op];
+  const tfs=cfg?cfg.tfs.map(t=>t.id):[...new Set(Object.values(CFG).flatMap(c=>c.tfs.map(t=>t.id)))];
+  const sel=(id,lab,opts,val)=>`<label class="rs-f"><span>${lab}</span><select id="${id}" class="fsel">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===val?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
+  let f=`<div class="rs-seg" role="group" aria-label="Operacional">${[["all","Todos"],...OPS].map(([v,l])=>`<button data-rop="${v}" class="${RS.op===v?"on":""}" aria-pressed="${RS.op===v}">${l}</button>`).join("")}</div>
+    <div class="rs-seg" role="group" aria-label="Agrupar por">${[["dia","Dia"],["semana","Semana"],["mes","Mês"]].map(([v,l])=>`<button data-rgrp="${v}" class="${RS.grp===v?"on":""}" aria-pressed="${RS.grp===v}">${l}</button>`).join("")}</div>`
+    +sel("rs-per","Período",[["tudo","Todo o histórico"],["2025","2025"],["2026","2026"],["custom","Escolher datas…"]],RS.per)
+    +(RS.per==="custom"?`<label class="rs-f"><span>De</span><input type="date" id="rs-de" class="fsel" value="${RS.de}"></label><label class="rs-f"><span>Até</span><input type="date" id="rs-ate" class="fsel" value="${RS.ate}"></label>`:"")
+    +sel("rs-tf","Tempo",[["all","Todos"],...tfs.map(t=>[t,t])],RS.tf);
+  if(cfg){f+=sel("rs-tipo","Tipo",[["all","Todos"],...cfg.tipos.map(t=>[t.id,t.nome])],RS.tipo);
+    (RFILT[RS.op]||[]).forEach(([k,lab,opts])=>{f+=sel("rs-o-"+k,lab,[["all","Todos"],...opts],RS.f[k]||"all");});}
+  const card=(l,s,cls)=>`<div class="rs-k ${cls||""}"><b>${l}</b><span class="v ${pcls(s.t)}">${s.np?fmtP(Math.round(s.t)):"–"}<small>pts</small></span><span>${s.n} ficha${s.n===1?"":"s"} · média ${rP(s.med)}</span><span>positivas ${rPos(s)}</span></div>`;
+  const cards=ops.map(([m,l])=>card(l,rSt(recs.filter(r=>r.m===m)))).join("")+(RS.op==="all"?card("Total",rSt(recs),"tot"):"");
+  const keys=[...new Set(recs.map(r=>rKey(r.d)))].sort((a,b)=>(b||"0").localeCompare(a||"0"));
+  const per={dia:"Dia",semana:"Semana",mes:"Mês"}[RS.grp];
+  const cell=s=>`<td class="${pcls(s.t)}">${s.np?fmtP(Math.round(s.t)):"–"}<small>${s.n} ficha${s.n===1?"":"s"}</small></td>`;
+  let head,rows;
+  if(RS.op==="all"){
+    head=`<tr><th>${per}</th>${OPS.map(([,l])=>`<th>${l}</th>`).join("")}<th>Total</th></tr>`;
+    rows=keys.map(k=>{const g=recs.filter(r=>rKey(r.d)===k);return `<tr><th>${rLabel(k)}</th>${OPS.map(([m])=>cell(rSt(g.filter(r=>r.m===m)))).join("")}${cell(rSt(g))}</tr>`;}).join("");
+  }else{
+    head=`<tr><th>${per}</th><th>Fichas</th><th>Pontos</th><th>Média</th><th>Positivas</th><th>Maior</th><th>Menor</th></tr>`;
+    rows=keys.map(k=>{const s=rSt(recs.filter(r=>rKey(r.d)===k));return `<tr><th>${rLabel(k)}</th><td>${s.n}</td><td class="${pcls(s.t)}">${s.np?fmtP(Math.round(s.t)):"–"}</td><td>${rP(s.med)}</td><td>${rPos(s)}</td><td>${rP(s.max)}</td><td>${rP(s.min)}</td></tr>`;}).join("");
+  }
+  $("res-b").innerHTML=`<div class="rs-fil">${f}</div><div class="rs-ks">${cards}</div>
+    <section class="part"><header><h3>Pontuação por ${per.toLowerCase()}</h3><span>${recs.length} ficha${recs.length===1?"":"s"} · ${keys.length} ${per.toLowerCase()}${keys.length===1?"":(RS.grp==="mes"?"es":"s")}</span></header>
+    ${keys.length?`<div class="ostw"><table class="ost rs-t">${head}${rows}</table></div>`:`<div class="empty">Nenhuma ficha com esses filtros.</div>`}</section>`;
+}
+const rsEl=document.createElement("div");rsEl.id="res";rsEl.hidden=true;rsEl.setAttribute("role","dialog");rsEl.setAttribute("aria-label","Resultados");rsEl.setAttribute("data-keep","");
+rsEl.innerHTML=`<div class="res-h"><h2>Resultados <small>pontuação de cada operacional</small></h2><button class="btn" id="res-x">Fechar</button></div><div id="res-b"></div>`;
+document.body.appendChild(rsEl);
+function abreRes(){flushAll();renderRes();rsEl.hidden=false;document.body.classList.add("res-on");rsEl.scrollTop=0;}
+function fechaRes(){rsEl.hidden=true;document.body.classList.remove("res-on");}
+$("res-x").addEventListener("click",fechaRes);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!rsEl.hidden)fechaRes();});
+rsEl.addEventListener("click",e=>{
+  const a=e.target.closest("[data-rop]");if(a){RS.op=a.dataset.rop;RS.tipo="all";RS.f={};if(RS.op!=="all"&&!CFG[RS.op].tfs.some(t=>t.id===RS.tf))RS.tf="all";renderRes();return;}
+  const g=e.target.closest("[data-rgrp]");if(g){RS.grp=g.dataset.rgrp;renderRes();}
+});
+rsEl.addEventListener("change",e=>{const x=e.target;
+  if(x.id==="rs-per")RS.per=x.value;else if(x.id==="rs-de")RS.de=x.value;else if(x.id==="rs-ate")RS.ate=x.value;
+  else if(x.id==="rs-tf")RS.tf=x.value;else if(x.id==="rs-tipo")RS.tipo=x.value;else if(x.id.startsWith("rs-o-"))RS.f[x.id.slice(5)]=x.value;else return;
+  renderRes();});
+document.querySelector(".hero-top .hright").insertAdjacentHTML("afterbegin",`<button class="btn res-btn" id="res-open" data-keep>Resultados</button>`);
+$("res-open").addEventListener("click",abreRes);
 aplicaTema();
-lsLoad();renderPerfil();renderCmp();renderHero();renderAll();layoutBanner();
+textoModo();lsLoad();renderPerfil();renderCmp();renderHero();renderAll();layoutBanner();
 // ---------- versão da turma (GitHub + Firebase) ----------
 // Cada aluno entra com a conta Google. Os estudos ficam em users/{uid}/docs e os prints em users/{uid}/imgs.
 // Todos os alunos logados podem VER os estudos da turma; só o dono altera os próprios (regras do Firestore).
@@ -1000,7 +1539,7 @@ const fauth=firebase.auth(),fdb=firebase.firestore();
 // "var" de propósito: a página já desenha a lista antes deste trecho rodar, e precisa enxergar estes nomes
 var ME=null,MYNAME="",VIEW=null,unsubDocs=null,unsubUsers=null,USERS=[];
 // os dados vêm da nuvem: nada de cópia local por perfil
-lsSave=function(){};lsLoad=function(){OTS={};};
+lsSave=function(){};lsLoad=function(){OTS=DATA[MODO]={};};
 
 // prints: buscados sob demanda do Firestore e guardados em memória
 var IMG_PEND=new Set(),imgT=null;
@@ -1086,7 +1625,7 @@ function conectar(uidAlvo){
   VIEW=uidAlvo;const ro=VIEW!==ME;
   document.body.classList.toggle("ro",ro);
   assets=ro?null:FB_ASSETS;
-  for(const k in ALL)delete ALL[k];OTS={};
+  for(const k in ALL)delete ALL[k];for(const k in DATA)DATA[k]={};OTS=DATA[MODO];
   PF=[{id:"",nome:ro?nomeDe(VIEW):(MYNAME||"Eu")}];
   pf="";if(!ro){try{pf=localStorage.getItem("ot-perfil")||"";}catch(_){}}
   if(!$("dr").hidden){$("dr").hidden=true;$("scrim").hidden=true;}sel=null;armed=null;
@@ -1099,11 +1638,11 @@ function conectar(uidAlvo){
     let changed=false,pfChanged=false;
     qs.docChanges().forEach(ch=>{
       const doc=ch.doc;if(doc.metadata.hasPendingWrites||dirty[doc.id])return;
-      if(ch.type==="removed"||!doc.exists){const x=ALL[doc.id];delete ALL[doc.id];const b=unP(doc.id);if(b&&b.startsWith("ot_")&&x&&OTS[x.id]){delete OTS[x.id];changed=true;}return;}
+      if(ch.type==="removed"||!doc.exists){const x=ALL[doc.id];delete ALL[doc.id];const b=unP(doc.id);const m=b&&modoDe(b);if(m&&x&&DATA[m][x.id]){delete DATA[m][x.id];if(m===MODO)changed=true;}return;}
       const x=JSON.parse(JSON.stringify(doc.data()||{}));ALL[doc.id]=x;
       if(doc.id==="visual")return;
       if(doc.id==="perfis"){if(Array.isArray(x.lista)&&x.lista.length){PF=x.lista;pfChanged=true;}return;}
-      const b=unP(doc.id);if(b&&b.startsWith("ot_")&&x.id){OTS[x.id]=x;changed=true;}
+      const b=unP(doc.id);if(b&&ingest(b,x)===MODO)changed=true;
     });
     if(pfChanged){if(!PF.some(p=>p.id===pf))switchPerfil("");else renderPerfil();}
     setStatus("ok",ro?"Vendo os estudos de "+nomeDe(VIEW):"Salvo na nuvem");
@@ -1114,7 +1653,7 @@ function conectar(uidAlvo){
 
 // aberto dentro do painel Clarity (aba Estudo de OTs): quem escolhe de quem são os estudos é o painel
 var PEND_VER=null;
-if(window.parent!==window){document.body.classList.add("emb");fbStyle.textContent+=`body.emb .who{display:none!important}body.emb .hero .bnr,body.emb .hero-bg{display:none!important}body.emb .hero{height:auto!important;min-height:0!important;padding-top:18px!important;padding-bottom:18px!important}`;}
+if(window.parent!==window){document.body.classList.add("emb");fbStyle.textContent+=`body.emb .who{display:none!important}`;}
 window.addEventListener("message",e=>{
   if(e.origin!==location.origin||!e.data||!e.data.ver)return;
   if(ME){if(e.data.ver!==VIEW)conectar(e.data.ver);}else PEND_VER=e.data.ver;
@@ -1142,12 +1681,12 @@ if(window.claude&&window.claude.use){
       let changed=false,pfChanged=false;
       qs.docChanges().forEach(ch=>{
         const doc=ch.doc;if(doc.metadata.hasPendingWrites||dirty[doc.id])return;
-        if(ch.type==="removed"||!doc.exists){const x=ALL[doc.id];delete ALL[doc.id];const b=unP(doc.id);if(b&&b.startsWith("ot_")&&x&&OTS[x.id]){delete OTS[x.id];changed=true;}return;}
+        if(ch.type==="removed"||!doc.exists){const x=ALL[doc.id];delete ALL[doc.id];const b=unP(doc.id);const m=b&&modoDe(b);if(m&&x&&DATA[m][x.id]){delete DATA[m][x.id];if(m===MODO)changed=true;}return;}
         // o que chega do servidor vem congelado: copia antes de usar
         const x=JSON.parse(JSON.stringify(doc.data()||{}));ALL[doc.id]=x;
         if(doc.id==="visual"){VIS={hero:"",...x};try{localStorage.setItem("ot-visual",JSON.stringify(VIS));}catch(_){}renderHero();return;}
         if(doc.id==="perfis"){if(Array.isArray(x.lista)&&x.lista.length){PF=x.lista;try{localStorage.setItem("ot-perfis",JSON.stringify(PF));}catch(_){}pfChanged=true;}return;}
-        const b=unP(doc.id);if(b&&b.startsWith("ot_")&&x.id){OTS[x.id]=x;changed=true;}
+        const b=unP(doc.id);if(b&&ingest(b,x)===MODO)changed=true;
       });
       if(pfChanged){if(!PF.some(p=>p.id===pf))switchPerfil("");else renderPerfil();}
       if(changed){lsSave();if(busy())pendingRender=true;else renderAll();}

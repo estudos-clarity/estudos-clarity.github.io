@@ -514,7 +514,7 @@ header.capa-top{display:block;padding:0;margin:0}
     <nav class="tabs" id="tabs" aria-label="Seções">
       <a href="#aprendizado" data-tab="aprendizado">Aprendizado <span class="n" id="tn-ap"></span></a>
       <a href="#conceitos" data-tab="conceitos">Conceitos/Prints <span class="n" id="tn-k"></span></a>
-      <a href="#ots" data-tab="ots">Estudo de OTs</a><span id="tn-x" hidden></span>
+      <a href="#ots" data-tab="ots">OT · OPB · Origens · Lotes</a><span id="tn-x" hidden></span>
       <a href="#anotacoes" data-tab="anotacoes">Anotações <span class="n" id="tn-an"></span></a>
       <a href="#agenda" data-tab="agenda">Agenda</a>
     </nav>
@@ -613,11 +613,11 @@ header.capa-top{display:block;padding:0;margin:0}
 
   <section id="v-ots" hidden>
     <div class="otsbox">
-      <span class="otse">Origem de Trava</span>
-      <h2>Estudo de OTs</h2>
-      <p>Fichas das OTs de 2025 e 2026 por tempo gráfico, tipo e mês, com prints, deslocamento, estruturas e pontuação.</p>
+      <span class="otse">OT · OPB · Origens · Lotes</span>
+      <h2>Estudo de OT, OPB, Origens e Reversão de Lotes</h2>
+      <p>Um painel só para os quatro estudos: os botões OT, OPB, ORIGENS e REV. LOTES, na linha dos filtros, trocam entre as fichas de OTs (2025 e 2026), de OPB (2026), das origens ORL, ORI e O2P (2026) e da reversão de lotes (2026), com os comparativos em porcentagem. Tudo fica salvo no mesmo lugar.</p>
       <div class="otsbtns">
-        <a class="btn pri otsb" href="https://claude.ai/artifact/2eieYGkBoi8QdEK7YzS2f9" target="_blank" rel="noopener">Abrir meu Estudo de OTs ↗</a>
+        <a class="btn pri otsb" href="https://claude.ai/artifact/2eieYGkBoi8QdEK7YzS2f9" target="_blank" rel="noopener">Abrir meu painel de estudos ↗</a>
         <a class="btn otsb" href="https://estudos-ots-clarity.github.io" target="_blank" rel="noopener">Abrir o site da turma ↗</a>
       </div>
       <small>Os dois abrem numa aba nova do navegador. O site da turma usa o login com Google e mostra também os estudos dos colegas.</small>
@@ -1855,9 +1855,10 @@ div.addph{display:none!important}
 #ro-note{margin:0 0 14px;padding:12px 16px;border:1px solid var(--accent);border-radius:10px;background:var(--panel);font-size:15px}
 body.ro .addph,body.ro #an-new,body.ro [data-kadd],body.ro [data-cxadd],body.ro [data-kdel],body.ro [data-cxdel],body.ro [data-capadel],body.ro [data-gdel],body.ro [data-andel],body.ro [data-df],body.ro [data-pdel],body.ro [data-ddel],body.ro [data-rm],body.ro [data-add],body.ro [data-capa],body.ro [data-pnew],body.ro [data-dnew],body.ro [data-dpick],body.ro #fb-imp{display:none!important}
 body.ro section textarea,body.ro section input:not([type=search]),body.ro section select,body.ro section [contenteditable]{pointer-events:none}
-#ots-frame{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;z-index:5;background:var(--bg)}
-#ots-frame[hidden]{display:none}
+.ots-frame{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;z-index:5;background:var(--bg)}
+.ots-frame[hidden]{display:none}
 body.ots-on{overflow:hidden}
+body.ots-on .capa-top{display:none}
 `;
 document.head.appendChild(fbStyle);
 const gate=document.createElement("div");gate.id="gate";
@@ -1918,20 +1919,20 @@ async function importar(file){
   finally{$("fb-imp").disabled=false;}
 }
 
-// ---------- aba Estudo de OTs: o painel de OTs da turma, aberto aqui dentro ----------
-const sec=$("v-ots");sec.innerHTML="";
-const fr=document.createElement("iframe");fr.id="ots-frame";fr.title="Estudo de OTs";fr.hidden=true;document.body.appendChild(fr);
-function verNoOts(){try{if(fr.contentWindow&&VIEW)fr.contentWindow.postMessage({ver:VIEW},location.origin);}catch(_){}}
-fr.addEventListener("load",verNoOts);
+// ---------- abas Estudo de OTs e Estudo de OPB: os painéis da turma, abertos aqui dentro ----------
+const FRAMES={ots:{src:"ots/",title:"Estudo de OT, OPB e Origens"}};
+for(const k in FRAMES){$("v-"+k).innerHTML="";const fr=document.createElement("iframe");fr.className="ots-frame";fr.title=FRAMES[k].title;fr.hidden=true;document.body.appendChild(fr);fr.addEventListener("load",()=>verNoOts());FRAMES[k].el=fr;}
+function verNoOts(){for(const k in FRAMES){const fr=FRAMES[k].el;try{if(fr.src&&fr.contentWindow&&VIEW)fr.contentWindow.postMessage({ver:VIEW},location.origin);}catch(_){}}}
 function syncOts(){
-  const on=tab==="ots";document.body.classList.toggle("ots-on",on);fr.hidden=!on;
+  const on=!!FRAMES[tab];document.body.classList.toggle("ots-on",on);
+  for(const k in FRAMES)FRAMES[k].el.hidden=k!==tab;
   if(!on)return;
-  if(!fr.src)fr.src="ots/";
+  const fr=FRAMES[tab].el;if(!fr.src)fr.src=FRAMES[tab].src;
   const r=document.querySelector(".tabbar").getBoundingClientRect();fr.style.top=Math.round(r.bottom+8)+"px";
   fr.style.height=Math.max(300,innerHeight-Math.round(r.bottom+8))+"px";
 }
 const _setTab=setTab;setTab=function(t){_setTab(t);syncOts();};
-addEventListener("resize",()=>{if(tab==="ots")syncOts();});
+addEventListener("resize",()=>{if(FRAMES[tab])syncOts();});
 
 function conectar(uidAlvo){
   if(unsubDocs){unsubDocs();unsubDocs=null;}
@@ -1954,8 +1955,8 @@ function conectar(uidAlvo){
       const doc=ch.doc;
       if(ch.type==="removed"||doc.metadata.hasPendingWrites||!doc.exists||dirty[doc.id])return;
       const id=doc.id;
-      // a mesma pasta guarda as OTs (ot_…, perfis, visual): o Clarity só lê o que é dele
-      if(id==="perfis"||id==="visual"||id.startsWith("ot_")||id.includes("__"))return;
+      // a mesma pasta guarda as OTs e OPBs (ot_…, opb_…, perfis, visual): o Clarity só lê o que é dele
+      if(id==="perfis"||id==="visual"||id.startsWith("ot_")||id.startsWith("opb_")||id.startsWith("org_")||id.startsWith("lot_")||id.includes("__"))return;
       const x=JSON.parse(JSON.stringify(doc.data()||{}));ALL[id]=x;applyDoc(id,x);changed=true;
     });
     setStatus("ok",ro?"Vendo os estudos de "+nomeDe(VIEW):"Salvo na nuvem");
