@@ -541,6 +541,7 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .salap span{font-size:10.5px;background:#1c1c1c;border-radius:9px;padding:2px 7px;color:#cfcfcf}
 .salap span.h{color:#e0b46e}
 .salazr{display:flex;gap:4px}.salazr .salaz{flex:1}.salazr button{padding:2px 7px}
+.salaab{display:flex;flex-direction:column;gap:5px}.salaab:empty{display:none}.salaab button{background:#2a2414;border:1px solid #7a6330;color:#f0cf83;font-weight:600;padding:7px 6px}.salaab small{display:block;font-weight:400;color:#b9a678;font-size:10px;margin-top:2px}
 .salach{display:flex;flex-direction:column;gap:5px;min-height:0}
 .salarod{display:flex;justify-content:space-between}.salarod button{padding:3px 4px}
 #sala-cht b{color:#e0b46e;font-weight:700}
@@ -1036,7 +1037,7 @@ body{font-size:15px;font-weight:400}
           <div class="bolist" id="bo-orders"></div>
           <div class="sala" id="sim-sala">
             <div class="salah"><span>Sala</span><b id="sala-cod"></b></div>
-            <div id="sala-off" class="salab">
+            <div id="sala-off" class="salab"><div id="sala-abertas" class="salaab"></div>
               <input id="sala-nick" maxlength="24" placeholder="Seu nome" aria-label="Seu nome na sala" autocomplete="off">
               <button id="sala-new" title="Cria uma sala com este replay para treinar com amigos">Criar sala</button>
               <div class="salaj"><input id="sala-in" maxlength="8" placeholder="Código" aria-label="Código da sala" autocomplete="off"><button id="sala-join">Entrar</button></div>
@@ -3343,7 +3344,7 @@ async function salaCriar(){
   try{await sDb.doc("salas/"+code+"/d/c").set({b:sEnc(sl,meta.dec),bd:sEnc(bd,meta.dec)});
     await sDb.doc("salas/"+code).set({host:sUid||"",nick:sNick(),ativo:nm,base,meta,mk:$("bo-asset").value,zoom:lsg("cs-sala-zoom"),clk:clkNow(),ts:Date.now()});}
   catch(e){console.error("[sala] criar",e);SALA=null;return toastF("Não consegui criar a sala ("+((e&&e.code)||"erro")+").");}
-  await salaLigar();sMsg("criou a sala",1);toastF("Sala "+code+" criada. Toque em Convidar amigos.",true);}
+  await salaLigar();sMsg("criou a sala",1);toastF("Sala "+code+" aberta. Seus amigos já veem o botão para entrar.",true);}
 async function salaEntrar(){
   const code=($("sala-in").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(code.length<4)return toastF("Digite o código da sala.");
   if(!await sInit())return;
@@ -3384,7 +3385,7 @@ function chtBadge(){const open=!$("sala-chat").hidden;if(open&&SALA&&SALA.msgs&&
   const n=open?0:chtN();setH($("sala-cht"),open?"Fechar chat":"Chat"+(n?` <b>${n}</b>`:""));}
 function salaMsgs(){if(!sR)salaUI();const el=$("sala-msgs"),m=(SALA&&SALA.msgs)||[],end=el.scrollTop+el.clientHeight>=el.scrollHeight-20;
   el.innerHTML=m.map(x=>`<p class="${x.op?"so":""}"><b>${sEsc(x.n)}</b> ${sEsc(x.tx)}</p>`).join("")||`<p class="so">Ninguém escreveu ainda.</p>`;if(end)el.scrollTop=el.scrollHeight;chtBadge();}
-function salaUI(){const on=!!SALA;$("sala-off").hidden=on;$("sala-on").hidden=!on;$("sala-cod").textContent=on?SALA.code:"";
+function salaUI(){salaAbUI();const on=!!SALA;$("sala-off").hidden=on;$("sala-on").hidden=!on;$("sala-cod").textContent=on?SALA.code:"";
   const lock=on&&!SALA.host;["sim-go","sim-back","sim-play","sim-next","sim-speed","sim-start","sim-ativo"].forEach(id=>{const e=$(id);if(e)e.disabled=lock;});
   if(!on){$("sala-conv").hidden=true;$("sala-invbox").hidden=true;return;}
   let ps=(SALA.peers||[]).filter(p=>p.kind==="viewer");
@@ -3406,7 +3407,24 @@ function salaUI(){const on=!!SALA;$("sala-off").hidden=on;$("sala-on").hidden=!o
   const up=()=>{if(!on)return;on=false;g.classList.remove("on");lss("cs-bo-w",String(Math.round(bo.offsetWidth)));dispatchEvent(new Event("resize"));drawAll();};
   g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);
   g.addEventListener("dblclick",()=>{setW(+lsg("cs-bo-w")>200?178:300);lss("cs-bo-w",String(bo.offsetWidth));dispatchEvent(new Event("resize"));drawAll();});})();
-$("sala-new").onclick=()=>{salaCriar();};
+// um clique: criar a sala já abre o Zoom (link salvo)
+$("sala-new").onclick=()=>{const z=lsg("cs-sala-zoom");if(z&&B.length&&cur>=0)window.open(z,"_blank","noopener");salaCriar();};
+// salas abertas pelos colegas: aparecem como botão; um clique entra na sala e abre o Zoom
+let sAbOn=false,sAb=[];
+function salaAbUI(){const el=$("sala-abertas");if(!el)return;
+  el.innerHTML=SALA?"":sAb.map(r=>`<button data-c="${sEsc(r.code)}" data-z="${sEsc(r.zoom)}">▶ Entrar na sala de ${sEsc(r.nick||"um colega")}<small>${sEsc(r.ativo||"")}${r.zoom?" · abre o Zoom junto":""}</small></button>`).join("");}
+$("sala-abertas").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;
+  if(b.dataset.z&&/^https:/.test(b.dataset.z))window.open(b.dataset.z,"_blank","noopener");
+  $("sala-in").value=b.dataset.c;salaEntrar();});
+async function salaAbWatch(n){if(sAbOn)return;
+  const pronto=window.__FB?!!window.__FB.uid:false;   // na versão do site; no Claude a sala é só sua
+  if(!pronto){if(window.__FB!==undefined||n<6){if(n<40)setTimeout(()=>salaAbWatch(n+1),3000);}return;}
+  if(!await sInit())return;sAbOn=true;
+  sDb.collection("salas").onSnapshot(q=>{const ag=Date.now();
+    sAb=q.docs.map(dc=>({code:dc.id,...JSON.parse(JSON.stringify(dc.data()||{}))}))
+      .filter(r=>r.nick&&(!sUid||r.host!==sUid)&&ag-((r.clk&&r.clk.at)||r.ts||0)<8*3600000).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    salaAbUI();},e=>console.error("[sala] abertas",e));}
+setTimeout(()=>salaAbWatch(0),3000);
 $("sala-cht").onclick=()=>{const c=$("sala-chat");c.hidden=!c.hidden;if(!c.hidden){const el=$("sala-msgs");el.scrollTop=el.scrollHeight;$("sala-tx").focus();}chtBadge();};
 $("sala-zoom").addEventListener("click",e=>{if(!SALA||/^https:/.test(SALA.zoom||""))return;e.preventDefault();if(SALA.host){zEd=true;salaUI();$("sala-zin").focus();}});
 $("sala-zed").onclick=()=>{zEd=true;salaUI();const zi=$("sala-zin");zi.focus();zi.select();};
