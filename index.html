@@ -436,6 +436,8 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .simdate{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--muted)}
 .simdate input,.simtop select,.simsty input{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;min-width:0;color:var(--fg)}
 .simsep{width:1px;height:20px;background:var(--line)}
+.atrw{position:relative;display:inline-flex;align-items:center;gap:2px}.atrash{all:unset;cursor:pointer;color:#8a8a8a;padding:4px;border-radius:5px;display:inline-flex}.atrash:hover{color:#e06060;background:rgba(224,96,96,.12)}
+.atconf{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:#1b1b1b;border:1px solid #3a3a3a;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;font-size:12.5px;color:#ddd}.atconf b{color:#f0cf83}.atconf div{display:flex;gap:6px;margin-top:8px}.atconf button{cursor:pointer;border-radius:5px;padding:5px 10px;font-size:12px;border:1px solid #3a3a3a;background:#2a2a2a;color:#ddd}.atconf button.del{background:#b33;border-color:#c44;color:#fff}
 #sim-ativo{font-weight:700;color:var(--accent);max-width:140px}
 .simnome{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--muted)}
 .simnome select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;color:var(--fg)}
@@ -961,7 +963,7 @@ body{font-size:15px;font-weight:400}
     <div class="sim">
       <div class="simtop">
         <a class="btn sm ghost" href="#inicio" title="Voltar para o início">‹ Início</a>
-        <select id="sim-ativo" aria-label="Ativo" title="Trocar de ativo"></select>
+        <span class="atrw"><select id="sim-ativo" aria-label="Ativo" title="Trocar de ativo"></select><button id="sim-atrash" class="atrash" title="Excluir este ativo" aria-label="Excluir este ativo"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v5M9.2 6.5v5"/></svg></button><span class="atconf" id="sim-atconf" hidden></span></span>
         <button class="btn sm" id="sim-dados" aria-expanded="false">Dados ▾</button>
         <span class="simsep"></span>
         <label class="simdate">Começar em <input type="date" id="sim-start"></label>
@@ -3109,8 +3111,17 @@ function anSync(novo){const s3=$("sim-asel"),inp=$("sim-anome");if(!s3)return;
 $("sim-asel").onchange=e=>{const v=e.target.value,inp=$("sim-anome");if(v==="__novo"){inp.hidden=false;inp.value="";inp.focus();return;}
   inp.hidden=true;inp.value=(AL.find(a=>a.id===v)||{}).nome||v;};
 $("sim-ativo").onchange=e=>{const v=e.target.value;if(v==="__new"){renderAtivos();$("sim-dpanel").hidden=false;$("sim-dados").setAttribute("aria-expanded","true");anSync(true);toastF("Escreva o nome do novo ativo e cole ou carregue os candles.",true);requestAnimationFrame(drawAll);return;}openAsset(v);};
+async function delAtivo(id){if(!id)return;const nm=(AL.find(a=>a.id===id)||{}).nome||id;await idb.del(id).catch(()=>{});try{localStorage.removeItem(STK(id));}catch(_){}
+  AL=AL.filter(a=>a.id!==id);if(curA===id){curA=null;await openAsset(AL[0]&&AL[0].id);}else{saveUI();renderAtivos();}
+  try{dispatchEvent(new CustomEvent("atv-del",{detail:id}));}catch(_){}toastF(nm+" excluído.",true);}
 $("sim-adel").onclick=async()=>{if(!curA)return;const b=$("sim-adel");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Confirmar: apagar "+(AL.find(a=>a.id===curA)||{}).nome;setTimeout(()=>{b.dataset.arm="";b.textContent="Apagar este ativo";},3500);return;}
-  b.dataset.arm="";b.textContent="Apagar este ativo";const id=curA;await idb.del(id).catch(()=>{});try{localStorage.removeItem(STK(id));}catch(_){}AL=AL.filter(a=>a.id!==id);curA=null;await openAsset(AL[0]&&AL[0].id);toastF("Ativo apagado.",true);};
+  b.dataset.arm="";b.textContent="Apagar este ativo";await delAtivo(curA);};
+// lixeira ao lado do ativo: pede confirmação numa caixinha
+$("sim-atrash").onclick=e=>{e.stopPropagation();const c=$("sim-atconf");if(!c.hidden){c.hidden=true;return;}if(!curA)return toastF("Nenhum ativo aberto.");
+  if(SALA&&/^SALA/.test(curA))return toastF("Saia da sala antes de excluir esse ativo.");
+  const nm=(AL.find(a=>a.id===curA)||{}).nome||curA;c.innerHTML=`Excluir <b>${nm.replace(/[<>&"]/g,"")}</b> de vez?<div><button class="del" id="sim-atsim">Excluir</button><button id="sim-atnao">Cancelar</button></div>`;c.hidden=false;
+  $("sim-atsim").onclick=async ev=>{ev.stopPropagation();c.hidden=true;await delAtivo(curA);};$("sim-atnao").onclick=ev=>{ev.stopPropagation();c.hidden=true;};};
+document.addEventListener("click",e=>{const c=$("sim-atconf");if(c&&!c.hidden&&!c.contains(e.target))c.hidden=true;});
 function offOf(bs){const first={};for(const b of bs){const k=dayKey(b.t);if(!(k in first))first[k]=minOfDay(b.t);}const c={};let best=0,n=0;for(const k in first){const m=first[k];c[m]=(c[m]||0)+1;if(c[m]>n){n=c[m];best=m;}}return best;}
 async function readFile(f){const buf=await f.arrayBuffer();let t=new TextDecoder("utf-8").decode(buf);if(t.includes("\uFFFD"))t=new TextDecoder("windows-1252").decode(buf);return t;}
 async function loadMain(txt,nome,colado){const r=parseCSV(txt);const bi=interval(r.bars);
@@ -3521,6 +3532,7 @@ async function atvPull(){
   for(const dc of qs.docs){
     const x=JSON.parse(JSON.stringify(dc.data()||{})),id=dc.id;if(!x.partes)continue;
     if((+lsg("cs-atv-"+id)||0)>=(x.upd||0)&&AL.some(a=>a.id===id))continue;
+    if((+lsg("cs-atv-del-"+id)||0)>=(x.upd||0))continue;   // excluído neste navegador
     try{
       let bars=[];for(let i=0;i<x.partes;i++){const p=await F.db.doc(`ativos/${id}/p/${i}`).get();if(p.exists)bars=bars.concat(sDec(p.data().x));}
       const loc=await idb.get(id).catch(()=>null),mB=new Map(),mD=new Map();
@@ -3537,6 +3549,11 @@ async function atvPull(){
   // a dona: ativos que estavam só neste navegador também vão para a turma
   if(F.dona)for(const a of AL)await atvPush(a.id);
 }
+// excluir: some deste navegador; se for a dona, some da turma também
+addEventListener("atv-del",async e=>{const id=e.detail,F=window.__FB;if(!id||/^SALA/.test(id))return;lss("cs-atv-del-"+id,String(Date.now()));try{localStorage.removeItem("cs-atv-sig-"+id);localStorage.removeItem("cs-atv-"+id);}catch(_){}
+  if(!F||!F.dona||!F.db)return;
+  try{const d=await F.db.doc("ativos/"+id).get();const n=d.exists?(d.data().partes||0):0;for(let i=0;i<n;i++)await F.db.doc(`ativos/${id}/p/${i}`).delete().catch(()=>{});await F.db.doc("ativos/"+id).delete();toastF("Também saiu da turma.",true);}
+  catch(x){console.error("[ativos] excluir",x);}});
 (function atvEspera(n){const F=window.__FB;if(F&&F.uid&&F.donaOk)atvPull();else if(n<120)setTimeout(()=>atvEspera(n+1),500);})(0);
 })();
 </script>
