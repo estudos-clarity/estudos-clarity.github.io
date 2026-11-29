@@ -3240,7 +3240,7 @@ document.addEventListener("keydown",e=>{if($("v-treino").hidden||/^(INPUT|SELECT
   else if(e.key==="Delete"||e.key==="Backspace"){if(sel>=0){drw.splice(sel,1);sel=-1;}else drw.pop();drawAll();ui();save();}});
 
 // ---------- sala: replay em grupo (todos veem o mesmo replay, cada um opera na sua boleta) ----------
-const SALA_URL="https://estudos-ots-clarity.github.io",SNICK="cs-sala-nick";
+const SALA_URL="https://estudos-clarity.github.io",SNICK="cs-sala-nick";
 let SALA=null,sDb=null,sRoom=null,sR=null,sUid=null,sUnsub=[],sTick=null,sLastDb=0;
 try{$("sala-nick").value=localStorage.getItem(SNICK)||"";}catch(_){}
 const lsg=k=>{try{return localStorage.getItem(k)||"";}catch(_){return "";}},lss=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
