@@ -2474,7 +2474,10 @@ async function capasTurma(){
 
 // estudos de outra pessoa: só para ver, nada é gravado
 const _write=write;
-write=function(docId,body,delay){if(!ME||VIEW!==ME)return;return _write(docId,body,delay);};
+write=function(docId,body,delay){if(!ME||VIEW!==ME)return;
+  // o nome do Início é o que aparece para a turma em "Estudos de"
+  if(docId==="nome"&&pf===""){try{const n=String((body()||{}).n||"").trim();if(n)fdb.doc(`users/${ME}`).set({apelido:n.slice(0,40)},{merge:true}).catch(()=>{});}catch(_){}}
+  return _write(docId,body,delay);};
 // sem o caderno comum (regras antigas do Firebase), os conceitos ficam na conta de cada um
 const _saveK=saveK;
 saveK=function(d=300){if(shCol)return _saveK(d);write("conceitos",()=>K,d);};
@@ -2630,7 +2633,7 @@ function conectar(alvo){
     setStatus("ok",ro?"Vendo os estudos de "+nomeDe(VIEW):"Salvo na nuvem");
     if(first){first=false;
       if(!ro&&!NM&&FULLNAME){NM=FULLNAME;write("nome",()=>({n:NM}),0);}
-      if(!ro&&NM)try{localStorage.setItem("cs-nome",NM);}catch(_){}
+      if(!ro&&NM){try{localStorage.setItem("cs-nome",NM);}catch(_){}fdb.doc(`users/${ME}`).set({apelido:NM.slice(0,40)},{merge:true}).catch(()=>{});}
       if(firstRes){firstRes();firstRes=null;}changed=true;}
     if(changed){syncExtra();if(busy())pendingRender=true;else render();}
   },e=>{console.error(e);setStatus("warn",e&&e.code==="permission-denied"?"Sem permissão para ler esses estudos":"Erro ao ler os dados");if(firstRes){firstRes();firstRes=null;}});
@@ -2640,9 +2643,9 @@ function conectar(alvo){
 fauth.onAuthStateChanged(async u=>{
   if(!u){gate.hidden=false;return;}
   ME=u.uid;window.__FB.uid=ME;FULLNAME=u.displayName||"";MYNAME=(FULLNAME||"Aluno").split(" ")[0];gate.hidden=true;
-  fdb.doc(`users/${ME}`).set({nome:FULLNAME||"Aluno",foto:u.photoURL||"",upd:Date.now()},{merge:true}).catch(e=>console.error(e));
+  fdb.doc(`users/${ME}`).set({nome:FULLNAME||"Aluno",foto:u.photoURL||"",upd:Date.now(),turma:2},{merge:true}).catch(e=>console.error(e));
   if(unsubUsers)unsubUsers();
-  unsubUsers=fdb.collection("users").onSnapshot(qs=>{USERS=qs.docs.map(d=>({uid:d.id,nome:(d.data().nome||"Aluno")}));renderWho();},e=>console.error(e));
+  unsubUsers=fdb.collection("users").onSnapshot(qs=>{USERS=qs.docs.filter(d=>d.data().turma===2||d.id===ME).map(d=>({uid:d.id,nome:(d.data().apelido||d.data().nome||"Aluno")}));renderWho();},e=>console.error(e));
   const docsOk=new Promise(r=>firstRes=r);
   conectar(ME);syncOts();
   const [dona]=await Promise.all([souDona(),docsOk]);
