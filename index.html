@@ -437,6 +437,7 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .simsep{width:1px;height:20px;background:var(--line)}
 #sim-ativo{font-weight:700;color:var(--accent);max-width:140px}
 .simnome{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--muted)}
+.simnome select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;color:var(--fg)}
 .simnome input{width:110px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;color:var(--fg);text-transform:uppercase}
 .simclock{display:none!important;font-family:var(--f-num);font-size:12.5px;color:var(--accent);min-width:110px}
 .seg.sm{padding:2px;gap:2px}.seg.sm button{padding:3px 8px;font-size:12px}
@@ -983,7 +984,7 @@ body{font-size:15px;font-weight:400}
       </div>
       <div class="simdados" id="sim-dpanel" hidden>
         <div class="simload">
-          <label class="simnome">Ativo <input id="sim-anome" placeholder="ex.: NAS100" autocomplete="off"></label>
+          <label class="simnome">Ativo <select id="sim-asel" aria-label="Ativo dos dados"></select><input id="sim-anome" placeholder="nome do novo" autocomplete="off" hidden></label>
           <button class="btn sm pri" id="sim-pastebtn">Colar dados do Profit</button>
           <button class="btn sm" id="sim-somar" title="Cole só os candles do dia: eles entram no fim do ativo aberto">＋ Somar dia ao ativo</button>
           <label class="btn sm">Carregar arquivo (ou arraste aqui)<input type="file" id="sim-f5" accept=".csv,.txt,text/csv" multiple hidden></label>
@@ -1022,7 +1023,7 @@ body{font-size:15px;font-weight:400}
           <div class="pane" id="sim-pb"><div class="ptop"><span class="plab" id="sim-lb">Gatilho</span><div class="ptf" data-p="b"></div></div><canvas id="sim-cv-b" aria-label="Gráfico do replay"></canvas></div>
         </div>
         <aside class="boleta" id="sim-bo">
-          <div class="bohd"><select id="bo-asset" aria-label="Valor do ponto"><option value="win" data-m="0.2" data-c="BRL">WIN · R$0,20/pt</option><option value="wdo" data-m="10" data-c="BRL">WDO · R$10/pt</option><option value="nas" data-m="1" data-c="USD">NAS100 · US$1/pt</option><option value="xau" data-m="100" data-c="USD">XAUUSD · US$100/pt</option><option value="btc" data-m="1" data-c="USD">BTC · US$1/pt</option><option value="jp" data-m="1" data-c="USD">JP225 · US$1/pt</option><option value="out" data-m="1" data-c="BRL">Outro · R$1/pt</option></select><button class="bohide" id="sim-bohide" title="Esconder a boleta" aria-label="Esconder a boleta">›</button></div>
+          <div class="bohd"><select id="bo-asset" aria-label="Valor do ponto"><option value="win" data-m="0.2" data-c="BRL">WIN · R$0,20/pt</option><option value="wdo" data-m="10" data-c="BRL">WDO · R$10/pt</option><option value="nas" data-m="1" data-c="USD">NAS100 · US$1/pt</option><option value="xau" data-m="100" data-c="USD">XAUUSD · US$100/pt</option><option value="btc" data-m="1" data-c="USD">BTC · US$1/pt</option><option value="jp" data-m="1" data-c="USD">JP225 · US$1/pt</option><option value="us30" data-m="1" data-c="USD">US30 · US$1/pt</option><option value="us500" data-m="1" data-c="USD">US500 · US$1/pt</option><option value="eth" data-m="1" data-c="USD">ETH · US$1/pt</option><option value="eurusd" data-m="100000" data-c="USD">EURUSD · lote 100 mil</option><option value="usdjpy" data-m="100000" data-c="JPY">USDJPY · lote 100 mil</option><option value="out" data-m="1" data-c="BRL">Outro · R$1/pt</option></select><button class="bohide" id="sim-bohide" title="Esconder a boleta" aria-label="Esconder a boleta">›</button></div>
           <label class="borow">Qtd<input id="bo-qty" type="number" min="0.01" step="any" value="1"></label>
           <div class="bo3"><button data-q="1">1</button><button data-q="2">2</button><button data-q="3">3</button></div>
           <div class="bo2"><button class="bg" id="bo-clim">C Limite</button><button class="br" id="bo-vlim">V Limite</button></div>
@@ -3057,13 +3058,13 @@ const pack=a=>a.map(b=>[b.t,b.o,b.h,b.l,b.c,b.v]),unpack=a=>(a||[]).map(r=>({t:r
 // contratos da B3 trocam de nome (WINZ25 → WING26): continuam no mesmo ativo
 function findA(n){const id=aId(n),m=id.match(/^(WIN|WDO|IND|DOL)/);if(AL.some(a=>a.id===id)||!m)return id;const o=AL.find(a=>a.id.startsWith(m[1]));return o?o.id:id;}
 const aId=n=>String(n||"").toUpperCase().replace(/[^A-Z0-9]/g,"")||"ATIVO";
-function mkOf(n){n=String(n||"").toUpperCase();return /^(WIN|IND)/.test(n)?"win":/^(WDO|DOL)/.test(n)?"wdo":/NAS|US100|NDX|USTEC|NQ/.test(n)?"nas":/XAU|GOLD|OURO/.test(n)?"xau":/BTC|BITCOIN/.test(n)?"btc":/JP225|JPN|NIKKEI|NI225/.test(n)?"jp":"out";}
+function mkOf(n){n=String(n||"").toUpperCase();return /^(WIN|IND)/.test(n)?"win":/^(WDO|DOL)/.test(n)?"wdo":/NAS|US100|NDX|USTEC|NQ/.test(n)?"nas":/XAU|GOLD|OURO/.test(n)?"xau":/BTC|BITCOIN/.test(n)?"btc":/JP225|JPN|NIKKEI|NI225/.test(n)?"jp":/US30|DJ30|DOW|WS30/.test(n)?"us30":/US500|SPX|SP500/.test(n)?"us500":/^ETH/.test(n)?"eth":/^EURUSD/.test(n)?"eurusd":/^USDJPY/.test(n)?"usdjpy":"out";}
 function saveUI(){try{localStorage.setItem(LS2,JSON.stringify({curA,list:AL,dual,boOn,unit,mag,sty}));}catch(_){}}
 function save(){saveUI();if(!curA)return;try{localStorage.setItem(STK(curA),JSON.stringify({cur,tf:PB.tf,tfa:PA.tf,drw,pos,orders,trades,realized,mk:$("bo-asset").value,start:$("sim-start").value}));}catch(_){}}
 let saveData=function(){if(!curA)return Promise.resolve();return idb.set(curA,{B:pack(B),BD:pack(BD),base,meta}).catch(e=>{console.error("[treino] idb",e);toastF("Não consegui guardar os candles neste navegador.");});}
 function applySt(x){x=x||{};cur=Math.min(x.cur==null?-1:x.cur,B.length-1);PB.tf=x.tf||(base<=5?"m5":"m"+base);PA.tf=x.tfa||"h1";drw=x.drw||[];pos=x.pos||{q:0,avg:0};orders=x.orders||[];trades=x.trades||[];realized=x.realized||0;
-  $("bo-asset").value=x.mk||mkOf(meta.ativo);$("sim-start").value=x.start||"";part=null;hist=[];sel=-1;pend=null;PS.forEach(P=>{P.view={bw:9,off:0,follow:true};P.meas=null;});}
-function renderAtivos(){const s2=$("sim-ativo");s2.innerHTML=(AL.length?"":`<option value="">Nenhum ativo</option>`)+AL.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__new">＋ Novo ativo</option>`;}
+  $("bo-asset").value=(x.mk&&x.mk!=="out")?x.mk:mkOf(meta.ativo);$("sim-start").value=x.start||"";part=null;hist=[];sel=-1;pend=null;PS.forEach(P=>{P.view={bw:9,off:0,follow:true};P.meas=null;});}
+function renderAtivos(){anSync();const s2=$("sim-ativo");s2.innerHTML=(AL.length?"":`<option value="">Nenhum ativo</option>`)+AL.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__new">＋ Novo ativo</option>`;}
 // tira candles com preço absurdo (ex.: 0 ou valor trocado no começo do dia): longe demais da mediana dos vizinhos
 function limpaB(bs){if(bs.length<5)return bs;const W=12,tol=.12,out=[];
   for(let i=0;i<bs.length;i++){const v=[];for(let j=Math.max(0,i-W);j<=Math.min(bs.length-1,i+W);j++)if(j!==i)v.push(bs[j].c);v.sort((x,y)=>x-y);const m=v[v.length>>1];
@@ -3095,7 +3096,14 @@ async function initSim(){
         u.list.unshift({id,nome});localStorage.removeItem(LS);}catch(e){console.error("[treino] recuperar",e);}}
 }}
   AL=u.list||[];await openAsset(u.curA&&AL.some(a=>a.id===u.curA)?u.curA:(AL[0]&&AL[0].id));}
-$("sim-ativo").onchange=e=>{const v=e.target.value;if(v==="__new"){renderAtivos();$("sim-dpanel").hidden=false;$("sim-dados").setAttribute("aria-expanded","true");$("sim-anome").value="";$("sim-anome").focus();toastF("Escreva o nome do novo ativo e cole ou carregue os candles.",true);requestAnimationFrame(drawAll);return;}openAsset(v);};
+ // campo "Ativo" dos dados: escolhe um que já existe; só o "Novo ativo" pede para digitar
+function anSync(novo){const s3=$("sim-asel"),inp=$("sim-anome");if(!s3)return;
+  s3.innerHTML=AL.map(a=>`<option value="${a.id}">${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__novo">＋ Novo ativo…</option>`;
+  const nv=novo||!AL.length||!curA;s3.value=nv?"__novo":curA;inp.hidden=!nv;
+  inp.value=nv?"":((AL.find(a=>a.id===curA)||{}).nome||"");if(novo)inp.focus();}
+$("sim-asel").onchange=e=>{const v=e.target.value,inp=$("sim-anome");if(v==="__novo"){inp.hidden=false;inp.value="";inp.focus();return;}
+  inp.hidden=true;inp.value=(AL.find(a=>a.id===v)||{}).nome||v;};
+$("sim-ativo").onchange=e=>{const v=e.target.value;if(v==="__new"){renderAtivos();$("sim-dpanel").hidden=false;$("sim-dados").setAttribute("aria-expanded","true");anSync(true);toastF("Escreva o nome do novo ativo e cole ou carregue os candles.",true);requestAnimationFrame(drawAll);return;}openAsset(v);};
 $("sim-adel").onclick=async()=>{if(!curA)return;const b=$("sim-adel");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Confirmar: apagar "+(AL.find(a=>a.id===curA)||{}).nome;setTimeout(()=>{b.dataset.arm="";b.textContent="Apagar este ativo";},3500);return;}
   b.dataset.arm="";b.textContent="Apagar este ativo";const id=curA;await idb.del(id).catch(()=>{});try{localStorage.removeItem(STK(id));}catch(_){}AL=AL.filter(a=>a.id!==id);curA=null;await openAsset(AL[0]&&AL[0].id);toastF("Ativo apagado.",true);};
 function offOf(bs){const first={};for(const b of bs){const k=dayKey(b.t);if(!(k in first))first[k]=minOfDay(b.t);}const c={};let best=0,n=0;for(const k in first){const m=first[k];c[m]=(c[m]||0)+1;if(c[m]>n){n=c[m];best=m;}}return best;}
@@ -3110,12 +3118,12 @@ async function loadMain(txt,nome,colado){const r=parseCSV(txt);const bi=interval
   const nm=name||(curA?(AL.find(a=>a.id===curA)||{}).nome:"");
   if(!nm)return toastF("Escreva o nome do ativo (ex.: NAS100) e tente de novo.");
   // sem nome digitado: só soma ao ativo aberto se os preços forem parecidos (evita jogar WIN dentro do US30)
-  if(!name&&B.length&&r.bars.length){const q=r.bars[r.bars.length-1].c/B[B.length-1].c;
-    if(!(q>0.6&&q<1.6)){$("sim-anome").focus();return toastF(`Esses preços não parecem de ${nm}. Escreva o nome do ativo no campo Ativo (ex.: WIN) e cole de novo.`);}}
   const id=findA(nm);
   if(AL.some(a=>a.id===id)){// ativo já existe: soma os candles novos, mantém desenhos e onde parou
     if(id!==curA)await openAsset(id);
     if(Math.abs(bi-base)>0.01)return toastF(`Esse arquivo é de ${bi} min, mas ${nm} está salvo em ${base} min.`);
+    // preços muito diferentes do ativo escolhido: não mistura (ex.: WIN dentro do US30)
+    if(B.length&&r.bars.length){const q=r.bars[r.bars.length-1].c/B[B.length-1].c;if(!(q>0.6&&q<1.6))return toastF(`Esses preços não parecem de ${nm}. Escolha o ativo certo no campo Ativo e tente de novo.`);}
     const mp=new Map(B.map(b=>[b.t,b]));const n0=B.length,last0=B.length?B[B.length-1].t:0;r.bars.forEach(b=>mp.set(b.t,b));
     B=limpaB([...mp.values()].sort((a,b)=>a.t-b.t));const novos=B.length-n0;
     await saveData();info();renderAtivos();$("sim-anome").value="";$("sim-dpanel").hidden=true;$("sim-dados").setAttribute("aria-expanded","false");refresh();
@@ -3162,11 +3170,11 @@ $("pf-a").onchange=perfRender;$("pf-p").onchange=perfRender;
 $("pf-clear").onclick=()=>{const b=$("pf-clear");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Confirmar: apagar todo o histórico";setTimeout(()=>{b.dataset.arm="";b.textContent="Limpar histórico";},3500);return;}
   b.dataset.arm="";b.textContent="Limpar histórico";PH=[];savePH();perfRender();};
 addEventListener("resize",()=>{if(!$("sim-perf").hidden)perfRender();});
-$("sim-dados").onclick=()=>{const p=$("sim-dpanel");p.hidden=!p.hidden;$("sim-dados").setAttribute("aria-expanded",String(!p.hidden));requestAnimationFrame(drawAll);};
+$("sim-dados").onclick=()=>{const p=$("sim-dpanel");p.hidden=!p.hidden;if(!p.hidden)anSync();$("sim-dados").setAttribute("aria-expanded",String(!p.hidden));requestAnimationFrame(drawAll);};
 $("sim-pastebtn").onclick=()=>{const p=$("sim-paste");p.hidden=!p.hidden;$("sim-puse").textContent="Usar estes dados";if(!p.hidden)$("sim-ptxt").focus();};
 // somar o dia: cola só os candles novos do ativo aberto (desenhos e onde parou continuam)
 $("sim-somar").onclick=()=>{if(!curA)return toastF("Escolha primeiro o ativo na lista.");const nm=(AL.find(a=>a.id===curA)||{}).nome||curA;
-  $("sim-anome").value=nm;$("sim-paste").hidden=false;$("sim-puse").textContent="Somar ao "+nm;$("sim-ptxt").focus();
+  anSync();$("sim-anome").value=nm;$("sim-paste").hidden=false;$("sim-puse").textContent="Somar ao "+nm;$("sim-ptxt").focus();
   toastF("Cole só os candles do dia de "+nm+" (Ctrl+V) e toque em Somar.",true);};
 $("sim-pclose").onclick=()=>{$("sim-paste").hidden=true;};
 $("sim-puse").onclick=()=>{const t=$("sim-ptxt").value;if(!t.trim())return toastF("Cole os dados na caixa primeiro (Ctrl+V).");
@@ -3178,7 +3186,7 @@ $("sim-f5").addEventListener("change",e=>{const fs=[...e.target.files];e.target.
   v.addEventListener("dragover",e=>{if([...(e.dataTransfer.types||[])].includes("Files"))e.preventDefault();});
   v.addEventListener("dragleave",()=>{if(--n<=0){n=0;on(false);}});
   v.addEventListener("drop",e=>{e.preventDefault();n=0;on(false);const fs=[...e.dataTransfer.files].filter(f=>/\.(csv|txt)$/i.test(f.name));if(fs.length)carregaArqs(fs);else toastF("Arraste arquivos .csv do MetaTrader ou do Profit.");});})();
-async function carregaArqs(fs){if(!fs.length)return;
+async function carregaArqs(fs){if(!fs.length)return;if($("sim-anome").hidden)$("sim-anome").value="";
   // vários arquivos (ex.: os do script ClarityExportar do MT5): cada um vai para o ativo do nome do arquivo
   if(fs.length>1)$("sim-anome").value="";const res=[];
   for(const f of fs){
