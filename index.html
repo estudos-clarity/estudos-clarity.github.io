@@ -504,8 +504,9 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .pfeq canvas{flex:1 1 0;min-height:0;width:100%}
 .pfempty{padding:30px;text-align:center;color:#888}
 /* boleta compacta (como a do Profit) */
-.boleta{width:178px;background:#121212;border-left:1px solid #262626;padding:6px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;font-family:var(--f-num);font-size:11.5px;color:#cfcfcf}
+.boleta{position:relative;width:var(--bow,178px);background:#121212;border-left:1px solid #262626;padding:6px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;font-family:var(--f-num);font-size:11.5px;color:#cfcfcf}
 .boleta[hidden]{display:none}
+.bogrip{position:absolute;left:0;top:0;bottom:0;width:7px;cursor:col-resize;z-index:3;background:transparent;transition:background .15s}.bogrip:hover,.bogrip.on{background:rgba(74,143,216,.35)}
 .boleta button{font:600 11.5px/1 var(--f-num);border-radius:4px;cursor:pointer;padding:6px 4px;border:1px solid #3a3a3a;background:#2a2a2a;color:#e5e5e5}
 .boleta button:hover{filter:brightness(1.15)}
 .bohd{display:flex;gap:4px}
@@ -544,8 +545,8 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .salarod{display:flex;justify-content:space-between}.salarod button{padding:3px 4px}
 #sala-cht b{color:#e0b46e;font-weight:700}
 .salaz{font-size:11px;color:#8fb8ff;text-decoration:none;border:1px solid #2b4a7a;border-radius:4px;padding:5px 6px;text-align:center}
-.salam{flex:1;min-height:90px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;background:#0e0e0e;border:1px solid #262626;border-radius:4px;padding:5px}
-.salam p{margin:0;font-size:11px;line-height:1.35;color:#d6d6d6;word-break:break-word}
+.salam{flex:1;min-height:180px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:3px;background:#0e0e0e;border:1px solid #262626;border-radius:4px;padding:5px}
+.salam p{margin:0;font-size:12px;line-height:1.35;color:#d6d6d6;word-break:break-word}
 .salam p b{color:#e0b46e;font-weight:600}
 .salam p.so{color:#9a9a9a;font-style:italic}
 .salam p.so b{color:#9a9a9a}
@@ -1023,7 +1024,7 @@ body{font-size:15px;font-weight:400}
           <div class="pane" id="sim-pa" hidden><div class="ptop"><span class="plab">Analítico</span><div class="ptf" data-p="a"></div></div><canvas id="sim-cv-a" aria-label="Gráfico analítico"></canvas></div>
           <div class="pane" id="sim-pb"><div class="ptop"><span class="plab" id="sim-lb">Gatilho</span><div class="ptf" data-p="b"></div></div><canvas id="sim-cv-b" aria-label="Gráfico do replay"></canvas></div>
         </div>
-        <aside class="boleta" id="sim-bo">
+        <aside class="boleta" id="sim-bo"><div class="bogrip" id="sim-bogrip" title="Arraste para alargar ou estreitar"></div>
           <div class="bohd"><select id="bo-asset" aria-label="Valor do ponto"><option value="win" data-m="0.2" data-c="BRL">WIN · R$0,20/pt</option><option value="wdo" data-m="10" data-c="BRL">WDO · R$10/pt</option><option value="nas" data-m="1" data-c="USD">NAS100 · US$1/pt</option><option value="xau" data-m="100" data-c="USD">XAUUSD · US$100/pt</option><option value="btc" data-m="1" data-c="USD">BTC · US$1/pt</option><option value="jp" data-m="1" data-c="USD">JP225 · US$1/pt</option><option value="us30" data-m="1" data-c="USD">US30 · US$1/pt</option><option value="us500" data-m="1" data-c="USD">US500 · US$1/pt</option><option value="eth" data-m="1" data-c="USD">ETH · US$1/pt</option><option value="eurusd" data-m="100000" data-c="USD">EURUSD · lote 100 mil</option><option value="usdjpy" data-m="100000" data-c="JPY">USDJPY · lote 100 mil</option><option value="out" data-m="1" data-c="BRL">Outro · R$1/pt</option></select><button class="bohide" id="sim-bohide" title="Esconder a boleta" aria-label="Esconder a boleta">›</button></div>
           <label class="borow">Qtd<input id="bo-qty" type="number" min="0.01" step="any" value="1"></label>
           <div class="bo3"><button data-q="1">1</button><button data-q="2">2</button><button data-q="3">3</button></div>
@@ -3394,9 +3395,17 @@ function salaUI(){const on=!!SALA;$("sala-off").hidden=on;$("sala-on").hidden=!o
   // a dona da sala sempre vê o botão: sem link, ele abre a caixinha para colar
   za.hidden=!okz&&!SALA.host;if(okz)za.href=z;else za.removeAttribute("href");za.textContent=okz?"Entrar no Zoom ↗":"Colocar link do Zoom";
   za2.hidden=!okz;if(okz)za2.href=z;
-  const zi=$("sala-zin");zi.hidden=!SALA.host||(!!z&&!zEd);if(SALA.host&&document.activeElement!==zi)zi.value=z;
+  const zi=$("sala-zin");zi.hidden=!SALA.host||!zEd;if(SALA.host&&document.activeElement!==zi)zi.value=z;
   $("sala-zed").hidden=!SALA.host||!z||zEd;chtBadge();
   $("sala-sair").textContent=SALA.host?"Encerrar sala":"Sair da sala";}
+// faixa da direita (boleta + sala): arrastar a borda para alargar; fica salvo
+(()=>{const bo=$("sim-bo"),g=$("sim-bogrip");const setW=w=>{w=Math.max(178,Math.min(460,Math.round(w)));bo.style.setProperty("--bow",w+"px");return w;};
+  setW(+lsg("cs-bo-w")||178);let x0=0,w0=0,on=false;
+  g.addEventListener("pointerdown",e=>{e.preventDefault();on=true;x0=e.clientX;w0=bo.getBoundingClientRect().width;g.classList.add("on");g.setPointerCapture(e.pointerId);});
+  g.addEventListener("pointermove",e=>{if(!on)return;const z=bo.getBoundingClientRect().width/(bo.offsetWidth||1)||1;setW(w0/z+(x0-e.clientX)/z);dispatchEvent(new Event("resize"));drawAll();});
+  const up=()=>{if(!on)return;on=false;g.classList.remove("on");lss("cs-bo-w",String(Math.round(bo.offsetWidth)));dispatchEvent(new Event("resize"));drawAll();};
+  g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);
+  g.addEventListener("dblclick",()=>{setW(+lsg("cs-bo-w")>200?178:300);lss("cs-bo-w",String(bo.offsetWidth));dispatchEvent(new Event("resize"));drawAll();});})();
 $("sala-new").onclick=()=>{salaCriar();};
 $("sala-cht").onclick=()=>{const c=$("sala-chat");c.hidden=!c.hidden;if(!c.hidden){const el=$("sala-msgs");el.scrollTop=el.scrollHeight;$("sala-tx").focus();}chtBadge();};
 $("sala-zoom").addEventListener("click",e=>{if(!SALA||/^https:/.test(SALA.zoom||""))return;e.preventDefault();if(SALA.host){zEd=true;salaUI();$("sala-zin").focus();}});
