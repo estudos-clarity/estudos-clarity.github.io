@@ -795,7 +795,8 @@ body{font-size:15px;font-weight:400}
 .kpi .v{font-family:"Italiana",var(--f-display);font-weight:400;font-size:28px}
 .capa-top img{border-radius:6px;border-color:var(--line)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .apg{background:radial-gradient(520px 140px at 96% -40%,var(--et),transparent 70%),var(--panel)}}
-:root[data-theme="light"] .apg{background:radial-gradient(520px 140px at 96% -40%,var(--et),transparent 70%),var(--panel)}</style>
+:root[data-theme="light"] .apg{background:radial-gradient(520px 140px at 96% -40%,var(--et),transparent 70%),var(--panel)}#v-treino.simdrop{outline:2px dashed #4a8fd8;outline-offset:-6px}#v-treino.simdrop::after{content:"Solte aqui os arquivos";position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(14,14,14,.92);border:1px solid #4a8fd8;color:#cfe3fa;padding:14px 22px;border-radius:10px;font-size:15px;z-index:50;pointer-events:none}
+</style>
 
 <div class="wrap">
   <header class="capa-top"><img src="topo-clarity.png" alt="Clarity School" width="1817" height="151"></header>
@@ -985,7 +986,7 @@ body{font-size:15px;font-weight:400}
           <label class="simnome">Ativo <input id="sim-anome" placeholder="ex.: NAS100" autocomplete="off"></label>
           <button class="btn sm pri" id="sim-pastebtn">Colar dados do Profit</button>
           <button class="btn sm" id="sim-somar" title="Cole só os candles do dia: eles entram no fim do ativo aberto">＋ Somar dia ao ativo</button>
-          <label class="btn sm">Carregar arquivo (Profit ou MetaTrader)<input type="file" id="sim-f5" accept=".csv,.txt,text/csv" multiple hidden></label>
+          <label class="btn sm">Carregar arquivo (ou arraste aqui)<input type="file" id="sim-f5" accept=".csv,.txt,text/csv" multiple hidden></label>
           <label class="btn sm">Carregar diário<input type="file" id="sim-fd" accept=".csv,.txt,text/csv" hidden></label>
           <span class="siminfo" id="sim-info">Nenhum arquivo carregado.</span>
           <button class="btn sm ghost" id="sim-adel">Apagar este ativo</button>
@@ -3161,7 +3162,14 @@ $("sim-somar").onclick=()=>{if(!curA)return toastF("Escolha primeiro o ativo na 
 $("sim-pclose").onclick=()=>{$("sim-paste").hidden=true;};
 $("sim-puse").onclick=()=>{const t=$("sim-ptxt").value;if(!t.trim())return toastF("Cole os dados na caixa primeiro (Ctrl+V).");
   loadMain(t,"",true).then(()=>{$("sim-ptxt").value="";$("sim-paste").hidden=true;$("sim-puse").textContent="Usar estes dados";}).catch(x=>{console.error("[treino] colar",x);toastF(x.message||"Não consegui ler esses dados.");});};
-$("sim-f5").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;
+$("sim-f5").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";carregaArqs(fs);});
+// arrastar os arquivos (ex.: da pasta Clarity do MT5) para cima do Treino de replay
+(()=>{const v=$("v-treino");let n=0;const on=x=>v.classList.toggle("simdrop",x);
+  v.addEventListener("dragenter",e=>{if(![...(e.dataTransfer.types||[])].includes("Files"))return;e.preventDefault();n++;on(true);});
+  v.addEventListener("dragover",e=>{if([...(e.dataTransfer.types||[])].includes("Files"))e.preventDefault();});
+  v.addEventListener("dragleave",()=>{if(--n<=0){n=0;on(false);}});
+  v.addEventListener("drop",e=>{e.preventDefault();n=0;on(false);const fs=[...e.dataTransfer.files].filter(f=>/\.(csv|txt)$/i.test(f.name));if(fs.length)carregaArqs(fs);else toastF("Arraste arquivos .csv do MetaTrader ou do Profit.");});})();
+async function carregaArqs(fs){if(!fs.length)return;
   // vários arquivos (ex.: os do script ClarityExportar do MT5): cada um vai para o ativo do nome do arquivo
   if(fs.length>1)$("sim-anome").value="";const res=[];
   for(const f of fs){
@@ -3169,7 +3177,7 @@ $("sim-f5").addEventListener("change",async e=>{const fs=[...e.target.files];e.t
     const nm=f.name.replace(/\.\w+$/,"").split(/[_\s-]/)[0];
     try{await loadMain(await readFile(f),nm,false);res.push(nm+" ok");}catch(x){console.error("[treino] arquivo",x);res.push(nm+": "+(x.message||"não consegui ler"));}
     if(fs.length>1)$("sim-anome").value="";}
-  if(fs.length>1)toastF(res.join(" · "),true);});
+  if(fs.length>1)toastF(res.join(" · "),true);}
 $("sim-fd").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   try{if(!curA)return toastF("Carregue primeiro os candles de 5 minutos.");const r=parseCSV(await readFile(f));BD=r.bars;await saveData();info();refresh();toastF(BD.length+" dias carregados.",true);}catch(x){toastF(x.message||"Não consegui ler esse arquivo.");}});
 $("sim-go").onclick=begin;$("sim-back").onclick=()=>{stop();back();};$("sim-play").onclick=play;$("sim-next").onclick=()=>{stop();if(cur<0)return begin();step();};
