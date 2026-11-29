@@ -985,7 +985,7 @@ body{font-size:15px;font-weight:400}
           <label class="simnome">Ativo <input id="sim-anome" placeholder="ex.: NAS100" autocomplete="off"></label>
           <button class="btn sm pri" id="sim-pastebtn">Colar dados do Profit</button>
           <button class="btn sm" id="sim-somar" title="Cole só os candles do dia: eles entram no fim do ativo aberto">＋ Somar dia ao ativo</button>
-          <label class="btn sm">Carregar arquivo (Profit ou MetaTrader)<input type="file" id="sim-f5" accept=".csv,.txt,text/csv" hidden></label>
+          <label class="btn sm">Carregar arquivo (Profit ou MetaTrader)<input type="file" id="sim-f5" accept=".csv,.txt,text/csv" multiple hidden></label>
           <label class="btn sm">Carregar diário<input type="file" id="sim-fd" accept=".csv,.txt,text/csv" hidden></label>
           <span class="siminfo" id="sim-info">Nenhum arquivo carregado.</span>
           <button class="btn sm ghost" id="sim-adel">Apagar este ativo</button>
@@ -3161,9 +3161,15 @@ $("sim-somar").onclick=()=>{if(!curA)return toastF("Escolha primeiro o ativo na 
 $("sim-pclose").onclick=()=>{$("sim-paste").hidden=true;};
 $("sim-puse").onclick=()=>{const t=$("sim-ptxt").value;if(!t.trim())return toastF("Cole os dados na caixa primeiro (Ctrl+V).");
   loadMain(t,"",true).then(()=>{$("sim-ptxt").value="";$("sim-paste").hidden=true;$("sim-puse").textContent="Usar estes dados";}).catch(x=>{console.error("[treino] colar",x);toastF(x.message||"Não consegui ler esses dados.");});};
-$("sim-f5").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  if(/\.xlsx?$/i.test(f.name))return toastF("Esse arquivo é do Excel. Use Colar dados.");
-  try{await loadMain(await readFile(f),f.name.replace(/\.\w+$/,"").split(/[_\s-]/)[0],false);}catch(x){console.error("[treino] arquivo",x);toastF(x.message||"Não consegui ler esse arquivo.");}});
+$("sim-f5").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;
+  // vários arquivos (ex.: os do script ClarityExportar do MT5): cada um vai para o ativo do nome do arquivo
+  if(fs.length>1)$("sim-anome").value="";const res=[];
+  for(const f of fs){
+    if(/\.xlsx?$/i.test(f.name)){res.push(f.name+": é do Excel, use Colar dados");continue;}
+    const nm=f.name.replace(/\.\w+$/,"").split(/[_\s-]/)[0];
+    try{await loadMain(await readFile(f),nm,false);res.push(nm+" ok");}catch(x){console.error("[treino] arquivo",x);res.push(nm+": "+(x.message||"não consegui ler"));}
+    if(fs.length>1)$("sim-anome").value="";}
+  if(fs.length>1)toastF(res.join(" · "),true);});
 $("sim-fd").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   try{if(!curA)return toastF("Carregue primeiro os candles de 5 minutos.");const r=parseCSV(await readFile(f));BD=r.bars;await saveData();info();refresh();toastF(BD.length+" dias carregados.",true);}catch(x){toastF(x.message||"Não consegui ler esse arquivo.");}});
 $("sim-go").onclick=begin;$("sim-back").onclick=()=>{stop();back();};$("sim-play").onclick=play;$("sim-next").onclick=()=>{stop();if(cur<0)return begin();step();};
@@ -3408,7 +3414,7 @@ window.simShow=()=>{requestAnimationFrame(()=>{ui();drawAll();});};
 initSim().catch(e=>{console.error("[treino] init",e);info();buildAll();ui();});
 // ---------- ativos da turma: a dona carrega os candles uma vez e todo mundo recebe ----------
 // ativos/{id} {nome,base,meta,partes,n,bd,upd} e ativos/{id}/p/{i} {x} (candles compactos, 15 mil por parte)
-const ATV_N=15000;let atvT=null;
+const ATV_N=15000;const atvT={};
 const atvSig=d=>{const b=d&&d.B||[];return b.length+":"+(b.length?b[0][0]+"-"+b[b.length-1][0]:"")+":"+((d&&d.BD)||[]).length;};
 async function atvPush(id){
   const F=window.__FB;if(!F||!F.uid||!F.dona||!id||/^SALA/.test(id))return;
@@ -3425,7 +3431,7 @@ async function atvPush(id){
     toastF(nome+" disponível para a turma.",true);
   }catch(e){console.error("[ativos] enviar",e);toastF("Não consegui enviar "+nome+" para a turma ("+((e&&e.code)||"erro")+").");}
 }
-function atvPushSoon(id){clearTimeout(atvT);atvT=setTimeout(()=>atvPush(id),1500);}
+function atvPushSoon(id){clearTimeout(atvT[id]);atvT[id]=setTimeout(()=>atvPush(id),1500);}
 const _saveData=saveData;
 saveData=function(){const id=curA;return _saveData().then(r=>{atvPushSoon(id);return r;});};
 async function atvPull(){
