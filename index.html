@@ -3064,8 +3064,14 @@ let saveData=function(){if(!curA)return Promise.resolve();return idb.set(curA,{B
 function applySt(x){x=x||{};cur=Math.min(x.cur==null?-1:x.cur,B.length-1);PB.tf=x.tf||(base<=5?"m5":"m"+base);PA.tf=x.tfa||"h1";drw=x.drw||[];pos=x.pos||{q:0,avg:0};orders=x.orders||[];trades=x.trades||[];realized=x.realized||0;
   $("bo-asset").value=x.mk||mkOf(meta.ativo);$("sim-start").value=x.start||"";part=null;hist=[];sel=-1;pend=null;PS.forEach(P=>{P.view={bw:9,off:0,follow:true};P.meas=null;});}
 function renderAtivos(){const s2=$("sim-ativo");s2.innerHTML=(AL.length?"":`<option value="">Nenhum ativo</option>`)+AL.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__new">＋ Novo ativo</option>`;}
+// tira candles com preço absurdo (ex.: 0 ou valor trocado no começo do dia): longe demais da mediana dos vizinhos
+function limpaB(bs){if(bs.length<5)return bs;const W=12,tol=.12,out=[];
+  for(let i=0;i<bs.length;i++){const v=[];for(let j=Math.max(0,i-W);j<=Math.min(bs.length-1,i+W);j++)if(j!==i)v.push(bs[j].c);v.sort((x,y)=>x-y);const m=v[v.length>>1];
+    const ok=x=>x>0&&Math.abs(x/m-1)<=tol,b=bs[i];if(!m||!(ok(b.o)&&ok(b.c)))continue;
+    out.push(ok(b.h)&&ok(b.l)?b:{...b,h:ok(b.h)?b.h:Math.max(b.o,b.c),l:ok(b.l)?b.l:Math.min(b.o,b.c)});}
+  return out;}
 async function openAsset(id){stop();if(curA)save();const d=id?await idb.get(id).catch(()=>null):null;
-  curA=d?id:null;B=d?unpack(d.B):[];BD=d?unpack(d.BD):[];base=d?d.base||5:5;meta=d?d.meta||{}:{};
+  curA=d?id:null;B=d?limpaB(unpack(d.B)):[];BD=d?unpack(d.BD):[];base=d?d.base||5:5;meta=d?d.meta||{}:{};
   if(B.length&&meta.tick==null)meta.tick=tickOf(B,meta.dec);
   let st=null;try{st=JSON.parse(localStorage.getItem(STK(id))||"null");}catch(_){}
   applySt(st);info();renderAtivos();buildAll();ui();drawAll();saveUI();}
@@ -3103,17 +3109,20 @@ async function loadMain(txt,nome,colado){const r=parseCSV(txt);const bi=interval
   // sem nome: atualiza o ativo que está aberto
   const nm=name||(curA?(AL.find(a=>a.id===curA)||{}).nome:"");
   if(!nm)return toastF("Escreva o nome do ativo (ex.: NAS100) e tente de novo.");
+  // sem nome digitado: só soma ao ativo aberto se os preços forem parecidos (evita jogar WIN dentro do US30)
+  if(!name&&B.length&&r.bars.length){const q=r.bars[r.bars.length-1].c/B[B.length-1].c;
+    if(!(q>0.6&&q<1.6)){$("sim-anome").focus();return toastF(`Esses preços não parecem de ${nm}. Escreva o nome do ativo no campo Ativo (ex.: WIN) e cole de novo.`);}}
   const id=findA(nm);
   if(AL.some(a=>a.id===id)){// ativo já existe: soma os candles novos, mantém desenhos e onde parou
     if(id!==curA)await openAsset(id);
     if(Math.abs(bi-base)>0.01)return toastF(`Esse arquivo é de ${bi} min, mas ${nm} está salvo em ${base} min.`);
     const mp=new Map(B.map(b=>[b.t,b]));const n0=B.length,last0=B.length?B[B.length-1].t:0;r.bars.forEach(b=>mp.set(b.t,b));
-    B=[...mp.values()].sort((a,b)=>a.t-b.t);const novos=B.length-n0;
+    B=limpaB([...mp.values()].sort((a,b)=>a.t-b.t));const novos=B.length-n0;
     await saveData();info();renderAtivos();$("sim-anome").value="";$("sim-dpanel").hidden=true;$("sim-dados").setAttribute("aria-expanded","false");refresh();
     toastF(novos>0?`${nm}: +${novos.toLocaleString("pt-BR")} candles novos, agora até ${new Date(B[B.length-1].t).toLocaleDateString("pt-BR")}.`:`${nm}: nada novo, os dados já iam até ${new Date(last0).toLocaleDateString("pt-BR")}.`,true);return;}
   if(curA)save();
   AL.push({id,nome:nm});const name2=nm;
-  curA=id;B=r.bars;BD=[];base=bi;meta={ativo:name2,dec:r.dec,off:offOf(B)};meta.tick=tickOf(B,r.dec);
+  curA=id;B=limpaB(r.bars);BD=[];base=bi;meta={ativo:name2,dec:r.dec,off:offOf(B)};meta.tick=tickOf(B,r.dec);
   applySt(null);await saveData();info();renderAtivos();$("sim-anome").value="";
   $("sim-dpanel").hidden=true;$("sim-dados").setAttribute("aria-expanded","false");begin();
   toastF(name2+": "+B.length.toLocaleString("pt-BR")+" candles carregados.",true);}
