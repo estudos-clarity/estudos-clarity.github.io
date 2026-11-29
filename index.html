@@ -3408,13 +3408,17 @@ function salaUI(){salaAbUI();const on=!!SALA;$("sala-off").hidden=on;$("sala-on"
   g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);
   g.addEventListener("dblclick",()=>{setW(+lsg("cs-bo-w")>200?178:300);lss("cs-bo-w",String(bo.offsetWidth));dispatchEvent(new Event("resize"));drawAll();});})();
 // um clique: criar a sala já abre o Zoom (link salvo)
-$("sala-new").onclick=()=>{const z=lsg("cs-sala-zoom");if(z&&B.length&&cur>=0)window.open(z,"_blank","noopener");salaCriar();};
+// abre direto no aplicativo do Zoom, já ingressando (sem a página do navegador)
+function zApp(u){if(/Android|iPhone|iPad/i.test(navigator.userAgent))return null;const m=String(u||"").match(/^https:\/\/([\w.-]*zoom\.us)\/[js]\/(\d+)(?:\?(.*))?/i);if(!m)return null;
+  const pw=(new URLSearchParams(m[3]||"")).get("pwd");return `zoommtg://${m[1]}/join?action=join&confno=${m[2]}${pw?"&pwd="+encodeURIComponent(pw):""}`;}
+function zGo(u){if(!u||!/^https:/.test(u))return;const a=zApp(u);if(a){location.href=a;}else window.open(u,"_blank","noopener");}
+$("sala-new").onclick=()=>{const z=lsg("cs-sala-zoom");if(z&&B.length&&cur>=0)zGo(z);salaCriar();};
 // salas abertas pelos colegas: aparecem como botão; um clique entra na sala e abre o Zoom
 let sAbOn=false,sAb=[];
 function salaAbUI(){const el=$("sala-abertas");if(!el)return;
   el.innerHTML=SALA?"":sAb.map(r=>`<button data-c="${sEsc(r.code)}" data-z="${sEsc(r.zoom)}">▶ Entrar na sala de ${sEsc(r.nick||"um colega")}<small>${sEsc(r.ativo||"")}${r.zoom?" · abre o Zoom junto":""}</small></button>`).join("");}
 $("sala-abertas").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;
-  if(b.dataset.z&&/^https:/.test(b.dataset.z))window.open(b.dataset.z,"_blank","noopener");
+  zGo(b.dataset.z);
   $("sala-in").value=b.dataset.c;salaEntrar();});
 async function salaAbWatch(n){if(sAbOn)return;
   const pronto=window.__FB?!!window.__FB.uid:false;   // na versão do site; no Claude a sala é só sua
@@ -3426,7 +3430,8 @@ async function salaAbWatch(n){if(sAbOn)return;
     salaAbUI();},e=>console.error("[sala] abertas",e));}
 setTimeout(()=>salaAbWatch(0),3000);
 $("sala-cht").onclick=()=>{const c=$("sala-chat");c.hidden=!c.hidden;if(!c.hidden){const el=$("sala-msgs");el.scrollTop=el.scrollHeight;$("sala-tx").focus();}chtBadge();};
-$("sala-zoom").addEventListener("click",e=>{if(!SALA||/^https:/.test(SALA.zoom||""))return;e.preventDefault();if(SALA.host){zEd=true;salaUI();$("sala-zin").focus();}});
+$("sala-zoom").addEventListener("click",e=>{if(!SALA)return;e.preventDefault();if(/^https:/.test(SALA.zoom||""))return zGo(SALA.zoom);if(SALA.host){zEd=true;salaUI();$("sala-zin").focus();}});
+$("sala-zoom2").addEventListener("click",e=>{if(SALA&&/^https:/.test(SALA.zoom||"")){e.preventDefault();zGo(SALA.zoom);}});
 $("sala-zed").onclick=()=>{zEd=true;salaUI();const zi=$("sala-zin");zi.focus();zi.select();};
 $("sala-join").onclick=()=>{salaEntrar();};
 $("sala-in").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();salaEntrar();}});
