@@ -2649,7 +2649,7 @@ fauth.onAuthStateChanged(async u=>{
   const docsOk=new Promise(r=>firstRes=r);
   conectar(ME);syncOts();
   const [dona]=await Promise.all([souDona(),docsOk]);
-  isOwn=dona;
+  isOwn=dona;window.__FB.dona=dona;window.__FB.donaOk=true;
   const comum=await ligaK();
   if(!comum){isOwn=true;render();return;}
   // primeira vez da dona: o caderno comum começa com os conceitos que ela já tinha no site
@@ -3039,7 +3039,7 @@ const aId=n=>String(n||"").toUpperCase().replace(/[^A-Z0-9]/g,"")||"ATIVO";
 function mkOf(n){n=String(n||"").toUpperCase();return /^(WIN|IND)/.test(n)?"win":/^(WDO|DOL)/.test(n)?"wdo":/NAS|US100|NDX|USTEC|NQ/.test(n)?"nas":/XAU|GOLD|OURO/.test(n)?"xau":/BTC|BITCOIN/.test(n)?"btc":/JP225|JPN|NIKKEI|NI225/.test(n)?"jp":"out";}
 function saveUI(){try{localStorage.setItem(LS2,JSON.stringify({curA,list:AL,dual,boOn,unit,mag,sty}));}catch(_){}}
 function save(){saveUI();if(!curA)return;try{localStorage.setItem(STK(curA),JSON.stringify({cur,tf:PB.tf,tfa:PA.tf,drw,pos,orders,trades,realized,mk:$("bo-asset").value,start:$("sim-start").value}));}catch(_){}}
-function saveData(){if(!curA)return Promise.resolve();return idb.set(curA,{B:pack(B),BD:pack(BD),base,meta}).catch(e=>{console.error("[treino] idb",e);toastF("Não consegui guardar os candles neste navegador.");});}
+let saveData=function(){if(!curA)return Promise.resolve();return idb.set(curA,{B:pack(B),BD:pack(BD),base,meta}).catch(e=>{console.error("[treino] idb",e);toastF("Não consegui guardar os candles neste navegador.");});}
 function applySt(x){x=x||{};cur=Math.min(x.cur==null?-1:x.cur,B.length-1);PB.tf=x.tf||(base<=5?"m5":"m"+base);PA.tf=x.tfa||"h1";drw=x.drw||[];pos=x.pos||{q:0,avg:0};orders=x.orders||[];trades=x.trades||[];realized=x.realized||0;
   $("bo-asset").value=x.mk||mkOf(meta.ativo);$("sim-start").value=x.start||"";part=null;hist=[];sel=-1;pend=null;PS.forEach(P=>{P.view={bw:9,off:0,follow:true};P.meas=null;});}
 function renderAtivos(){const s2=$("sim-ativo");s2.innerHTML=(AL.length?"":`<option value="">Nenhum ativo</option>`)+AL.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__new">＋ Novo ativo</option>`;}
@@ -3381,5 +3381,51 @@ salaUI();
 addEventListener("resize",()=>{if(!$("v-treino").hidden)drawAll();});
 window.simShow=()=>{requestAnimationFrame(()=>{ui();drawAll();});};
 initSim().catch(e=>{console.error("[treino] init",e);info();buildAll();ui();});
+// ---------- ativos da turma: a dona carrega os candles uma vez e todo mundo recebe ----------
+// ativos/{id} {nome,base,meta,partes,n,bd,upd} e ativos/{id}/p/{i} {x} (candles compactos, 15 mil por parte)
+const ATV_N=15000;let atvT=null;
+const atvSig=d=>{const b=d&&d.B||[];return b.length+":"+(b.length?b[0][0]+"-"+b[b.length-1][0]:"")+":"+((d&&d.BD)||[]).length;};
+async function atvPush(id){
+  const F=window.__FB;if(!F||!F.uid||!F.dona||!id||/^SALA/.test(id))return;
+  const d=await idb.get(id).catch(()=>null);if(!d||!(d.B||[]).length)return;
+  const sig=atvSig(d);if(lsg("cs-atv-sig-"+id)===sig)return;
+  const bars=unpack(d.B),dec=(d.meta||{}).dec,partes=Math.ceil(bars.length/ATV_N),nome=(AL.find(a=>a.id===id)||{}).nome||id;
+  try{
+    for(let i=0;i<partes;i++)await F.db.doc(`ativos/${id}/p/${i}`).set({x:sEnc(bars.slice(i*ATV_N,(i+1)*ATV_N),dec)});
+    const old=await F.db.doc("ativos/"+id).get().catch(()=>null),op=old&&old.exists?(old.data().partes||0):0;
+    for(let i=partes;i<op;i++)await F.db.doc(`ativos/${id}/p/${i}`).delete().catch(()=>{});
+    const upd=Date.now();
+    await F.db.doc("ativos/"+id).set({nome,base:d.base||5,meta:JSON.parse(JSON.stringify(d.meta||{})),partes,n:bars.length,bd:sEnc(unpack(d.BD),dec),upd});
+    lss("cs-atv-sig-"+id,sig);lss("cs-atv-"+id,String(upd));
+    toastF(nome+" disponível para a turma.",true);
+  }catch(e){console.error("[ativos] enviar",e);toastF("Não consegui enviar "+nome+" para a turma ("+((e&&e.code)||"erro")+").");}
+}
+function atvPushSoon(id){clearTimeout(atvT);atvT=setTimeout(()=>atvPush(id),1500);}
+const _saveData=saveData;
+saveData=function(){const id=curA;return _saveData().then(r=>{atvPushSoon(id);return r;});};
+async function atvPull(){
+  const F=window.__FB;if(!F||!F.uid)return;
+  let qs;try{qs=await F.db.collection("ativos").get();}catch(e){console.error("[ativos] ler",e);return;}
+  let mudou=false,reabre=false;
+  for(const dc of qs.docs){
+    const x=JSON.parse(JSON.stringify(dc.data()||{})),id=dc.id;if(!x.partes)continue;
+    if((+lsg("cs-atv-"+id)||0)>=(x.upd||0)&&AL.some(a=>a.id===id))continue;
+    try{
+      let bars=[];for(let i=0;i<x.partes;i++){const p=await F.db.doc(`ativos/${id}/p/${i}`).get();if(p.exists)bars=bars.concat(sDec(p.data().x));}
+      const loc=await idb.get(id).catch(()=>null),mB=new Map(),mD=new Map();
+      (loc?unpack(loc.B):[]).forEach(b=>mB.set(b.t,b));bars.forEach(b=>mB.set(b.t,b));
+      (loc?unpack(loc.BD):[]).forEach(b=>mD.set(b.t,b));sDec(x.bd).forEach(b=>mD.set(b.t,b));
+      const srt=m=>[...m.values()].sort((a,b)=>a.t-b.t);
+      await idb.set(id,{B:pack(srt(mB)),BD:pack(srt(mD)),base:x.base||5,meta:{...((loc&&loc.meta)||{}),...(x.meta||{})}});
+      if(!AL.some(a=>a.id===id))AL.push({id,nome:x.nome||id});
+      lss("cs-atv-"+id,String(x.upd||Date.now()));if(F.dona)lss("cs-atv-sig-"+id,atvSig(await idb.get(id).catch(()=>null)));
+      mudou=true;if(id===curA)reabre=true;
+    }catch(e){console.error("[ativos] baixar "+id,e);}
+  }
+  if(mudou){saveUI();renderAtivos();if(!curA&&AL.length)await openAsset(AL[0].id);else if(reabre)await openAsset(curA);}
+  // a dona: ativos que estavam só neste navegador também vão para a turma
+  if(F.dona)for(const a of AL)await atvPush(a.id);
+}
+(function atvEspera(n){const F=window.__FB;if(F&&F.uid&&F.donaOk)atvPull();else if(n<120)setTimeout(()=>atvEspera(n+1),500);})(0);
 })();
 </script>
