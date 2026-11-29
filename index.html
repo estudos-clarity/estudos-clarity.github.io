@@ -541,9 +541,10 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .salap span{font-size:10.5px;background:#1c1c1c;border-radius:9px;padding:2px 7px;color:#cfcfcf}
 .salap span.h{color:#e0b46e}
 .salazr{display:flex;gap:4px}.salazr .salaz{flex:1}.salazr button{padding:2px 7px}
+#sala-onl:empty{display:none}#sala-onl span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#4cc46a;margin-right:4px;vertical-align:1px}
 .salaab{display:flex;flex-direction:column;gap:5px}.salaab:empty{display:none}.salaab button{background:#2a2414;border:1px solid #7a6330;color:#f0cf83;font-weight:600;padding:7px 6px}.salaab small{display:block;font-weight:400;color:#b9a678;font-size:10px;margin-top:2px}
 .salach{display:flex;flex-direction:column;gap:5px;min-height:0}
-#sala-cod,#sala-cht,#sala-chat,#sala-inv,#sala-invbox{display:none!important}
+#sala-nick,#sala-off .salaj,#sala-cod,#sala-cht,#sala-chat,#sala-inv,#sala-invbox{display:none!important}
 .salarod{display:flex;justify-content:flex-end}.salarod:has(#sala-sair[style*="none"]){display:none}.salarod button{padding:3px 4px}
 #sala-cht b{color:#e0b46e;font-weight:700}
 .salaz{font-size:11px;color:#8fb8ff;text-decoration:none;border:1px solid #2b4a7a;border-radius:4px;padding:5px 6px;text-align:center}
@@ -1038,9 +1039,9 @@ body{font-size:15px;font-weight:400}
           <div class="bolist" id="bo-orders"></div>
           <div class="sala" id="sim-sala">
             <div class="salah"><span>Sala</span><b id="sala-cod"></b></div>
-            <div id="sala-off" class="salab"><div id="sala-abertas" class="salaab"></div>
+            <div id="sala-off" class="salab"><div id="sala-onl" class="salap"></div><div id="sala-abertas" class="salaab"></div>
               <input id="sala-nick" maxlength="24" placeholder="Seu nome" aria-label="Seu nome na sala" autocomplete="off">
-              <button id="sala-new" title="Cria uma sala com este replay para treinar com amigos">Criar sala</button>
+              <button id="sala-new" title="Abre o Zoom e a turma passa a ver o seu replay">Entrar no Zoom ↗</button><input id="sala-zin0" placeholder="Cole aqui o link do Zoom (uma vez só)" aria-label="Link do Zoom" autocomplete="off" hidden>
               <div class="salaj"><input id="sala-in" maxlength="8" placeholder="Código" aria-label="Código da sala" autocomplete="off"><button id="sala-join">Entrar</button></div>
             </div>
             <div id="sala-on" class="salab" hidden>
@@ -3413,7 +3414,14 @@ function salaUI(){salaAbUI();const on=!!SALA;$("sala-off").hidden=on;$("sala-on"
 function zApp(u){if(/Android|iPhone|iPad/i.test(navigator.userAgent))return null;const m=String(u||"").match(/^https:\/\/([\w.-]*zoom\.us)\/[js]\/(\d+)(?:\?(.*))?/i);if(!m)return null;
   const pw=(new URLSearchParams(m[3]||"")).get("pwd");return `zoommtg://${m[1]}/join?action=join&confno=${m[2]}${pw?"&pwd="+encodeURIComponent(pw):""}`;}
 function zGo(u){if(!u||!/^https:/.test(u))return;const a=zApp(u);if(a){location.href=a;}else window.open(u,"_blank","noopener");}
-$("sala-new").onclick=()=>{const z=lsg("cs-sala-zoom");if(z&&B.length&&cur>=0)zGo(z);salaCriar();};
+// um clique: abre o Zoom e abre a sala (a turma vê o botão para entrar). Sem replay iniciado, a sala abre quando tocar em Iniciar.
+let sAuto=false;
+function salaZoomJa(){const z=lsg("cs-sala-zoom");if(!z){const i=$("sala-zin0");i.hidden=false;i.focus();return toastF("Cole o link da sua sala pessoal do Zoom. Só precisa fazer isso uma vez.");}
+  zGo(z);if(B.length&&cur>=0)salaCriar();else{sAuto=true;toastF("Zoom aberto. Quando você tocar em Iniciar, a turma já vê o seu replay.",true);}}
+$("sala-new").onclick=salaZoomJa;
+$("sala-zin0").addEventListener("change",()=>{const v=zNorm($("sala-zin0").value);if(!v)return toastF("Não achei um link do Zoom aí. Copie o link e cole de novo.");lss("cs-sala-zoom",v);$("sala-zin0").hidden=true;$("sala-zin0").value="";salaZoomJa();});
+$("sala-zin0").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sala-zin0").dispatchEvent(new Event("change"));}});
+$("sim-go").addEventListener("click",()=>setTimeout(()=>{if(sAuto&&!SALA&&cur>=0){sAuto=false;salaCriar();}},400));
 // salas abertas pelos colegas: aparecem como botão; um clique entra na sala e abre o Zoom
 let sAbOn=false,sAb=[];
 function salaAbUI(){const el=$("sala-abertas");if(!el)return;
@@ -3428,7 +3436,12 @@ async function salaAbWatch(n){if(sAbOn)return;
   sDb.collection("salas").onSnapshot(q=>{const ag=Date.now();
     sAb=q.docs.map(dc=>({code:dc.id,...JSON.parse(JSON.stringify(dc.data()||{}))}))
       .filter(r=>r.nick&&(!sUid||r.host!==sUid)&&ag-((r.clk&&r.clk.at)||r.ts||0)<8*3600000).sort((a,b)=>(b.ts||0)-(a.ts||0));
-    salaAbUI();},e=>console.error("[sala] abertas",e));}
+    salaAbUI();},e=>console.error("[sala] abertas",e));
+  // quem está com o site aberto agora (sinal a cada minuto)
+  const me=sUid||"x",bate=()=>sDb.doc("salas/_online/u/"+me).set({n:sNick(),at:Date.now()}).catch(()=>{});bate();setInterval(bate,60000);
+  addEventListener("pagehide",()=>{sDb.doc("salas/_online/u/"+me).set({n:sNick(),at:0}).catch(()=>{});});
+  let onl=[];const pinta=()=>{const ag=Date.now();setH($("sala-onl"),onl.filter(x=>ag-x.at<150000).sort((a,b)=>(b.id===me)-(a.id===me)).map(x=>`<span>${sEsc(x.n)}${x.id===me?" (você)":""}</span>`).join(""));};
+  sDb.collection("salas/_online/u").onSnapshot(q=>{onl=q.docs.map(dc=>({id:dc.id,...JSON.parse(JSON.stringify(dc.data()||{}))}));pinta();},e=>console.error("[sala] online",e));setInterval(pinta,30000);}
 setTimeout(()=>salaAbWatch(0),3000);
 $("sala-cht").onclick=()=>{const c=$("sala-chat");c.hidden=!c.hidden;if(!c.hidden){const el=$("sala-msgs");el.scrollTop=el.scrollHeight;$("sala-tx").focus();}chtBadge();};
 $("sala-zoom").addEventListener("click",e=>{if(!SALA)return;e.preventDefault();if(/^https:/.test(SALA.zoom||""))return zGo(SALA.zoom);if(SALA.host){zEd=true;salaUI();$("sala-zin").focus();}});
