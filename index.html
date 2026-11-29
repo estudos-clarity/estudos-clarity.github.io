@@ -2746,15 +2746,17 @@ function mkP(id,tf){const cv=$("sim-cv-"+id);return {id,cv,ctx:cv.getContext("2d
 const PA=mkP("a","h1"),PB=mkP("b","m5"),PS=[PA,PB];
 const vis=()=>dual?PS:[PB];
 const tfOk=()=>TFS.filter(t=>t[2]===0||t[2]>=base).filter(t=>!(t[0]==="m1"&&base>1));
+// H1/H4: na B3 contam a partir da abertura do pregão (9h); no MetaTrader (mercado quase 24h) contam da meia-noite, como lá
+function hOff(){const k=mkOf(meta.ativo);return k==="win"||k==="wdo"?(meta.off==null?540:meta.off):0;}
 function build(P){
   if(cur<0){P.bars=[];return;}
   if(!tfOk().some(t=>t[0]===P.tf))P.tf="m5";
   const vis=visB();const T=TFS.find(x=>x[0]===P.tf);let bars;
-  if(T[2]){const m=T[2];if(m<=base)bars=vis.map(b=>Object.assign({},b));else bars=agg(vis,t=>dayKey(t)*10000+Math.floor((m>=60?minOfDay(t)-(meta.off==null?540:meta.off):minOfDay(t))/m));}
+  if(T[2]){const m=T[2];if(m<=base)bars=vis.map(b=>Object.assign({},b));else bars=agg(vis,t=>dayKey(t)*10000+Math.floor((m>=60?minOfDay(t)-hOff():minOfDay(t))/m));}
   else if(P.tf==="d")bars=daily();
   else if(P.tf==="s")bars=agg(daily(),wkKey);
   else bars=agg(daily(),moKey);
-  let k=null,n=0;for(const b of bars){const d=dayKey(b.t);if(d!==k){k=d;n=0;}b.n=++n;}
+  const nk=T[2]?dayKey:(t=>new Date(t).getFullYear());let k=null,n=0;for(const b of bars){if(!nk){b.n=0;continue;}const d=nk(b.t);if(d!==k){k=d;n=0;}b.n=++n;}
   P.bars=bars;
 }
 const buildAll=()=>PS.forEach(build);
@@ -2805,7 +2807,7 @@ function draw(P){
   for(let i=sc.startI;i<=sc.end;i++){const b=bars[i],x=sc.x(i),c=b.c>=b.o?up:dn;ctx.strokeStyle=c;ctx.fillStyle=c;
     ctx.beginPath();ctx.moveTo(Math.round(x)+.5,sc.y(b.h));ctx.lineTo(Math.round(x)+.5,sc.y(b.l));ctx.stroke();
     const y1=sc.y(Math.max(b.o,b.c)),y2=sc.y(Math.min(b.o,b.c));ctx.fillRect(x-bw/2,y1,bw,Math.max(1,y2-y1));
-    if(view.bw>=7&&T[2]&&b.n){ctx.fillStyle=cnt;ctx.textAlign="center";ctx.textBaseline="top";ctx.font=(view.bw>=12?"11px":"9.5px")+" Arial, sans-serif";ctx.fillText(b.n,x,sc.y(b.l)+5);ctx.textAlign="start";ctx.font="11px Jost, system-ui, sans-serif";}}
+    if(b.n&&(view.bw>=7||(view.bw>=4&&b.n<10))){ctx.fillStyle=cnt;ctx.textAlign="center";ctx.textBaseline="top";ctx.font=(view.bw>=12?"11px":"9.5px")+" Arial, sans-serif";ctx.fillText(b.n,x,sc.y(b.l)+5);ctx.textAlign="start";ctx.font="11px Jost, system-ui, sans-serif";}}
   // desenhos (os mesmos nos dois gráficos)
   const all=drw.map((d,k)=>[d,k]);if(pend&&pend.p2!=null)all.push([pend,-2]);
   for(const [d,k] of all){
@@ -2865,6 +2867,20 @@ function draw(P){
   else if(hv){ctx.strokeStyle=mu;ctx.globalAlpha=.6;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(hv.x,0);ctx.lineTo(hv.x,ch);ctx.moveTo(0,hv.y);ctx.lineTo(cw,hv.y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
     ctx.fillStyle="#333";ctx.fillRect(cw,hv.y-9,PAD_R,18);ctx.fillStyle=fg;ctx.fillText(fmt(sc.p(hv.y)),cw+6,hv.y);
     const i=sc.i(hv.x);if(i>=0&&i<bars.length){const b=bars[i];ctx.textBaseline="top";ctx.fillStyle=mu;ctx.fillText(`${fdt(b.t)}  A ${fmt(b.o)}  Máx ${fmt(b.h)}  Mín ${fmt(b.l)}  F ${fmt(b.c)}`,8,6);}}
+  // relógio do candle: quanto falta para a vela do tempo gráfico deste painel fechar
+  {const rm=candleLeft(P);if(rm!=null){const sg=Math.max(0,Math.round(rm)),tx=(sg>=3600?Math.floor(sg/3600)+":":"")+String(Math.floor(sg%3600/60)).padStart(2,"0")+":"+String(sg%60).padStart(2,"0");
+    ctx.save();ctx.font="500 11px Arial, sans-serif";const tw=ctx.measureText(tx).width+12,bx=cw-tw-8,by=ch-24;
+    ctx.fillStyle="rgba(14,14,14,.85)";ctx.fillRect(bx,by,tw,17);ctx.strokeStyle="#333";ctx.strokeRect(bx+.5,by+.5,tw-1,16);
+    ctx.fillStyle="#7a7a7a";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(tx,bx+tw/2,by+9);ctx.restore();}}
+}
+function candleLeft(P){
+  if(cur<0||!B.length)return null;if(pre>0&&!part)return pre;const T=TFS.find(x=>x[0]===P.tf);if(!T)return null;
+  const tn=part&&B[cur+1]?B[cur+1].t+part.f*base*60000:B[cur].t+base*60000;
+  // diário: até o fim do pregão do dia (último candle do dia nos dados)
+  if(P.tf==="d"){const dk=dayKey(tn-1);let j=cur;while(j+1<B.length&&dayKey(B[j+1].t)===dk)j++;return Math.max(0,(B[j].t+base*60000-tn)/1000);}
+  if(!T[2])return null;const m=Math.max(T[2],base);
+  const d=new Date(tn),mm=(tn-new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime())/60000;
+  const off=m>=60?hOff():0,bs=Math.floor((mm-off+1e-6)/m)*m+off;return (bs+m-mm)*60;
 }
 // etiqueta de ordem como no Profit: [Sim.] [Compra Stop 2] ──── ‹preço›
 function ordTag(ctx,cw,W,y,side,type,q,p,lx){const c=side>0?"#2fbf4a":"#e53935",txt=(side>0?"Compra ":"Venda ")+(type==="stop"?"Stop ":"Limite ")+q;
@@ -2893,7 +2909,7 @@ function tickOf(bs,dec){const m=Math.pow(10,dec||0),g=(a,b)=>b?g(b,a%b):a;let t=
 
 // ---------- replay ----------
 // candle em formação: o preço anda de abertura → mínima/máxima → fechamento no tempo do candle
-let part=null;
+let part=null,pre=0;// pre: segundos de espera antes da primeira vela, depois do Iniciar
 function lastPx(){return part?part.px:cur>=0?B[cur].c:null;}
 function nowT(){return part?B[cur+1].t+part.f*base*60000:cur>=0?B[cur].t:0;}
 function visB(){const v=B.slice(0,cur+1);if(part){const n=B[cur+1];v.push({t:n.t,o:n.o,h:part.h,l:part.l,c:part.px,v:Math.round(n.v*part.f)});}return v;}
@@ -2921,6 +2937,7 @@ function refresh(){buildAll();drawAll();ui();save();}
 // avança o candle em formação (dt em segundos de mercado)
 function advance(dt){
   if(cur>=B.length-1){stop();toastF("Fim dos dados.");return;}
+  if(pre>0&&!part){pre-=dt;if(pre>0){buildAll();drawAll();ui();return;}dt=-pre;pre=0;if(dt<=0)return;}
   const n=B[cur+1];
   if(!part){snap();part={f:0,px:n.o,h:n.o,l:n.o};fill({t:n.t,o:n.o,h:n.o,l:n.o,c:n.o});}
   const f0=part.f;part.f=Math.min(1,part.f+dt/(base*60));
@@ -2932,6 +2949,7 @@ function advance(dt){
 }
 function step(){
   if(cur>=B.length-1){stop();toastF("Fim dos dados.");return;}
+  pre=0;
   if(part){const n=B[cur+1];fill({t:n.t,o:part.px,h:n.h,l:n.l,c:n.c});part=null;cur++;refresh();return;}
   snap();cur++;fill(B[cur]);refresh();salaPush(true);
 }
@@ -2972,7 +2990,7 @@ function begin(){
   stop();const v=$("sim-start").value;let i=0;
   if(v){const [y,m,d]=v.split("-").map(Number),k=y*10000+m*100+d;i=B.findIndex(b=>dayKey(b.t)>=k);if(i<0)i=B.length-1;}
   cur=Math.max(0,i-1);part=null;pos={q:0,avg:0};orders=[];trades=[];realized=0;hist=[];PS.forEach(P=>{P.view.follow=true;P.view.off=0;});
-  refresh();
+  pre=300;refresh();
   const prev=new Set(B.slice(0,i).map(b=>dayKey(b.t))).size;
   if(prev)$("sim-clock").textContent=new Date(B[i].t).toLocaleDateString("pt-BR")+" · aguardando abertura";
   if(!prev)toastF("Não tem histórico antes dessa data. Escolha uma data mais à frente, ou puxe mais dias no Profit antes de copiar.");
@@ -2990,6 +3008,7 @@ function ui(){
   $("sim-dual").setAttribute("aria-pressed",dual);
   $("sim-bo").hidden=!boOn;$("sim-boshow").hidden=boOn;
   $("sim-empty").hidden=cur>=0&&B.length>0;
+  if(pre>0&&!part&&B[cur+1]){const sg=Math.ceil(pre);$("sim-clock").textContent=new Date(B[cur+1].t).toLocaleDateString("pt-BR")+" · abertura em "+String(Math.floor(sg/60)).padStart(2,"0")+":"+String(sg%60).padStart(2,"0");}else
   $("sim-clock").textContent=cur>=0?fdt(nowT())+(part?":"+String(new Date(nowT()).getSeconds()).padStart(2,"0"):""):"–";
   const bo=$("bo-asset").selectedOptions[0],lp=lastPx(),mult=+(bo?bo.dataset.m:1),openP=pos.q&&lp!=null?(lp-pos.avg)*pos.q:0;
   const dk=cur>=0?dayKey(nowT()):0,dia=trades.filter(t=>dayKey(t.t2)===dk).reduce((s,t)=>s+t.pts*t.q,0);
@@ -3258,18 +3277,19 @@ async function sInit(){if(sDb)return true;
 function sEnc(a,dec){const k=Math.pow(10,dec||0),t0=a.length?a[0].t:0;let pt=t0;
   return {t0,k,s:a.map(b=>{const d=Math.round((b.t-pt)/60000);pt=b.t;return [d,Math.round(b.o*k),Math.round(b.h*k),Math.round(b.l*k),Math.round(b.c*k),Math.round(b.v||0)].join(",");}).join(";")};}
 function sDec(x){if(!x||!x.s)return [];let t=x.t0;return x.s.split(";").map(r=>{const v=r.split(",").map(Number);t+=v[0]*60000;return {t,o:v[1]/x.k,h:v[2]/x.k,l:v[3]/x.k,c:v[4]/x.k,v:v[5]};});}
-function clkNow(){return {cur:cur-(SALA?SALA.off:0),f:part?part.f:0,play:!!timer,spd:+$("sim-speed").value||1,at:Date.now()};}
+function clkNow(){return {cur:cur-(SALA?SALA.off:0),f:part?part.f:0,pre:part?0:pre,play:!!timer,spd:+$("sim-speed").value||1,at:Date.now()};}
 function salaPush(dbToo){if(!SALA||!SALA.host||!sDb)return;const c=clkNow();
   if(sR)sR.emit("clk",c).catch(()=>{});
   if(dbToo||Date.now()-sLastDb>(sR?15000:2500)){sLastDb=Date.now();sDb.doc("salas/"+SALA.code).update({clk:c}).catch(()=>{});}}
 // quem entrou segue o relógio de quem criou a sala
 function applyClk(c,live){if(!SALA||SALA.host||!B.length||!c)return;
-  let T=c.cur,F=c.f||0;
-  if(c.play){const el=live?0:Math.min(60000,Math.max(0,Date.now()-c.at));F+=el/1000*(c.spd||1)/(base*60);while(F>=1){F-=1;T++;}}
+  let T=c.cur,F=c.f||0,pr=c.pre||0;
+  if(c.play){const el=(live?0:Math.min(60000,Math.max(0,Date.now()-c.at)))/1000*(c.spd||1),u=Math.min(el,pr);pr-=u;F+=(el-u)/(base*60);while(F>=1){F-=1;T++;}}
   T=Math.max(0,Math.min(T,B.length-2));
   const sp=$("sim-speed");if([...sp.options].some(o=>+o.value===c.spd))sp.value=String(c.spd);
   if(cur<0||T-cur>40||(T<cur&&(cur-T>1||!c.play))){clearInterval(timer);timer=null;cur=T;part=null;hist=[];PS.forEach(P=>{P.view.follow=true;});refresh();}
   while(cur<T)step();
+  if(!part&&cur===T)pre=pr;
   const f0=part?part.f:0;if(cur===T&&F-f0>0.001)advance((F-f0)*base*60);
   if(c.play&&!timer){let t0=performance.now();timer=setInterval(()=>{const t=performance.now(),dt=Math.min(1,(t-t0)/1000);t0=t;advance(dt*(+$("sim-speed").value||1));},100);$("sim-play").textContent="❚❚";}
   else if(!c.play&&timer){clearInterval(timer);timer=null;$("sim-play").textContent="▶";}
