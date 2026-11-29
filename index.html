@@ -984,6 +984,7 @@ body{font-size:15px;font-weight:400}
         <div class="simload">
           <label class="simnome">Ativo <input id="sim-anome" placeholder="ex.: NAS100" autocomplete="off"></label>
           <button class="btn sm pri" id="sim-pastebtn">Colar dados do Profit</button>
+          <button class="btn sm" id="sim-somar" title="Cole só os candles do dia: eles entram no fim do ativo aberto">＋ Somar dia ao ativo</button>
           <label class="btn sm">Carregar arquivo (Profit ou MetaTrader)<input type="file" id="sim-f5" accept=".csv,.txt,text/csv" hidden></label>
           <label class="btn sm">Carregar diário<input type="file" id="sim-fd" accept=".csv,.txt,text/csv" hidden></label>
           <span class="siminfo" id="sim-info">Nenhum arquivo carregado.</span>
@@ -3152,10 +3153,14 @@ $("pf-clear").onclick=()=>{const b=$("pf-clear");if(b.dataset.arm!=="1"){b.datas
   b.dataset.arm="";b.textContent="Limpar histórico";PH=[];savePH();perfRender();};
 addEventListener("resize",()=>{if(!$("sim-perf").hidden)perfRender();});
 $("sim-dados").onclick=()=>{const p=$("sim-dpanel");p.hidden=!p.hidden;$("sim-dados").setAttribute("aria-expanded",String(!p.hidden));requestAnimationFrame(drawAll);};
-$("sim-pastebtn").onclick=()=>{const p=$("sim-paste");p.hidden=!p.hidden;if(!p.hidden)$("sim-ptxt").focus();};
+$("sim-pastebtn").onclick=()=>{const p=$("sim-paste");p.hidden=!p.hidden;$("sim-puse").textContent="Usar estes dados";if(!p.hidden)$("sim-ptxt").focus();};
+// somar o dia: cola só os candles novos do ativo aberto (desenhos e onde parou continuam)
+$("sim-somar").onclick=()=>{if(!curA)return toastF("Escolha primeiro o ativo na lista.");const nm=(AL.find(a=>a.id===curA)||{}).nome||curA;
+  $("sim-anome").value=nm;$("sim-paste").hidden=false;$("sim-puse").textContent="Somar ao "+nm;$("sim-ptxt").focus();
+  toastF("Cole só os candles do dia de "+nm+" (Ctrl+V) e toque em Somar.",true);};
 $("sim-pclose").onclick=()=>{$("sim-paste").hidden=true;};
 $("sim-puse").onclick=()=>{const t=$("sim-ptxt").value;if(!t.trim())return toastF("Cole os dados na caixa primeiro (Ctrl+V).");
-  loadMain(t,"",true).then(()=>{$("sim-ptxt").value="";$("sim-paste").hidden=true;}).catch(x=>{console.error("[treino] colar",x);toastF(x.message||"Não consegui ler esses dados.");});};
+  loadMain(t,"",true).then(()=>{$("sim-ptxt").value="";$("sim-paste").hidden=true;$("sim-puse").textContent="Usar estes dados";}).catch(x=>{console.error("[treino] colar",x);toastF(x.message||"Não consegui ler esses dados.");});};
 $("sim-f5").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   if(/\.xlsx?$/i.test(f.name))return toastF("Esse arquivo é do Excel. Use Colar dados.");
   try{await loadMain(await readFile(f),f.name.replace(/\.\w+$/,"").split(/[_\s-]/)[0],false);}catch(x){console.error("[treino] arquivo",x);toastF(x.message||"Não consegui ler esse arquivo.");}});
