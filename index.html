@@ -1052,7 +1052,7 @@ body{font-size:15px;font-weight:400}
                 <button id="sala-copia" class="salax">Copiar convite para o WhatsApp</button>
                 <textarea id="sala-conv" readonly rows="4" hidden aria-label="Convite para copiar"></textarea>
               </div>
-              <div class="salach" id="sala-chat" hidden><div class="salam" id="sala-msgs" aria-live="polite"></div>
+              <div class="salach" id="sala-chat" hidden><a id="sala-zoom2" class="salaz" target="_blank" rel="noopener" hidden>Entrar no Zoom ↗</a><div class="salam" id="sala-msgs" aria-live="polite"></div>
               <form id="sala-f" class="salaf"><input id="sala-tx" maxlength="300" placeholder="Mensagem" aria-label="Mensagem" autocomplete="off"><button aria-label="Enviar">›</button></form></div>
               <div class="salarod"><button id="sala-cht" class="salax">Chat</button><button id="sala-sair" class="salax">Sair da sala</button></div>
             </div>
@@ -3390,18 +3390,26 @@ function salaUI(){const on=!!SALA;$("sala-off").hidden=on;$("sala-on").hidden=!o
   if(!sR){const nm=[];(SALA.msgs||[]).forEach(m=>{if(m.op&&/^(criou|entrou)/.test(m.tx)&&!nm.includes(m.n))nm.push(m.n);if(m.op&&/^saiu/.test(m.tx)){const i=nm.indexOf(m.n);if(i>=0)nm.splice(i,1);}});
     ps=nm.map(n=>({kind:"viewer",presence:{n,h:n===SALA.hostNick?1:0},isMe:n===sNick(),sameTab:true}));}
   setH($("sala-peers"),ps.length?ps.map(p=>`<span class="${p.presence&&p.presence.h?"h":""}">${sEsc((p.presence&&p.presence.n)||"Alguém")}${p.isMe&&p.sameTab?" (você)":""}</span>`).join(""):`<span>${sEsc(sNick())} (você)</span>`);
-  const z=SALA.zoom||"",za=$("sala-zoom");za.hidden=!/^https:\/\//.test(z);if(!za.hidden)za.href=z;
+  const z=SALA.zoom||"",za=$("sala-zoom"),za2=$("sala-zoom2"),okz=/^https:\/\//.test(z);
+  // a dona da sala sempre vê o botão: sem link, ele abre a caixinha para colar
+  za.hidden=!okz&&!SALA.host;if(okz)za.href=z;else za.removeAttribute("href");za.textContent=okz?"Entrar no Zoom ↗":"Colocar link do Zoom";
+  za2.hidden=!okz;if(okz)za2.href=z;
   const zi=$("sala-zin");zi.hidden=!SALA.host||(!!z&&!zEd);if(SALA.host&&document.activeElement!==zi)zi.value=z;
   $("sala-zed").hidden=!SALA.host||!z||zEd;chtBadge();
   $("sala-sair").textContent=SALA.host?"Encerrar sala":"Sair da sala";}
 $("sala-new").onclick=()=>{salaCriar();};
 $("sala-cht").onclick=()=>{const c=$("sala-chat");c.hidden=!c.hidden;if(!c.hidden){const el=$("sala-msgs");el.scrollTop=el.scrollHeight;$("sala-tx").focus();}chtBadge();};
+$("sala-zoom").addEventListener("click",e=>{if(!SALA||/^https:/.test(SALA.zoom||""))return;e.preventDefault();if(SALA.host){zEd=true;salaUI();$("sala-zin").focus();}});
 $("sala-zed").onclick=()=>{zEd=true;salaUI();const zi=$("sala-zin");zi.focus();zi.select();};
 $("sala-join").onclick=()=>{salaEntrar();};
 $("sala-in").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();salaEntrar();}});
 $("sala-f").addEventListener("submit",e=>{e.preventDefault();const i=$("sala-tx"),v=i.value.trim();if(!v)return;sMsg(v,0);i.value="";});
-$("sala-zin").addEventListener("change",()=>{if(!SALA||!SALA.host)return;const v=$("sala-zin").value.trim();
-  if(v&&!/^https:\/\//.test(v))return toastF("Cole o link completo do Zoom, começando com https://");
+// aceita o convite inteiro do Zoom colado, ou o link sem https
+function zNorm(t){t=String(t||"").trim();if(!t)return "";const m=t.match(/https?:\/\/[^\s<>"']+/i)||t.match(/[\w.-]*zoom\.us\/[^\s<>"']+/i);if(!m)return null;let u=m[0].replace(/[).,;]+$/,"");if(!/^https?:/i.test(u))u="https://"+u;return u.replace(/^http:/i,"https:");}
+let zT=0;$("sala-zin").addEventListener("input",()=>{clearTimeout(zT);zT=setTimeout(()=>{const v=zNorm($("sala-zin").value);if(v)$("sala-zin").dispatchEvent(new Event("change"));},900);});
+$("sala-zin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sala-zin").dispatchEvent(new Event("change"));}});
+$("sala-zin").addEventListener("change",()=>{if(!SALA||!SALA.host)return;clearTimeout(zT);const v=zNorm($("sala-zin").value);
+  if(v===null)return toastF("Não achei um link do Zoom aí. Copie o link da reunião e cole de novo.");if(v===(SALA.zoom||"")&&v){zEd=false;salaUI();return;}
   lss("cs-sala-zoom",v);zEd=false;if(v){SALA.zoom=v;salaUI();}
   sDb.doc("salas/"+SALA.code).update({zoom:v}).then(()=>{if(v)sMsg("colocou o link do Zoom",1);}).catch(()=>toastF("Não consegui salvar o link."));});
 // amigos salvos: o convite aparece na tela deles quando abrem a página (pelo nome que cada um salvou no Início)
