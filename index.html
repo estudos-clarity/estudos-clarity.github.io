@@ -3112,7 +3112,7 @@ function anSync(novo){const s3=$("sim-asel"),inp=$("sim-anome");if(!s3)return;
   inp.value=nv?"":((AL.find(a=>a.id===curA)||{}).nome||"");if(novo)inp.focus();}
 $("sim-asel").onchange=e=>{const v=e.target.value,inp=$("sim-anome");if(v==="__novo"){inp.hidden=false;inp.value="";inp.focus();return;}
   inp.hidden=true;inp.value=(AL.find(a=>a.id===v)||{}).nome||v;};
-$("sim-ativo").onchange=e=>{const v=e.target.value;if(v==="__new"){renderAtivos();$("sim-dpanel").hidden=false;$("sim-dados").setAttribute("aria-expanded","true");anSync(true);toastF("Escreva o nome do novo ativo e cole ou carregue os candles.",true);requestAnimationFrame(drawAll);return;}openAsset(v);};
+$("sim-ativo").onchange=async e=>{const v=e.target.value;if(SALA&&!SALA.host&&v!==curA){await salaSair(false);toastF("Você saiu da sala para abrir outro ativo. O Zoom continua.",true);}if(v==="__new"){renderAtivos();$("sim-dpanel").hidden=false;$("sim-dados").setAttribute("aria-expanded","true");anSync(true);toastF("Escreva o nome do novo ativo e cole ou carregue os candles.",true);requestAnimationFrame(drawAll);return;}openAsset(v);};
 async function delAtivo(id){if(!id)return;const nm=(AL.find(a=>a.id===id)||{}).nome||id;await idb.del(id).catch(()=>{});try{localStorage.removeItem(STK(id));}catch(_){}
   AL=AL.filter(a=>a.id!==id);if(curA===id){curA=null;await openAsset(AL[0]&&AL[0].id);}else{saveUI();renderAtivos();}
   try{dispatchEvent(new CustomEvent("atv-del",{detail:id}));}catch(_){}toastF(nm+" excluído.",true);}
@@ -3120,9 +3120,8 @@ $("sim-adel").onclick=async()=>{if(!curA)return;const b=$("sim-adel");if(b.datas
   b.dataset.arm="";b.textContent="Apagar este ativo";await delAtivo(curA);};
 // lixeira ao lado do ativo: pede confirmação numa caixinha
 $("sim-atrash").onclick=e=>{e.stopPropagation();const c=$("sim-atconf");if(!c.hidden){c.hidden=true;return;}if(!curA)return toastF("Nenhum ativo aberto.");
-  if(SALA&&/^SALA/.test(curA))return toastF("Saia da sala antes de excluir esse ativo.");
   const nm=(AL.find(a=>a.id===curA)||{}).nome||curA;c.innerHTML=`Excluir <b>${nm.replace(/[<>&"]/g,"")}</b> de vez?<div><button class="del" id="sim-atsim">Excluir</button><button id="sim-atnao">Cancelar</button></div>`;c.hidden=false;
-  $("sim-atsim").onclick=async ev=>{ev.stopPropagation();c.hidden=true;await delAtivo(curA);};$("sim-atnao").onclick=ev=>{ev.stopPropagation();c.hidden=true;};};
+  $("sim-atsim").onclick=async ev=>{ev.stopPropagation();c.hidden=true;if(SALA&&(!SALA.host||/^SALA/.test(curA)))await salaSair(false);await delAtivo(curA);};$("sim-atnao").onclick=ev=>{ev.stopPropagation();c.hidden=true;};};
 document.addEventListener("click",e=>{const c=$("sim-atconf");if(c&&!c.hidden&&!c.contains(e.target))c.hidden=true;});
 function offOf(bs){const first={};for(const b of bs){const k=dayKey(b.t);if(!(k in first))first[k]=minOfDay(b.t);}const c={};let best=0,n=0;for(const k in first){const m=first[k];c[m]=(c[m]||0)+1;if(c[m]>n){n=c[m];best=m;}}return best;}
 async function readFile(f){const buf=await f.arrayBuffer();let t=new TextDecoder("utf-8").decode(buf);if(t.includes("\uFFFD"))t=new TextDecoder("windows-1252").decode(buf);return t;}
@@ -3405,7 +3404,7 @@ function chtBadge(){const open=!$("sala-chat").hidden;if(open&&SALA&&SALA.msgs&&
 function salaMsgs(){if(!sR)salaUI();const el=$("sala-msgs"),m=(SALA&&SALA.msgs)||[],end=el.scrollTop+el.clientHeight>=el.scrollHeight-20;
   el.innerHTML=m.map(x=>`<p class="${x.op?"so":""}"><b>${sEsc(x.n)}</b> ${sEsc(x.tx)}</p>`).join("")||`<p class="so">Ninguém escreveu ainda.</p>`;if(end)el.scrollTop=el.scrollHeight;chtBadge();}
 function salaUI(){salaAbUI();const on=!!SALA;$("sala-off").hidden=on;$("sala-on").hidden=!on;$("sala-cod").textContent=on?SALA.code:"";
-  const lock=on&&!SALA.host;["sim-go","sim-back","sim-play","sim-next","sim-speed","sim-start","sim-ativo"].forEach(id=>{const e=$(id);if(e)e.disabled=lock;});
+  const lock=on&&!SALA.host;["sim-go","sim-back","sim-play","sim-next","sim-speed","sim-start"].forEach(id=>{const e=$(id);if(e)e.disabled=lock;});
   if(!on){$("sala-conv").hidden=true;$("sala-invbox").hidden=true;return;}
   let ps=(SALA.peers||[]).filter(p=>p.kind==="viewer");
   if(!sR){const nm=[];(SALA.msgs||[]).forEach(m=>{if(m.op&&/^(criou|entrou)/.test(m.tx)&&!nm.includes(m.n))nm.push(m.n);if(m.op&&/^saiu/.test(m.tx)){const i=nm.indexOf(m.n);if(i>=0)nm.splice(i,1);}});
