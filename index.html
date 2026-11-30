@@ -3026,7 +3026,7 @@ function ui(){
   $("sim-bo").hidden=!boOn;$("sim-boshow").hidden=boOn;
   $("sim-empty").hidden=cur>=0&&B.length>0;
   if(pre>0&&!part&&B[cur+1]){const sg=Math.ceil(pre);$("sim-clock").textContent=new Date(B[cur+1].t).toLocaleDateString("pt-BR")+" · abertura em "+String(Math.floor(sg/60)).padStart(2,"0")+":"+String(sg%60).padStart(2,"0");}else
-  $("sim-clock").textContent=cur>=0?fdt(nowT())+(part?":"+String(new Date(nowT()).getSeconds()).padStart(2,"0"):""):"–";
+  $("sim-clock").textContent=cur>=0?(/^LIVE_/.test(curA||"")?"● AO VIVO · ":"")+fdt(nowT())+(part?":"+String(new Date(nowT()).getSeconds()).padStart(2,"0"):""):"–";
   const bo=$("bo-asset").selectedOptions[0],lp=lastPx(),mult=+(bo?bo.dataset.m:1),openP=pos.q&&lp!=null?(lp-pos.avg)*pos.q:0;
   const dk=cur>=0?dayKey(nowT()):0,dia=trades.filter(t=>dayKey(t.t2)===dk).reduce((s,t)=>s+t.pts*t.q,0);
   const v=x=>unit==="R$"?money(x*mult):(x>0?"+":"")+fmt(x)+" pts",cls=x=>x>0?"pos":x<0?"neg":"";
@@ -3075,17 +3075,47 @@ const aId=n=>String(n||"").toUpperCase().replace(/[^A-Z0-9]/g,"")||"ATIVO";
 function mkOf(n){n=String(n||"").toUpperCase();return /^(WIN|IND)/.test(n)?"win":/^(WDO|DOL)/.test(n)?"wdo":/NAS|US100|NDX|USTEC|NQ/.test(n)?"nas":/XAU|GOLD|OURO/.test(n)?"xau":/BTC|BITCOIN/.test(n)?"btc":/JP225|JPN|NIKKEI|NI225/.test(n)?"jp":/US30|DJ30|DOW|WS30/.test(n)?"us30":/US500|SPX|SP500/.test(n)?"us500":/^ETH/.test(n)?"eth":/^EURUSD/.test(n)?"eurusd":/^USDJPY/.test(n)?"usdjpy":"out";}
 function saveUI(){try{localStorage.setItem(LS2,JSON.stringify({curA,list:AL,dual,boOn,unit,mag,sty}));}catch(_){}}
 function save(){saveUI();if(!curA)return;try{localStorage.setItem(STK(curA),JSON.stringify({cur,tf:PB.tf,tfa:PA.tf,drw,pos,orders,trades,realized,mk:$("bo-asset").value,start:$("sim-start").value}));}catch(_){}}
-let saveData=function(){if(!curA)return Promise.resolve();return idb.set(curA,{B:pack(B),BD:pack(BD),base,meta}).catch(e=>{console.error("[treino] idb",e);toastF("Não consegui guardar os candles neste navegador.");});}
+let saveData=function(){if(!curA||/^LIVE_/.test(curA))return Promise.resolve();return idb.set(curA,{B:pack(B),BD:pack(BD),base,meta}).catch(e=>{console.error("[treino] idb",e);toastF("Não consegui guardar os candles neste navegador.");});}
 function applySt(x){x=x||{};cur=Math.min(x.cur==null?-1:x.cur,B.length-1);PB.tf=x.tf||(base<=5?"m5":"m"+base);PA.tf=x.tfa||"h1";drw=x.drw||[];pos=x.pos||{q:0,avg:0};orders=x.orders||[];trades=x.trades||[];realized=x.realized||0;
   $("bo-asset").value=(x.mk&&x.mk!=="out")?x.mk:mkOf(meta.ativo);$("sim-start").value=x.start||"";part=null;hist=[];sel=-1;pend=null;PS.forEach(P=>{P.view={bw:9,off:0,follow:true};P.meas=null;});}
-function renderAtivos(){anSync();const s2=$("sim-ativo");const AV=AL.filter(a=>!/^SALA/.test(a.id)||a.id===curA);s2.innerHTML=(AV.length?"":`<option value="">Nenhum ativo</option>`)+AV.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__new">＋ Novo ativo</option>`;}
+function renderAtivos(){anSync();const s2=$("sim-ativo");const AV=AL.filter(a=>!/^SALA/.test(a.id)||a.id===curA);s2.innerHTML=(AV.length?"":`<option value="">Nenhum ativo</option>`)+AV.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+Object.keys(LIVES).map(k=>`<option value="${k}" ${k===curA?"selected":""}>● ${LIVES[k].nome} ao vivo</option>`).join("")+`<option value="__new">＋ Novo ativo</option>`;}
 // tira candles com preço absurdo (ex.: 0 ou valor trocado no começo do dia): longe demais da mediana dos vizinhos
 function limpaB(bs){if(bs.length<5)return bs;const W=12,tol=.12,out=[];
   for(let i=0;i<bs.length;i++){const v=[];for(let j=Math.max(0,i-W);j<=Math.min(bs.length-1,i+W);j++)if(j!==i)v.push(bs[j].c);v.sort((x,y)=>x-y);const m=v[v.length>>1];
     const ok=x=>x>0&&Math.abs(x/m-1)<=tol,b=bs[i];if(!m||!(ok(b.o)&&ok(b.c)))continue;
     out.push(ok(b.h)&&ok(b.l)?b:{...b,h:ok(b.h)?b.h:Math.max(b.o,b.c),l:ok(b.l)?b.l:Math.min(b.o,b.c)});}
   return out;}
-async function openAsset(id){stop();if(curA)save();const d=id?await idb.get(id).catch(()=>null):null;
+// ---------- ao vivo (BTC e ETH da Binance, grátis): candles de 1 minuto chegando em tempo real ----------
+const LIVES={LIVE_BTC:{sym:"BTCUSDT",nome:"BTC",ativo:"BTCUSD",mk:"btc"},LIVE_ETH:{sym:"ETHUSDT",nome:"ETH",ativo:"ETHUSD",mk:"eth"}};
+let LV=null;const LV_LOCK=["sim-go","sim-play","sim-next","sim-back","sim-speed","sim-start"];
+const kl=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:Math.round(+k[5])});
+function liveStop(){if(!LV)return;const x=LV;LV=null;clearInterval(x.tk);try{x.ws&&x.ws.close();}catch(_){}LV_LOCK.forEach(i=>{const e=$(i);if(e)e.disabled=false;});}
+async function liveStart(id){const L=LIVES[id];if(!L)return;if(curA)save();
+  toastF("Conectando "+L.nome+" ao vivo…",true);const API="https://data-api.binance.vision/api/v3/klines?symbol="+L.sym;
+  let bars=[],bd=[];
+  try{let end=Date.now();for(let k=0;k<3;k++){const r=await fetch(API+"&interval=1m&limit=1000&endTime="+end);if(!r.ok)throw new Error("http "+r.status);const a=(await r.json()).map(kl);if(!a.length)break;bars=a.concat(bars);end=a[0].t-1;}
+    const r2=await fetch(API+"&interval=1d&limit=500");if(r2.ok)bd=(await r2.json()).map(kl);}
+  catch(e){console.error("[ao vivo]",e);toastF("Não consegui conectar ao vivo. Isso funciona no site do GitHub, com internet.");renderAtivos();return;}
+  const seen=new Set();bars=bars.filter(b=>!seen.has(b.t)&&seen.add(b.t));if(bars.length<3){toastF("A Binance não mandou candles agora. Tente de novo.");return;}
+  curA=id;B=bars;BD=bd.slice(0,-1);base=1;meta={ativo:L.ativo,dec:2,tick:0.01,off:0};
+  let st=null;try{st=JSON.parse(localStorage.getItem(STK(id))||"null");}catch(_){}applySt(st);
+  if(!st||!st.tf)PB.tf="m1";
+  const last=B[B.length-1];cur=B.length-2;pre=0;hist=[];part={f:Math.min(.999,Math.max(0,(Date.now()-last.t)/60000)),px:last.c,h:last.h,l:last.l};
+  $("bo-asset").value=L.mk;LV_LOCK.forEach(i=>{const e=$(i);if(e)e.disabled=true;});
+  PS.forEach(P=>{P.view.follow=true;P.view.off=0;});info();renderAtivos();buildAll();ui();drawAll();saveUI();
+  LV={id,ws:null,tk:setInterval(()=>{if(!LV||curA!==id||!part)return;const b=B[cur+1];part.f=Math.min(.999,Math.max(0,(Date.now()-b.t)/60000));drawAll();ui();},1000)};
+  const liga=()=>{if(!LV||LV.id!==id)return;const ws=new WebSocket("wss://data-stream.binance.vision/ws/"+L.sym.toLowerCase()+"@kline_1m");LV.ws=ws;
+    ws.onmessage=ev=>{if(!LV||curA!==id)return;let k;try{k=JSON.parse(ev.data).k;}catch(_){return;}if(!k)return;
+      const b={t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:Math.round(+k.v)},lt=B[B.length-1];
+      if(b.t<lt.t)return;
+      if(b.t>lt.t){B.push(b);cur=B.length-2;part={f:0,px:b.o,h:b.o,l:b.o};save();}
+      else Object.assign(lt,b);
+      const prev=part.px;part.px=b.c;part.h=b.h;part.l=b.l;part.f=Math.min(.999,Math.max(0,(Date.now()-b.t)/60000));
+      if(orders.length)fill({t:Date.now(),o:prev,h:Math.max(prev,b.c),l:Math.min(prev,b.c),c:b.c});
+      buildAll();drawAll();ui();};
+    ws.onclose=()=>{if(LV&&LV.id===id)setTimeout(liga,3000);};};
+  liga();toastF(L.nome+" ao vivo conectado.",true);}
+async function openAsset(id){stop();liveStop();if(/^LIVE_/.test(id||""))return liveStart(id);if(curA)save();const d=id?await idb.get(id).catch(()=>null):null;
   curA=d?id:null;B=d?limpaB(unpack(d.B)):[];BD=d?unpack(d.BD):[];base=d?d.base||5:5;meta=d?d.meta||{}:{};
   if(B.length&&meta.tick==null)meta.tick=tickOf(B,meta.dec);
   let st=null;try{st=JSON.parse(localStorage.getItem(STK(id))||"null");}catch(_){}
@@ -3124,7 +3154,7 @@ async function delAtivo(id){if(!id)return;const nm=(AL.find(a=>a.id===id)||{}).n
 $("sim-adel").onclick=async()=>{if(!curA)return;const b=$("sim-adel");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Confirmar: apagar "+(AL.find(a=>a.id===curA)||{}).nome;setTimeout(()=>{b.dataset.arm="";b.textContent="Apagar este ativo";},3500);return;}
   b.dataset.arm="";b.textContent="Apagar este ativo";await delAtivo(curA);};
 // lixeira ao lado do ativo: pede confirmação numa caixinha
-$("sim-atrash").onclick=e=>{e.stopPropagation();const c=$("sim-atconf");if(!c.hidden){c.hidden=true;return;}if(!curA)return toastF("Nenhum ativo aberto.");
+$("sim-atrash").onclick=e=>{e.stopPropagation();const c=$("sim-atconf");if(!c.hidden){c.hidden=true;return;}if(!curA)return toastF("Nenhum ativo aberto.");if(/^LIVE_/.test(curA))return toastF("Esse é ao vivo, não tem o que excluir.");
   const nm=(AL.find(a=>a.id===curA)||{}).nome||curA;c.innerHTML=`Excluir <b>${nm.replace(/[<>&"]/g,"")}</b> de vez?<div><button class="del" id="sim-atsim">Excluir</button><button id="sim-atnao">Cancelar</button></div>`;c.hidden=false;
   $("sim-atsim").onclick=async ev=>{ev.stopPropagation();c.hidden=true;if(/^SALA/.test(curA)){if(SALA)await salaSair(false);else await salaLimpa();return;}if(SALA&&!SALA.host)await salaSair(false);await delAtivo(curA);};$("sim-atnao").onclick=ev=>{ev.stopPropagation();c.hidden=true;};};
 document.addEventListener("click",e=>{const c=$("sim-atconf");if(c&&!c.hidden&&!c.contains(e.target))c.hidden=true;});
