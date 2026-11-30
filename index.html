@@ -1794,9 +1794,9 @@ const kmNorm=x=>({f:(x&&x.f)||{},st:(x&&x.st)||{},tx:(x&&x.tx)||{},mig:x&&x.mig}
 const saveKM=(d=300)=>write("kmeu",()=>KM,d);
 function kView(c){if(!c)return c;const v=JSON.parse(JSON.stringify(c)),T=KM.tx,F=KM.f;v.st=KM.st[c.id]||0;
   const ov=(o,pre,fs)=>{if(!isOwn)fs.forEach(f=>{const t=T[pre+f];if(t!=null)o[f]=t;});};
-  ov(v,"k:"+c.id+":",["nome","res","oque","ver","erro"]);v.fotos=F["k|"+c.id]||[];
-  (v.cx||[]).forEach(b=>{ov(b,"c:"+c.id+":"+b.id+":",["nome","oque","apos"]);b.fotos=F["c|"+c.id+"_"+b.id]||[];});
-  (v.tp||[]).forEach(b=>{ov(b,"t:"+c.id+":"+b.id+":",["nome","txt"]);b.fotos=F["t|"+c.id+"_"+b.id]||[];});
+  ov(v,"k:"+c.id+":",["nome","res","oque","ver","erro"]);const own=isOwn&&!pf,fb=(k,o)=>F[k]||(own&&o.fotos)||[];v.fotos=fb("k|"+c.id,c);
+  (v.cx||[]).forEach(b=>{ov(b,"c:"+c.id+":"+b.id+":",["nome","oque","apos"]);b.fotos=fb("c|"+c.id+"_"+b.id,b);});
+  (v.tp||[]).forEach(b=>{ov(b,"t:"+c.id+":"+b.id+":",["nome","txt"]);b.fotos=fb("t|"+c.id+"_"+b.id,b);});
   return v;}
 // Conceitos: caderno preenchido por você, uma subaba por conceito.
 const DEF_K=[["k-origem","Tipos de origem"],["k-fibo","Fibo"],["k-topos","Topos e fundos relevantes"]];
@@ -2669,8 +2669,36 @@ fauth.onAuthStateChanged(async u=>{
   const meu=ALL[P("conceitos")];
   if(isOwn&&!K.itens.length&&meu&&Array.isArray(meu.itens)&&meu.itens.length){K=JSON.parse(JSON.stringify(meu));K.itens.forEach((c,i)=>{if(c.o==null)c.o=i+1;});flushK();}
   render();
-  if(isOwn){try{await kMigra();}catch(e){console.error("[conceitos] migrar prints",e);}capasTurma();}
+  if(isOwn){try{await kMigra();}catch(e){console.error("[conceitos] migrar prints",e);}capasTurma();try{await restauraOPB();}catch(e){console.error("[opb]",e);}}
 });
+
+// 30/11: o conceito OPB que ela escreveu na versão da Claude volta completo para cá (uma vez, sem apagar nada daqui)
+const OPB_BK={"erro": "", "fotos": [], "id": "k8lz2x2g0sz", "nome": "OPB", "o": 5000, "oque": "", "res": "ORIGEM PÓS BREAKOUT ", "st": 0, "tp": [{"fotos": [{"id": "2b7e67ca757c12bf24bf96ff291d45d3", "leg": ""}], "id": "tguf5n8naf5", "nome": "OPB DE CONTINUIDADE  EM 2 TEMPOS GRÁFICOS", "txt": "É quando cria se a OPB, desloca e retorna para o teste, dá o pullback  e o aceite para a entrada é a maxima/minima do candle de pullback.\n\nEM TEMPO MENOR, se o candle de teste fechar dentro da caixa. assim que ele sair e fazer pullback. deve buscar abertura da origem que mandou testar \n\n\n\n\n"}, {"fotos": [{"id": "e72ab6185e795f2469c5ae3f97697474", "leg": ""}], "id": "tkckuwqff1v", "nome": "OPB  DESLOCADA COM OT - obrigação do preço ", "txt": "Quando uma OPB desloca e produz OT, essa trava produz um deslocamento buscando mais liquidez, assim que revertida/ativada, a obrigação é buscar o aberturada OPB"}, {"fotos": [], "id": "t73sv01d36q", "nome": "OPB COM ESTRUTURA  ", "txt": "Após uma OPB deslocar e criar uma origem dentro da estrutura. quando essa origem é revertida, para testar a OPB no retorno é OBRIGAÇÃO  ela fechar o \"V\" buscando a origem que mandou testar. "}, {"fotos": [{"id": "8aad3109b09df35b427d2de6c4173365", "leg": ""}, {"id": "3ccac5d8b1ccf31b63db4426c197508e", "leg": ""}], "id": "tu68v5sfpjv", "nome": "OPB ADENTRA A CAIXA NO TESTE ", "txt": "Quando o teste adentra a caixa da OPB e ao sair fazendo o pullback, deve buscar a abertura da origem que mandou fazer o teste. \n\n"}, {"fotos": [{"id": "0684e8e4b135b75eaa309bf4984bbd88", "leg": ""}], "id": "tyuecp930da", "nome": "FEZ OPB E FALHOU", "txt": "QUANDO A BARRA QUE FEZ OPB , NÃO CONSEGUE FAZER DESLOCAMENTO, E ELA MESMO É REVERTIDA.. É OBRIGAÇÃO RETORNAR NA ORIGEM QUEM A IMPULSIONOU!"}, {"fotos": [{"id": "3ab7dc1a2f1b8004f379ffe7f4033407", "leg": ""}], "id": "tpv0usmqcfh", "nome": "OPB DESLOCA POUCO", "txt": "QUANDO A OPB DESLOCA, DEIXA UMA ORIGEM, LOGO ADENTRA A CAIXA DA OPB, ELA É OBRIGADA A CUMPRIR ESSA ORIGEM.. E QUANDO SÓ TESTA A ORIGEM.. ELA CUMPRE SÓ ATE A BASE DA ORIGEM DO DESLOCAENTO"}], "ts": 1795347981971, "ver": ""};
+async function restauraOPB(){
+  if(!isOwn||!shCol||!ME||VIEW!==ME)return;
+  const flag=fdb.doc(`users/${ME}/docs/rst__opb`);
+  try{if((await flag.get()).exists)return;}catch(e){console.error("[opb]",e);return;}
+  const N=s=>(s||"").replace(/\s+/g," ").trim().toUpperCase();
+  let c=K.itens.find(x=>x.id===OPB_BK.id)||K.itens.find(x=>N(x.nome)==="OPB");
+  if(!c){c={...JSON.parse(JSON.stringify(OPB_BK)),tp:[],o:Date.now()};delete c.fotos;K.itens.push(c);}
+  ["res","oque","ver","erro"].forEach(f=>{if(!(c[f]||"").trim()&&(OPB_BK[f]||"").trim())c[f]=OPB_BK[f];});
+  if(!Array.isArray(c.tp))c.tp=[];
+  for(const b of OPB_BK.tp){
+    let t=c.tp.find(y=>y.id===b.id)||c.tp.find(y=>N(y.nome)&&N(y.nome)===N(b.nome));
+    if(!t){t={id:b.id,nome:b.nome,txt:b.txt};c.tp.push(t);}
+    else{if(!(t.nome||"").trim())t.nome=b.nome;if(!(t.txt||"").trim())t.txt=b.txt;}
+    const key="t|"+c.id+"_"+t.id,arr=KM.f[key]||(KM.f[key]=[]);
+    for(const f of b.fotos||[]){
+      if(arr.some(y=>y.id===f.id))continue;
+      try{if(!(await fdb.doc("imgs/"+f.id).get()).exists){const r=await fetch("restore/opb/"+f.id+".png");if(!r.ok)throw new Error("img "+r.status);
+        const d=await smallDataURL(await r.blob());await fdb.doc("imgs/"+f.id).set({d,by:ME});IMG.set(f.id,d);}
+        arr.push({id:f.id,leg:f.leg||""});}catch(e){console.error("[opb] print",e);}
+    }
+  }
+  flushK();saveKM(0);
+  await flag.set({em:Date.now()}).catch(()=>{});
+  if(tab==="conceitos")renderConc(true);badges();try{toastF("Conceito OPB restaurado.",true);}catch(_){}
+}
 })();
 </script>
 <script>
