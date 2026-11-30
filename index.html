@@ -1866,11 +1866,12 @@ function quizStats(cid){const qs=QZ.filter(q=>!cid||q.c===cid),d=qs.filter(q=>X.
 let kAdd=false,kAddVal="";
 function renderHome(){const h=$("home-h"),f=$("home-nm");
   if(h){h.innerHTML=NM?`Olá, ${esc(NM)}. Por onde começaremos hoje?<button class="nmed" data-nmed title="Trocar o nome" aria-label="Trocar o nome">✎</button>`:"Por onde começaremos hoje?";
-    const show=!NM||nmEdit;f.hidden=!show;if(show&&document.activeElement!==$("home-nmi"))$("home-nmi").value=NM;}
+    const show=!NM||nmEdit||!!window.__nmAuto;f.hidden=!show;if(show&&document.activeElement!==$("home-nmi"))$("home-nmi").value=NM;}
   const el=$("home-k");if(!el)return;
   el.innerHTML=kList().filter(c=>(c.nome||"").trim()).map(c=>`<a href="#conceitos" data-hk="${esc(c.id)}">${esc(kView(c).nome)}</a>`).join("");}
 $("home-nm").addEventListener("submit",e=>{e.preventDefault();const v=$("home-nmi").value.trim().slice(0,40);if(!v){$("home-nmi").focus();return;}
-  NM=v;nmEdit=false;write("nome",()=>({n:NM}),0);try{localStorage.setItem("cs-nome",NM);}catch(_){}renderHome();toast("Nome salvo.",true);});
+  NM=v;nmEdit=false;window.__nmAuto=false;write("nome",()=>({n:NM,ok:1}),0);try{localStorage.setItem("cs-nome",NM);localStorage.setItem("cs-sala-nick",NM.split(" ")[0]);}catch(_){}
+  const sn=document.getElementById("sala-nick");if(sn){sn.value=NM.split(" ")[0];sn.hidden=true;}if(window.__salaBate)window.__salaBate();renderHome();toast("Nome salvo.",true);});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-nmed]")){nmEdit=true;renderHome();const i=$("home-nmi");i.focus();i.select();return;}
   const a=e.target.closest&&e.target.closest("[data-hk],[data-hperf]");if(!a)return;
   if(a.dataset.hk){kSel=a.dataset.hk;armed=null;}
@@ -2642,7 +2643,8 @@ function conectar(alvo){
     });
     setStatus("ok",ro?"Vendo os estudos de "+nomeDe(VIEW):"Salvo na nuvem");
     if(first){first=false;
-      if(!ro&&!NM&&FULLNAME){NM=FULLNAME;write("nome",()=>({n:NM}),0);}
+      // o nome não vem mais do Google sozinho: a pessoa escolhe na boas-vindas (nome vindo do Google ainda não confirmado = pergunta de novo)
+      if(!ro&&NM&&NM===FULLNAME&&!((ALL[P("nome")]||{}).ok))window.__nmAuto=true;
       if(!ro&&NM){try{localStorage.setItem("cs-nome",NM);}catch(_){}fdb.doc(`users/${ME}`).set({apelido:NM.slice(0,40)},{merge:true}).catch(()=>{});}
       if(firstRes){firstRes();firstRes=null;}changed=true;}
     if(changed){syncExtra();if(busy())pendingRender=true;else render();}
@@ -3324,7 +3326,7 @@ const sEsc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;
 $("sala-nick").addEventListener("change",()=>{const v=$("sala-nick").value.trim();if(!v)return;try{localStorage.setItem(SNICK,v);}catch(_){}$("sala-nick").hidden=true;if(window.__salaBate)window.__salaBate();toastF("Nome salvo: "+v,true);});
 $("sala-nick").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sala-nick").dispatchEvent(new Event("change"));}});
 // nome na sala: na primeira vez pede; depois é só clicar no seu nome (verde) para trocar
-if(!lsg(SNICK))$("sala-nick").hidden=false;
+if(!lsg(SNICK)&&!lsg("cs-nome"))$("sala-nick").hidden=false;
 $("sala-onl").addEventListener("click",e=>{if(!e.target.closest(".eu"))return;const i=$("sala-nick");i.hidden=false;i.focus();i.select();});
 async function sInit(){if(sDb)return true;
   const F=window.__FB;if(!F||!F.uid){toastF("Entre com sua conta Google para usar a sala.");return false;}
