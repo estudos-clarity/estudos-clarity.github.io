@@ -543,10 +543,10 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .salap span{font-size:10.5px;background:#1c1c1c;border-radius:9px;padding:2px 7px;color:#cfcfcf}
 .salap span.h{color:#e0b46e}
 .salazr{display:flex;gap:4px}.salazr .salaz{flex:1}.salazr button{padding:2px 7px}
-#sala-onl:empty{display:none}#sala-onl span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#4cc46a;margin-right:4px;vertical-align:1px}
+#sala-onl:empty{display:none}#sala-onl .eu{cursor:pointer}#sala-onl span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#4cc46a;margin-right:4px;vertical-align:1px}
 .salaab{display:flex;flex-direction:column;gap:5px}.salaab:empty{display:none}.salaab button{background:#2a2414;border:1px solid #7a6330;color:#f0cf83;font-weight:600;padding:7px 6px}.salaab small{display:block;font-weight:400;color:#b9a678;font-size:10px;margin-top:2px}
 .salach{display:flex;flex-direction:column;gap:5px;min-height:0}
-#sala-nick,#sala-off .salaj,#sala-cod,#sala-cht,#sala-chat,#sala-inv,#sala-invbox{display:none!important}
+#sala-off .salaj,#sala-cod,#sala-cht,#sala-chat,#sala-inv,#sala-invbox{display:none!important}
 .salarod{display:flex;justify-content:flex-end}.salarod:has(#sala-sair[style*="none"]){display:none}.salarod button{padding:3px 4px}
 #sala-cht b{color:#e0b46e;font-weight:700}
 .salaz{font-size:11px;color:#8fb8ff;text-decoration:none;border:1px solid #2b4a7a;border-radius:4px;padding:5px 6px;text-align:center}
@@ -1042,7 +1042,7 @@ body{font-size:15px;font-weight:400}
           <div class="sala" id="sim-sala">
             <div class="salah"><span>Sala</span><b id="sala-cod"></b></div>
             <div id="sala-off" class="salab"><div id="sala-onl" class="salap"></div><div id="sala-abertas" class="salaab"></div>
-              <input id="sala-nick" maxlength="24" placeholder="Seu nome" aria-label="Seu nome na sala" autocomplete="off">
+              <input id="sala-nick" maxlength="24" hidden placeholder="Seu nome na sala (Enter)" title="Como você quer aparecer para a turma. Aperte Enter." aria-label="Seu nome na sala" autocomplete="off">
               <button id="sala-new" title="Abre o Zoom e a turma passa a ver o seu replay">Entrar no Zoom ↗</button><input id="sala-zin0" placeholder="Cole aqui o link do Zoom (uma vez só)" aria-label="Link do Zoom" autocomplete="off" hidden>
               <div class="salaj"><input id="sala-in" maxlength="8" placeholder="Código" aria-label="Código da sala" autocomplete="off"><button id="sala-join">Entrar</button></div>
             </div>
@@ -3321,7 +3321,11 @@ const lsg=k=>{try{return localStorage.getItem(k)||"";}catch(_){return "";}},lss=
 const sNick=()=>(($("sala-nick").value||"").trim().slice(0,24))||lsg("cs-nome").split(" ")[0]||"Aluno";
 if(!$("sala-nick").value)$("sala-nick").value=lsg("cs-nome").split(" ")[0];
 const sEsc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("sala-nick").addEventListener("change",()=>{try{localStorage.setItem(SNICK,$("sala-nick").value.trim());}catch(_){}});
+$("sala-nick").addEventListener("change",()=>{const v=$("sala-nick").value.trim();if(!v)return;try{localStorage.setItem(SNICK,v);}catch(_){}$("sala-nick").hidden=true;if(window.__salaBate)window.__salaBate();toastF("Nome salvo: "+v,true);});
+$("sala-nick").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sala-nick").dispatchEvent(new Event("change"));}});
+// nome na sala: na primeira vez pede; depois é só clicar no seu nome (verde) para trocar
+if(!lsg(SNICK))$("sala-nick").hidden=false;
+$("sala-onl").addEventListener("click",e=>{if(!e.target.closest(".eu"))return;const i=$("sala-nick");i.hidden=false;i.focus();i.select();});
 async function sInit(){if(sDb)return true;
   const F=window.__FB;if(!F||!F.uid){toastF("Entre com sua conta Google para usar a sala.");return false;}
   sDb=F.db;sRoom=null;sUid=F.uid;return true;}
@@ -3449,9 +3453,9 @@ async function salaAbWatch(n){if(sAbOn)return;
       .filter(r=>r.nick&&(!sUid||r.host!==sUid)&&ag-((r.clk&&r.clk.at)||r.ts||0)<8*3600000).sort((a,b)=>(b.ts||0)-(a.ts||0));
     salaAbUI();},e=>console.error("[sala] abertas",e));
   // quem está com o site aberto agora (sinal a cada minuto)
-  const me=sUid||"x",bate=()=>sDb.doc("salas/_online/u/"+me).set({n:sNick(),at:Date.now()}).catch(()=>{});bate();setInterval(bate,60000);
+  const me=sUid||"x",bate=()=>sDb.doc("salas/_online/u/"+me).set({n:sNick(),at:Date.now()}).catch(()=>{});window.__salaBate=bate;bate();setInterval(bate,60000);
   addEventListener("pagehide",()=>{sDb.doc("salas/_online/u/"+me).set({n:sNick(),at:0}).catch(()=>{});});
-  let onl=[];const pinta=()=>{const ag=Date.now();setH($("sala-onl"),onl.filter(x=>ag-x.at<150000).sort((a,b)=>(b.id===me)-(a.id===me)).map(x=>`<span>${sEsc(x.n)}${x.id===me?" (você)":""}</span>`).join(""));};
+  let onl=[];const pinta=()=>{const ag=Date.now();setH($("sala-onl"),onl.filter(x=>ag-x.at<150000).sort((a,b)=>(b.id===me)-(a.id===me)).map(x=>`<span class="${x.id===me?"eu":""}" ${x.id===me?'title="Clique para trocar seu nome"':""}>${sEsc(x.n)}${x.id===me?" (você) ✎":""}</span>`).join(""));};
   sDb.collection("salas/_online/u").onSnapshot(q=>{onl=q.docs.map(dc=>({id:dc.id,...JSON.parse(JSON.stringify(dc.data()||{}))}));pinta();},e=>console.error("[sala] online",e));setInterval(pinta,30000);}
 setTimeout(()=>salaAbWatch(0),3000);
 $("sala-cht").onclick=()=>{const c=$("sala-chat");c.hidden=!c.hidden;if(!c.hidden){const el=$("sala-msgs");el.scrollTop=el.scrollHeight;$("sala-tx").focus();}chtBadge();};
