@@ -3430,7 +3430,12 @@ function salaUI(){salaAbUI();const on=!!SALA;$("sala-off").hidden=on;$("sala-on"
 // abre direto no aplicativo do Zoom, já ingressando (sem a página do navegador)
 function zApp(u){if(/Android|iPhone|iPad/i.test(navigator.userAgent))return null;const m=String(u||"").match(/^https:\/\/([\w.-]*zoom\.us)\/[js]\/(\d+)(?:\?(.*))?/i);if(!m)return null;
   const pw=(new URLSearchParams(m[3]||"")).get("pwd");return `zoommtg://${m[1]}/join?action=join&confno=${m[2]}${pw?"&pwd="+encodeURIComponent(pw):""}`;}
-function zGo(u){if(!u||!/^https:/.test(u))return;const a=zApp(u);if(a){location.href=a;}else window.open(u,"_blank","noopener");}
+let zFalhou=false;
+function zGo(u){if(!u||!/^https:/.test(u))return;const a=zftmp(u);if(a){let saiu=false;const b=()=>{saiu=true;};addEventListener("blur",b,{once:true});location.href=a;
+    // sem o aplicativo do Zoom instalado nada acontece: na próxima vez abre pelo navegador
+    setTimeout(()=>{removeEventListener("blur",b);if(!saiu&&!document.hidden){zFalhou=true;toastF("O Zoom não abriu? Toque de novo que ele abre pelo navegador.");}},2500);}
+  else window.open(u,"_blank","noopener");}
+const zftmp=u=>zFalhou?null:zApp(u);
 // um clique: abre o Zoom e abre a sala (a turma vê o botão para entrar). Sem replay iniciado, a sala abre quando tocar em Iniciar.
 let sAuto=false;
 function salaZoomJa(){const z=lsg("cs-sala-zoom");if(!z){const i=$("sala-zin0");i.hidden=false;i.focus();return toastF("Cole o link da sua sala pessoal do Zoom. Só precisa fazer isso uma vez.");}
@@ -3442,6 +3447,7 @@ $("sim-go").addEventListener("click",()=>setTimeout(()=>{if(sAuto&&!SALA&&cur>=0
 // salas abertas pelos colegas: aparecem como botão; um clique entra na sala e abre o Zoom
 let sAbOn=false,sAb=[];
 function salaAbUI(){const el=$("sala-abertas");if(!el)return;
+  const ns=$("sala-new");if(ns)ns.hidden=!SALA&&sAb.length>0;   // tem sala aberta: só o botão dourado, para não confundir
   el.innerHTML=SALA?"":sAb.map(r=>`<button data-c="${sEsc(r.code)}" data-z="${sEsc(r.zoom)}">▶ Entrar na sala de ${sEsc(r.nick||"um colega")}<small>${sEsc(r.ativo||"")}${r.zoom?" · abre o Zoom junto":""}</small></button>`).join("");}
 $("sala-abertas").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;
   zGo(b.dataset.z);
