@@ -3073,7 +3073,7 @@ function save(){saveUI();if(!curA)return;try{localStorage.setItem(STK(curA),JSON
 let saveData=function(){if(!curA)return Promise.resolve();return idb.set(curA,{B:pack(B),BD:pack(BD),base,meta}).catch(e=>{console.error("[treino] idb",e);toastF("Não consegui guardar os candles neste navegador.");});}
 function applySt(x){x=x||{};cur=Math.min(x.cur==null?-1:x.cur,B.length-1);PB.tf=x.tf||(base<=5?"m5":"m"+base);PA.tf=x.tfa||"h1";drw=x.drw||[];pos=x.pos||{q:0,avg:0};orders=x.orders||[];trades=x.trades||[];realized=x.realized||0;
   $("bo-asset").value=(x.mk&&x.mk!=="out")?x.mk:mkOf(meta.ativo);$("sim-start").value=x.start||"";part=null;hist=[];sel=-1;pend=null;PS.forEach(P=>{P.view={bw:9,off:0,follow:true};P.meas=null;});}
-function renderAtivos(){anSync();const s2=$("sim-ativo");s2.innerHTML=(AL.length?"":`<option value="">Nenhum ativo</option>`)+AL.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__new">＋ Novo ativo</option>`;}
+function renderAtivos(){anSync();const s2=$("sim-ativo");const AV=AL.filter(a=>!/^SALA/.test(a.id)||a.id===curA);s2.innerHTML=(AV.length?"":`<option value="">Nenhum ativo</option>`)+AV.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__new">＋ Novo ativo</option>`;}
 // tira candles com preço absurdo (ex.: 0 ou valor trocado no começo do dia): longe demais da mediana dos vizinhos
 function limpaB(bs){if(bs.length<5)return bs;const W=12,tol=.12,out=[];
   for(let i=0;i<bs.length;i++){const v=[];for(let j=Math.max(0,i-W);j<=Math.min(bs.length-1,i+W);j++)if(j!==i)v.push(bs[j].c);v.sort((x,y)=>x-y);const m=v[v.length>>1];
@@ -3107,7 +3107,7 @@ async function initSim(){
   AL=u.list||[];await openAsset(u.curA&&AL.some(a=>a.id===u.curA)?u.curA:(AL[0]&&AL[0].id));}
  // campo "Ativo" dos dados: escolhe um que já existe; só o "Novo ativo" pede para digitar
 function anSync(novo){const s3=$("sim-asel"),inp=$("sim-anome");if(!s3)return;
-  s3.innerHTML=AL.map(a=>`<option value="${a.id}">${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__novo">＋ Novo ativo…</option>`;
+  s3.innerHTML=AL.filter(a=>!/^SALA/.test(a.id)).map(a=>`<option value="${a.id}">${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+`<option value="__novo">＋ Novo ativo…</option>`;
   const nv=novo||!AL.length||!curA;s3.value=nv?"__novo":curA;inp.hidden=!nv;
   inp.value=nv?"":((AL.find(a=>a.id===curA)||{}).nome||"");if(novo)inp.focus();}
 $("sim-asel").onchange=e=>{const v=e.target.value,inp=$("sim-anome");if(v==="__novo"){inp.hidden=false;inp.value="";inp.focus();return;}
@@ -3121,7 +3121,7 @@ $("sim-adel").onclick=async()=>{if(!curA)return;const b=$("sim-adel");if(b.datas
 // lixeira ao lado do ativo: pede confirmação numa caixinha
 $("sim-atrash").onclick=e=>{e.stopPropagation();const c=$("sim-atconf");if(!c.hidden){c.hidden=true;return;}if(!curA)return toastF("Nenhum ativo aberto.");
   const nm=(AL.find(a=>a.id===curA)||{}).nome||curA;c.innerHTML=`Excluir <b>${nm.replace(/[<>&"]/g,"")}</b> de vez?<div><button class="del" id="sim-atsim">Excluir</button><button id="sim-atnao">Cancelar</button></div>`;c.hidden=false;
-  $("sim-atsim").onclick=async ev=>{ev.stopPropagation();c.hidden=true;if(SALA&&(!SALA.host||/^SALA/.test(curA)))await salaSair(false);await delAtivo(curA);};$("sim-atnao").onclick=ev=>{ev.stopPropagation();c.hidden=true;};};
+  $("sim-atsim").onclick=async ev=>{ev.stopPropagation();c.hidden=true;if(/^SALA/.test(curA)){if(SALA)await salaSair(false);else await salaLimpa();return;}if(SALA&&!SALA.host)await salaSair(false);await delAtivo(curA);};$("sim-atnao").onclick=ev=>{ev.stopPropagation();c.hidden=true;};};
 document.addEventListener("click",e=>{const c=$("sim-atconf");if(c&&!c.hidden&&!c.contains(e.target))c.hidden=true;});
 function offOf(bs){const first={};for(const b of bs){const k=dayKey(b.t);if(!(k in first))first[k]=minOfDay(b.t);}const c={};let best=0,n=0;for(const k in first){const m=first[k];c[m]=(c[m]||0)+1;if(c[m]>n){n=c[m];best=m;}}return best;}
 async function readFile(f){const buf=await f.arrayBuffer();let t=new TextDecoder("utf-8").decode(buf);if(t.includes("\uFFFD"))t=new TextDecoder("windows-1252").decode(buf);return t;}
@@ -3351,6 +3351,9 @@ function applyClk(c,live){if(!SALA||SALA.host||!B.length||!c)return;
   if(c.play&&!timer){let t0=performance.now();timer=setInterval(()=>{const t=performance.now(),dt=Math.min(1,(t-t0)/1000);t0=t;advance(dt*(+$("sim-speed").value||1));},100);$("sim-play").textContent="❚❚";}
   else if(!c.play&&timer){clearInterval(timer);timer=null;$("sim-play").textContent="▶";}
 }
+// só a dona da turma abre sala (no Claude a página é só dela)
+const souDonaS=()=>!window.__FB||!!window.__FB.dona;
+let zTurma="";
 async function salaCriar(){
   if(!B.length||cur<0)return toastF("Escolha o ativo e a data e toque em Iniciar antes de criar a sala.");
   if(!await sInit())return;
@@ -3358,11 +3361,12 @@ async function salaCriar(){
   const code=lsg("cs-sala-code")||Math.random().toString(36).slice(2,8).toUpperCase().replace(/[^A-Z0-9]/g,"X");lss("cs-sala-code",code);
   const i0=Math.max(0,cur-1500),sl=B.slice(i0,Math.min(B.length,cur+3000)),bd=BD.filter(b=>b.t<=B[cur].t).slice(-400);
   const nm=(AL.find(a=>a.id===curA)||{}).nome||meta.ativo||"Ativo";
+  const re=!!(SALA&&SALA.host);if(re){sUnsub.forEach(u=>{try{u();}catch(_){}});sUnsub=[];clearInterval(sTick);sTick=null;}
   SALA={code,host:true,off:i0};
   try{await sDb.doc("salas/"+code+"/d/c").set({b:sEnc(sl,meta.dec),bd:sEnc(bd,meta.dec)});
-    await sDb.doc("salas/"+code).set({host:sUid||"",nick:sNick(),ativo:nm,base,meta,mk:$("bo-asset").value,zoom:lsg("cs-sala-zoom"),clk:clkNow(),ts:Date.now()});}
+    await sDb.doc("salas/"+code).set({host:sUid||"",nick:sNick(),ativo:nm,base,meta,mk:$("bo-asset").value,zoom:lsg("cs-sala-zoom"),dona:souDonaS(),clk:clkNow(),ts:Date.now()});if(souDonaS()&&lsg("cs-sala-zoom"))sDb.doc("salas/_cfg").set({zoom:lsg("cs-sala-zoom"),nick:"",at:Date.now()}).catch(()=>{});}
   catch(e){console.error("[sala] criar",e);SALA=null;return toastF("Não consegui criar a sala ("+((e&&e.code)||"erro")+").");}
-  await salaLigar();sMsg("criou a sala",1);toastF("Sala "+code+" aberta. Seus amigos já veem o botão para entrar.",true);}
+  await salaLigar();if(re){toastF("A turma agora segue este replay.",true);return;}sMsg("criou a sala",1);toastF("Sala "+code+" aberta. Seus amigos já veem o botão para entrar.",true);}
 async function salaEntrar(){
   const code=($("sala-in").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(code.length<4)return toastF("Digite o código da sala.");
   if(!await sInit())return;
@@ -3371,15 +3375,17 @@ async function salaEntrar(){
   const x=JSON.parse(JSON.stringify(s.data())),y=JSON.parse(JSON.stringify(d.data())),id="SALA"+code;
   if(sUid&&x.host===sUid)return toastF("Essa sala é sua. Abra pelo mesmo ativo e toque em Criar sala de novo.");
   try{await idb.set(id,{B:pack(sDec(y.b)),BD:pack(sDec(y.bd)),base:x.base||5,meta:x.meta||{}});}catch(e){return toastF("Não consegui guardar os candles da sala neste navegador.");}
-  if(!AL.some(a=>a.id===id))AL.push({id,nome:"Sala "+code+" · "+String(x.ativo||"").slice(0,20)});
+  if(!AL.some(a=>a.id===id))AL.push({id,nome:"Replay de "+String(x.nick||"colega").slice(0,14)+" · "+String(x.ativo||"").slice(0,16)});
   try{localStorage.removeItem(STK(id));}catch(_){}
   await openAsset(id);if(x.mk){$("bo-asset").value=x.mk;ui();}
-  SALA={code,host:false,off:0,hostNick:x.nick||""};await salaLigar();applyClk(x.clk,false);
+  SALA={code,host:false,off:0,hostNick:x.nick||"",ts:x.ts||0};await salaLigar();applyClk(x.clk,false);
   sMsg("entrou na sala",1);toastF("Você entrou na sala "+code+". O replay segue quem criou a sala.",true);}
 async function salaLigar(){const c=SALA.code;$("sala-in").value="";
   sUnsub.push(sDb.doc("salas/"+c).onSnapshot(sn=>{if(!SALA)return;
     if(!sn.exists){if(!SALA.host){toastF("A sala foi encerrada.",true);salaSair(false);}return;}
     const x=JSON.parse(JSON.stringify(sn.data()));SALA.zoom=x.zoom||"";SALA.hostNick=x.nick||SALA.hostNick;
+    // quem criou trocou de ativo ou de data: recarrega o replay da sala
+    if(!SALA.host&&x.ts&&SALA.ts&&x.ts!==SALA.ts){const cd=SALA.code;SALA.ts=x.ts;SALA.recarga=1;setTimeout(async()=>{await salaSair(true);$("sala-in").value=cd;await salaEntrar();},50);return;}
     if(!SALA.host&&x.clk&&x.clk.at>(SALA.lastAt||0)){SALA.lastAt=x.clk.at;applyClk(x.clk,false);}salaUI();},e=>console.error("[sala] doc",e)));
   sUnsub.push(sDb.collection("salas/"+c+"/m").orderBy("ts","desc").limit(80).onSnapshot(q=>{if(!SALA)return;SALA.msgs=q.docs.map(dc=>JSON.parse(JSON.stringify(dc.data()))).reverse();salaMsgs();},e=>console.error("[sala] chat",e)));
   if(sRoom){try{sR=await sRoom.join("sala-"+c.toLowerCase());sR.presence({n:sNick(),h:SALA.host?1:0}).catch(()=>{});
@@ -3388,10 +3394,15 @@ async function salaLigar(){const c=SALA.code;$("sala-in").value="";
     catch(e){console.error("[sala] room",e);sR=null;}}
   if(SALA.host){clearInterval(sTick);sTick=setInterval(()=>{if(timer)salaPush(false);},2000);}
   salaUI();}
+// cópia do replay da sala: some da lista quando sai da sala (sala e ativos são coisas separadas)
+async function salaLimpa(){const ids=AL.filter(a=>/^SALA/.test(a.id)&&!(SALA&&a.id===curA)).map(a=>a.id);if(!ids.length)return;
+  for(const id of ids){await idb.del(id).catch(()=>{});try{localStorage.removeItem(STK(id));}catch(_){}}
+  AL=AL.filter(a=>!ids.includes(a.id));if(ids.includes(curA)){curA=null;await openAsset((AL[0]||{}).id);}else{saveUI();renderAtivos();}}
+setTimeout(()=>{if(!SALA)salaLimpa();},2500);
 async function salaSair(encerrar){const S=SALA;if(!S)return;if(!encerrar||!S.host)sMsg("saiu da sala",1);
   sUnsub.forEach(u=>{try{u();}catch(_){}});sUnsub=[];clearInterval(sTick);sTick=null;
   if(sR){try{await sR.leave();}catch(_){}sR=null;}
-  SALA=null;salaUI();
+  SALA=null;salaUI();if(!S.host&&!S.recarga)setTimeout(salaLimpa,0);
   if(encerrar&&S.host&&sDb){try{const q=await sDb.collection("salas/"+S.code+"/m").get();await Promise.all(q.docs.map(dc=>sDb.doc("salas/"+S.code+"/m/"+dc.id).delete().catch(()=>{})));
       await sDb.doc("salas/"+S.code+"/d/c").delete();await sDb.doc("salas/"+S.code).delete();toastF("Sala encerrada.",true);}catch(e){console.error("[sala] encerrar",e);}}}
 function sMsg(tx,op){if(!SALA||!sDb||!tx)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -3437,16 +3448,16 @@ function zGo(u){if(!u||!/^https:/.test(u))return;const a=zftmp(u);if(a){let saiu
 const zftmp=u=>zFalhou?null:zApp(u);
 // um clique: abre o Zoom e abre a sala (a turma vê o botão para entrar). Sem replay iniciado, a sala abre quando tocar em Iniciar.
 let sAuto=false;
-function salaZoomJa(){const z=lsg("cs-sala-zoom");if(!z){const i=$("sala-zin0");i.hidden=false;i.focus();return toastF("Cole o link da sua sala pessoal do Zoom. Só precisa fazer isso uma vez.");}
+function salaZoomJa(){if(!souDonaS()){if(zTurma)zGo(zTurma);else toastF("A sala da turma ainda não está aberta.");return;}const z=lsg("cs-sala-zoom");if(!z){const i=$("sala-zin0");i.hidden=false;i.focus();return toastF("Cole o link da sua sala pessoal do Zoom. Só precisa fazer isso uma vez.");}
   zGo(z);if(B.length&&cur>=0)salaCriar();else{sAuto=true;toastF("Zoom aberto. Quando você tocar em Iniciar, a turma já vê o seu replay.",true);}}
 $("sala-new").onclick=salaZoomJa;
 $("sala-zin0").addEventListener("change",()=>{const v=zNorm($("sala-zin0").value);if(!v)return toastF("Não achei um link do Zoom aí. Copie o link e cole de novo.");lss("cs-sala-zoom",v);$("sala-zin0").hidden=true;$("sala-zin0").value="";salaZoomJa();});
 $("sala-zin0").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sala-zin0").dispatchEvent(new Event("change"));}});
-$("sim-go").addEventListener("click",()=>setTimeout(()=>{if(sAuto&&!SALA&&cur>=0){sAuto=false;salaCriar();}},400));
+$("sim-go").addEventListener("click",()=>setTimeout(()=>{if(cur<0)return;if(sAuto&&!SALA){sAuto=false;salaCriar();}else if(SALA&&SALA.host)salaCriar();},400));
 // salas abertas pelos colegas: aparecem como botão; um clique entra na sala e abre o Zoom
 let sAbOn=false,sAb=[];
 function salaAbUI(){const el=$("sala-abertas");if(!el)return;
-  const ns=$("sala-new");if(ns)ns.hidden=!SALA&&sAb.length>0;   // tem sala aberta: só o botão dourado, para não confundir
+  const ns=$("sala-new");if(ns)ns.hidden=!SALA&&(sAb.length>0||(!souDonaS()&&!zTurma));   // tem sala aberta: só o botão dourado, para não confundir
   el.innerHTML=SALA?"":sAb.map(r=>`<button data-c="${sEsc(r.code)}" data-z="${sEsc(r.zoom)}">▶ Entrar na sala de ${sEsc(r.nick||"um colega")}<small>${sEsc(r.ativo||"")}${r.zoom?" · abre o Zoom junto":""}</small></button>`).join("");}
 $("sala-abertas").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;
   zGo(b.dataset.z);
@@ -3456,8 +3467,9 @@ async function salaAbWatch(n){if(sAbOn)return;
   if(!pronto){if(window.__FB!==undefined||n<6){if(n<40)setTimeout(()=>salaAbWatch(n+1),3000);}return;}
   if(!await sInit())return;sAbOn=true;
   sDb.collection("salas").onSnapshot(q=>{const ag=Date.now();
+    const cfg=q.docs.find(dc=>dc.id==="_cfg");zTurma=cfg?((cfg.data()||{}).zoom||""):"";
     sAb=q.docs.map(dc=>({code:dc.id,...JSON.parse(JSON.stringify(dc.data()||{}))}))
-      .filter(r=>r.nick&&(!sUid||r.host!==sUid)&&ag-((r.clk&&r.clk.at)||r.ts||0)<8*3600000).sort((a,b)=>(b.ts||0)-(a.ts||0));
+      .filter(r=>r.nick&&r.dona&&(!sUid||r.host!==sUid)&&ag-((r.clk&&r.clk.at)||r.ts||0)<8*3600000).sort((a,b)=>(b.ts||0)-(a.ts||0));
     salaAbUI();},e=>console.error("[sala] abertas",e));
   // quem está com o site aberto agora (sinal a cada minuto)
   const me=sUid||"x",bate=()=>sDb.doc("salas/_online/u/"+me).set({n:sNick(),at:Date.now()}).catch(()=>{});window.__salaBate=bate;bate();setInterval(bate,60000);
@@ -3478,7 +3490,7 @@ let zT=0;$("sala-zin").addEventListener("input",()=>{clearTimeout(zT);zT=setTime
 $("sala-zin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sala-zin").dispatchEvent(new Event("change"));}});
 $("sala-zin").addEventListener("change",()=>{if(!SALA||!SALA.host)return;clearTimeout(zT);const v=zNorm($("sala-zin").value);
   if(v===null)return toastF("Não achei um link do Zoom aí. Copie o link da reunião e cole de novo.");if(v===(SALA.zoom||"")&&v){zEd=false;salaUI();return;}
-  lss("cs-sala-zoom",v);zEd=false;if(v){SALA.zoom=v;salaUI();}
+  lss("cs-sala-zoom",v);zEd=false;if(v){SALA.zoom=v;salaUI();if(souDonaS())sDb.doc("salas/_cfg").set({zoom:v,nick:"",at:Date.now()}).catch(()=>{});}
   sDb.doc("salas/"+SALA.code).update({zoom:v}).then(()=>{if(v)sMsg("colocou o link do Zoom",1);}).catch(()=>toastF("Não consegui salvar o link."));});
 // amigos salvos: o convite aparece na tela deles quando abrem a página (pelo nome que cada um salvou no Início)
 const slug=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().split(/\s+/)[0].replace(/[^a-z0-9]/g,"");
