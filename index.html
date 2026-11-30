@@ -436,6 +436,7 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .simdate{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--muted)}
 .simdate input,.simtop select,.simsty input{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;min-width:0;color:var(--fg)}
 .simsep{width:1px;height:20px;background:var(--line)}
+.simlive{font-weight:700;color:#4cc46a;max-width:150px}
 .atrw{position:relative;display:inline-flex;align-items:center;gap:2px}.atrash{all:unset;cursor:pointer;color:#8a8a8a;padding:4px;border-radius:5px;display:inline-flex}.atrash:hover{color:#e06060;background:rgba(224,96,96,.12)}
 .atconf{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:#1b1b1b;border:1px solid #3a3a3a;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;font-size:12.5px;color:#ddd}.atconf b{color:#f0cf83}.atconf div{display:flex;gap:6px;margin-top:8px}.atconf button{cursor:pointer;border-radius:5px;padding:5px 10px;font-size:12px;border:1px solid #3a3a3a;background:#2a2a2a;color:#ddd}.atconf button.del{background:#b33;border-color:#c44;color:#fff}
 #sim-ativo{font-weight:700;color:var(--accent);max-width:140px}
@@ -963,7 +964,7 @@ body{font-size:15px;font-weight:400}
     <div class="sim">
       <div class="simtop">
         <a class="btn sm ghost" href="#inicio" title="Voltar para o início">‹ Início</a>
-        <span class="atrw"><select id="sim-ativo" aria-label="Ativo" title="Trocar de ativo"></select><button id="sim-atrash" class="atrash" title="Excluir este ativo" aria-label="Excluir este ativo"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v5M9.2 6.5v5"/></svg></button><span class="atconf" id="sim-atconf" hidden></span></span>
+        <span class="atrw"><select id="sim-ativo" aria-label="Ativo" title="Trocar de ativo"></select><button id="sim-atrash" class="atrash" title="Excluir este ativo" aria-label="Excluir este ativo"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v5M9.2 6.5v5"/></svg></button><span class="atconf" id="sim-atconf" hidden></span></span><select id="sim-live" class="simlive" aria-label="Mercado ao vivo" title="Gráfico ao vivo (Binance)"></select>
         <button class="btn sm" id="sim-dados" aria-expanded="false">Dados ▾</button>
         <span class="simsep"></span>
         <label class="simdate">Começar em <input type="date" id="sim-start"></label>
@@ -3078,7 +3079,8 @@ function save(){saveUI();if(!curA)return;try{localStorage.setItem(STK(curA),JSON
 let saveData=function(){if(!curA||/^LIVE_/.test(curA))return Promise.resolve();return idb.set(curA,{B:pack(B),BD:pack(BD),base,meta}).catch(e=>{console.error("[treino] idb",e);toastF("Não consegui guardar os candles neste navegador.");});}
 function applySt(x){x=x||{};cur=Math.min(x.cur==null?-1:x.cur,B.length-1);PB.tf=x.tf||(base<=5?"m5":"m"+base);PA.tf=x.tfa||"h1";drw=x.drw||[];pos=x.pos||{q:0,avg:0};orders=x.orders||[];trades=x.trades||[];realized=x.realized||0;
   $("bo-asset").value=(x.mk&&x.mk!=="out")?x.mk:mkOf(meta.ativo);$("sim-start").value=x.start||"";part=null;hist=[];sel=-1;pend=null;PS.forEach(P=>{P.view={bw:9,off:0,follow:true};P.meas=null;});}
-function renderAtivos(){anSync();const s2=$("sim-ativo");const AV=AL.filter(a=>!/^SALA/.test(a.id)||a.id===curA);s2.innerHTML=(AV.length?"":`<option value="">Nenhum ativo</option>`)+AV.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+Object.keys(LIVES).map(k=>`<option value="${k}" ${k===curA?"selected":""}>● ${LIVES[k].nome} ao vivo</option>`).join("")+`<option value="__new">＋ Novo ativo</option>`;}
+function renderAtivos(){anSync();const s2=$("sim-ativo");const AV=AL.filter(a=>!/^SALA/.test(a.id)||a.id===curA);s2.innerHTML=(AV.length?"":`<option value="">Nenhum ativo</option>`)+AV.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+(/^LIVE_/.test(curA||"")?`<option value="" selected disabled>Replays…</option>`:"")+`<option value="__new">＋ Novo ativo</option>`;
+  const lv=$("sim-live");if(lv)lv.innerHTML=`<option value="" ${/^LIVE_/.test(curA||"")?"":"selected"} disabled>● Mercado ao vivo</option>`+Object.keys(LIVES).map(k=>`<option value="${k}" ${k===curA?"selected":""}>● ${LIVES[k].nome}</option>`).join("");}
 // tira candles com preço absurdo (ex.: 0 ou valor trocado no começo do dia): longe demais da mediana dos vizinhos
 function limpaB(bs){if(bs.length<5)return bs;const W=12,tol=.12,out=[];
   for(let i=0;i<bs.length;i++){const v=[];for(let j=Math.max(0,i-W);j<=Math.min(bs.length-1,i+W);j++)if(j!==i)v.push(bs[j].c);v.sort((x,y)=>x-y);const m=v[v.length>>1];
@@ -3086,7 +3088,7 @@ function limpaB(bs){if(bs.length<5)return bs;const W=12,tol=.12,out=[];
     out.push(ok(b.h)&&ok(b.l)?b:{...b,h:ok(b.h)?b.h:Math.max(b.o,b.c),l:ok(b.l)?b.l:Math.min(b.o,b.c)});}
   return out;}
 // ---------- ao vivo (BTC e ETH da Binance, grátis): candles de 1 minuto chegando em tempo real ----------
-const LIVES={LIVE_BTC:{sym:"BTCUSDT",nome:"BTC",ativo:"BTCUSD",mk:"btc"},LIVE_ETH:{sym:"ETHUSDT",nome:"ETH",ativo:"ETHUSD",mk:"eth"}};
+const LIVES={LIVE_BTC:{sym:"BTCUSDT",nome:"BTC",ativo:"BTCUSD",mk:"btc"},LIVE_ETH:{sym:"ETHUSDT",nome:"ETH",ativo:"ETHUSD",mk:"eth"},LIVE_PAXG:{sym:"PAXGUSDT",nome:"Ouro (PAXG)",ativo:"PAXG",mk:"xau"}};
 let LV=null;const LV_LOCK=["sim-go","sim-play","sim-next","sim-back","sim-speed","sim-start"];
 const kl=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:Math.round(+k[5])});
 function liveStop(){if(!LV)return;const x=LV;LV=null;clearInterval(x.tk);try{x.ws&&x.ws.close();}catch(_){}LV_LOCK.forEach(i=>{const e=$(i);if(e)e.disabled=false;});}
@@ -3147,6 +3149,7 @@ function anSync(novo){const s3=$("sim-asel"),inp=$("sim-anome");if(!s3)return;
   inp.value=nv?"":((AL.find(a=>a.id===curA)||{}).nome||"");if(novo)inp.focus();}
 $("sim-asel").onchange=e=>{const v=e.target.value,inp=$("sim-anome");if(v==="__novo"){inp.hidden=false;inp.value="";inp.focus();return;}
   inp.hidden=true;inp.value=(AL.find(a=>a.id===v)||{}).nome||v;};
+$("sim-live").onchange=e=>{const v=e.target.value;if(v)openAsset(v);};
 $("sim-ativo").onchange=async e=>{const v=e.target.value;if(SALA&&!SALA.host&&v!==curA){await salaSair(false);toastF("Você saiu da sala para abrir outro ativo. O Zoom continua.",true);}if(v==="__new"){renderAtivos();$("sim-dpanel").hidden=false;$("sim-dados").setAttribute("aria-expanded","true");anSync(true);toastF("Escreva o nome do novo ativo e cole ou carregue os candles.",true);requestAnimationFrame(drawAll);return;}openAsset(v);};
 async function delAtivo(id){if(!id)return;const nm=(AL.find(a=>a.id===id)||{}).nome||id;await idb.del(id).catch(()=>{});try{localStorage.removeItem(STK(id));}catch(_){}
   AL=AL.filter(a=>a.id!==id);if(curA===id){curA=null;await openAsset(AL[0]&&AL[0].id);}else{saveUI();renderAtivos();}
