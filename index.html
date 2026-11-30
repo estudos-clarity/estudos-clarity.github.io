@@ -3467,8 +3467,8 @@ async function salaAbWatch(n){if(sAbOn)return;
   sDb.collection("salas/_online/u").onSnapshot(q=>{onl=q.docs.map(dc=>({id:dc.id,...JSON.parse(JSON.stringify(dc.data()||{}))}));pinta();},e=>console.error("[sala] online",e));setInterval(pinta,30000);}
 setTimeout(()=>salaAbWatch(0),3000);
 $("sala-cht").onclick=()=>{const c=$("sala-chat");c.hidden=!c.hidden;if(!c.hidden){const el=$("sala-msgs");el.scrollTop=el.scrollHeight;$("sala-tx").focus();}chtBadge();};
-$("sala-zoom").addEventListener("click",e=>{if(!SALA)return;e.preventDefault();if(/^https:/.test(SALA.zoom||""))return zGo(SALA.zoom);if(SALA.host){zEd=true;salaUI();$("sala-zin").focus();}});
-$("sala-zoom2").addEventListener("click",e=>{if(SALA&&/^https:/.test(SALA.zoom||"")){e.preventDefault();zGo(SALA.zoom);}});
+$("sala-zoom").addEventListener("click",e=>{if(!SALA)return;e.preventDefault();if(/^https:/.test(SALA.zoom||"")){if(SALA.host)return zGo(SALA.zoom);window.open(SALA.zoom,"_blank","noopener");return;}if(SALA.host){zEd=true;salaUI();$("sala-zin").focus();}});
+$("sala-zoom2").addEventListener("click",e=>{if(SALA&&SALA.host&&/^https:/.test(SALA.zoom||"")){e.preventDefault();zGo(SALA.zoom);}});
 $("sala-zed").onclick=()=>{zEd=true;salaUI();const zi=$("sala-zin");zi.focus();zi.select();};
 $("sala-join").onclick=()=>{salaEntrar();};
 $("sala-in").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();salaEntrar();}});
