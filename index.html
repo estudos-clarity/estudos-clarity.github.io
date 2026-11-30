@@ -2785,7 +2785,7 @@ function scale(P){
   if(!isFinite(lo)){lo=0;hi=1;}const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
   if(view.vz&&view.vz!==1){const mid=(lo+hi)/2,hr=(hi-lo)/2*view.vz;lo=mid-hr;hi=mid+hr;}
   if(view.po){lo+=view.po;hi+=view.po;}
-  P.sc={startI,end,lo,hi,x:i=>cw-(end-i+3.5)*view.bw,y:p=>(H-PAD_B)*(1-(p-lo)/(hi-lo)),p:y=>lo+(1-y/(H-PAD_B))*(hi-lo),i:x=>Math.round(end-((cw-x)/view.bw-3.5))};
+  P.sc={startI,end,lo,hi,x:i=>cw-(end-i+(view.rs||3.5))*view.bw,y:p=>(H-PAD_B)*(1-(p-lo)/(hi-lo)),p:y=>lo+(1-y/(H-PAD_B))*(hi-lo),i:x=>Math.round(end-((cw-x)/view.bw-(view.rs||3.5)))};
 }
 const idxOfT=(P,t)=>{const bars=P.bars;let a=0,b=bars.length-1;if(b<0)return 0;if(t<=bars[0].t)return 0;while(a<b){const m=(a+b+1)>>1;if(bars[m].t<=t)a=m;else b=m-1;}return a;};
 const tOfI=(P,i)=>{const bars=P.bars;if(!bars.length)return 0;if(i<bars.length&&i>=0)return bars[i].t;const last=bars[bars.length-1].t,st=bars.length>1?last-bars[bars.length-2].t:60000;return i<0?bars[0].t+i*st:last+(i-bars.length+1)*st;};
@@ -3276,7 +3276,7 @@ cv.addEventListener("pointerdown",e=>{if(!P.bars.length||e.button!==0)return;con
   if((tool==="sel"||!tool)&&hdlAt(P,p)){P.rs=Object.assign({i:sel},hdlAt(P,p));cv.setPointerCapture(e.pointerId);return;}
   if(tool==="sel"){const h=hit(P,p);if(h>=0){sel=h;P.mv={i:h,i0:P.sc.i(p.x),p0:P.sc.p(p.y),o:JSON.parse(JSON.stringify(drw[h]))};cv.setPointerCapture(e.pointerId);ui();drawAll();return;}sel=h;ui();drawAll();return;}
   if(tool==="med"){PS.forEach(Q=>Q.meas=null);P.meas={t1:tOfI(P,P.sc.i(p.x)),p1:P.sc.p(p.y),t2:null,p2:null,on:true};cv.setPointerCapture(e.pointerId);return;}
-  if(!tool){const h=hit(P,p);if(h>=0){sel=h;P.mv={i:h,i0:P.sc.i(p.x),p0:P.sc.p(p.y),o:JSON.parse(JSON.stringify(drw[h]))};cv.setPointerCapture(e.pointerId);ui();drawAll();return;}if(h>=0){sel=h;ui();drawAll();return;}if(sel>=0){sel=-1;ui();drawAll();}P.drag={x:p.x,y:p.y,off:P.view.off,po:P.view.po||0,rng:P.sc.hi-P.sc.lo};cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";return;}
+  if(!tool){const h=hit(P,p);if(h>=0){sel=h;P.mv={i:h,i0:P.sc.i(p.x),p0:P.sc.p(p.y),o:JSON.parse(JSON.stringify(drw[h]))};cv.setPointerCapture(e.pointerId);ui();drawAll();return;}if(h>=0){sel=h;ui();drawAll();return;}if(sel>=0){sel=-1;ui();drawAll();}P.drag={x:p.x,y:p.y,rs:P.view.rs||3.5,off:P.view.off,po:P.view.po||0,rng:P.sc.hi-P.sc.lo};cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";return;}
   const t=tOfI(P,P.sc.i(p.x)),pr=snapP(P,p);
   if(tool==="v"){drw.push(Object.assign({type:"v",t1:t,p1:pr},sty.v));sel=drw.length-1;tool="";drawAll();ui();save();return;}
   if(tool==="h"){drw.push(Object.assign({type:"h",p1:pr},sty.h));sel=drw.length-1;tool="";drawAll();ui();save();return;}
@@ -3295,7 +3295,7 @@ cv.addEventListener("pointermove",e=>{if(!P.bars.length)return;const p=pt(P,e);P
   if(P.meas&&P.meas.on){P.meas.t2=tOfI(P,P.sc.i(p.x));P.meas.p2=P.sc.p(p.y);draw(P);return;}
   if(P.tdrag){P.view.bw=Math.max(1.5,Math.min(40,P.tdrag.bw*Math.exp(-(p.x-P.tdrag.x)/160)));draw(P);return;}
   if(P.adrag){P.view.vz=Math.max(0.15,Math.min(8,P.adrag.vz*Math.exp((p.y-P.adrag.y)/160)));draw(P);return;}
-  if(P.drag){const d=Math.round((p.x-P.drag.x)/P.view.bw);P.view.off=Math.max(0,Math.min(P.bars.length-5,P.drag.off+d));P.view.follow=P.view.off===0;P.view.po=P.drag.po+(p.y-P.drag.y)/(P.H-PAD_B)*P.drag.rng;}
+  if(P.drag){const d=Math.round((p.x-P.drag.x)/P.view.bw);const v=P.drag.off-(P.drag.rs-3.5)+d,mx=Math.max(4,Math.floor((P.W-PAD_R)/P.view.bw)-6);P.view.off=Math.max(0,Math.min(P.bars.length-5,v));P.view.rs=v<0?Math.min(mx,3.5-v):3.5;P.view.follow=P.view.off===0;P.view.po=P.drag.po+(p.y-P.drag.y)/(P.H-PAD_B)*P.drag.rng;}
   if(pend){const tt=tOfI(P,P.sc.i(p.x)),pp=snapP(P,p);if(pend.st2){pend.t3=tt;pend.p3=pp;}else{pend.t2=tt;pend.p2=pp;}drawAll();}else draw(P);});
 cv.addEventListener("pointerup",()=>{if(P.mv||P.rs){P.mv=null;P.rs=null;save();ui();}P.drag=null;P.adrag=null;P.tdrag=null;if(P.meas)P.meas.on=false;});
 cv.addEventListener("dblclick",e=>{const q=pt(P,e),h=q.x<P.W-PAD_R?hit(P,q):-1;if(h>=0){sel=h;ui();drawAll();if(drw[h].type==="txt")openEd(P,h,false);return;}if(q.x>P.W-PAD_R||!tool){P.view.vz=1;P.view.po=0;draw(P);}});
