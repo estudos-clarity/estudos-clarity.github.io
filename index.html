@@ -1043,7 +1043,7 @@ body{font-size:15px;font-weight:400}
             <div class="salah"><span>Sala</span><b id="sala-cod"></b></div>
             <div id="sala-off" class="salab"><div id="sala-onl" class="salap"></div><div id="sala-abertas" class="salaab"></div>
               <input id="sala-nick" maxlength="24" hidden placeholder="Seu nome na sala (Enter)" title="Como você quer aparecer para a turma. Aperte Enter." aria-label="Seu nome na sala" autocomplete="off">
-              <button id="sala-new" title="Abre o Zoom e a turma passa a ver o seu replay">Entrar no Zoom ↗</button><input id="sala-zin0" placeholder="Cole aqui o link do Zoom (uma vez só)" aria-label="Link do Zoom" autocomplete="off" hidden>
+              <div class="salazr"><button id="sala-new" class="salaz" title="Abre o Zoom da turma">Entrar no Zoom ↗</button><button id="sala-zed0" class="salax" title="Trocar o link do Zoom" aria-label="Trocar o link do Zoom" hidden>✎</button></div><input id="sala-zin0" placeholder="Cole aqui o link do Zoom (uma vez só)" aria-label="Link do Zoom" autocomplete="off" hidden>
               <div class="salaj"><input id="sala-in" maxlength="8" placeholder="Código" aria-label="Código da sala" autocomplete="off"><button id="sala-join">Entrar</button></div>
             </div>
             <div id="sala-on" class="salab" hidden>
@@ -3448,17 +3448,20 @@ function zGo(u){if(!u||!/^https:/.test(u))return;const a=zftmp(u);if(a){let saiu
 const zftmp=u=>zFalhou?null:zApp(u);
 // um clique: abre o Zoom e abre a sala (a turma vê o botão para entrar). Sem replay iniciado, a sala abre quando tocar em Iniciar.
 let sAuto=false;
-function salaZoomJa(){if(!souDonaS()){if(zTurma)zGo(zTurma);else toastF("A sala da turma ainda não está aberta.");return;}const z=lsg("cs-sala-zoom");if(!z){const i=$("sala-zin0");i.hidden=false;i.focus();return toastF("Cole o link da sua sala pessoal do Zoom. Só precisa fazer isso uma vez.");}
-  zGo(z);if(B.length&&cur>=0)salaCriar();else{sAuto=true;toastF("Zoom aberto. Quando você tocar em Iniciar, a turma já vê o seu replay.",true);}}
+// o Zoom é só para conversar: cada um continua no seu próprio replay
+function salaZoomJa(){if(!souDonaS()){if(zTurma)zGo(zTurma);else toastF("O link do Zoom da turma ainda não foi colocado.");return;}
+  const z=lsg("cs-sala-zoom")||zTurma;if(!z){const i=$("sala-zin0");i.hidden=false;i.focus();return toastF("Cole o link da sua sala pessoal do Zoom. Só precisa fazer isso uma vez.");}
+  zGo(z);if(sDb&&z!==zTurma)sDb.doc("salas/_cfg").set({zoom:z,nick:"",at:Date.now()}).catch(()=>{});}
 $("sala-new").onclick=salaZoomJa;
-$("sala-zin0").addEventListener("change",()=>{const v=zNorm($("sala-zin0").value);if(!v)return toastF("Não achei um link do Zoom aí. Copie o link e cole de novo.");lss("cs-sala-zoom",v);$("sala-zin0").hidden=true;$("sala-zin0").value="";salaZoomJa();});
+$("sala-zin0").addEventListener("change",()=>{const v=zNorm($("sala-zin0").value);if(!v)return toastF("Não achei um link do Zoom aí. Copie o link e cole de novo.");lss("cs-sala-zoom",v);zTurma=v;$("sala-zin0").hidden=true;$("sala-zin0").value="";if(sDb)sDb.doc("salas/_cfg").set({zoom:v,nick:"",at:Date.now()}).catch(()=>{});toastF("Link do Zoom salvo para a turma.",true);salaAbUI();});
+$("sala-zed0").onclick=()=>{const i=$("sala-zin0");i.hidden=!i.hidden;if(!i.hidden){i.value=lsg("cs-sala-zoom")||zTurma;i.focus();i.select();}};
 $("sala-zin0").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sala-zin0").dispatchEvent(new Event("change"));}});
-$("sim-go").addEventListener("click",()=>setTimeout(()=>{if(cur<0)return;if(sAuto&&!SALA){sAuto=false;salaCriar();}else if(SALA&&SALA.host)salaCriar();},400));
+
 // salas abertas pelos colegas: aparecem como botão; um clique entra na sala e abre o Zoom
 let sAbOn=false,sAb=[];
 function salaAbUI(){const el=$("sala-abertas");if(!el)return;
-  const ns=$("sala-new");if(ns)ns.hidden=!SALA&&(sAb.length>0||(!souDonaS()&&!zTurma));   // tem sala aberta: só o botão dourado, para não confundir
-  el.innerHTML=SALA?"":sAb.map(r=>`<button data-c="${sEsc(r.code)}" data-z="${sEsc(r.zoom)}">▶ Entrar na sala de ${sEsc(r.nick||"um colega")}<small>${sEsc(r.ativo||"")}${r.zoom?" · abre o Zoom junto":""}</small></button>`).join("");}
+  const ns=$("sala-new");if(ns)ns.hidden=!souDonaS()&&!zTurma;const ze=$("sala-zed0");if(ze)ze.hidden=!souDonaS()||!(lsg("cs-sala-zoom")||zTurma);
+  el.innerHTML="";if(0)sAb.map(r=>`<button data-c="${sEsc(r.code)}" data-z="${sEsc(r.zoom)}">▶ Entrar na sala de ${sEsc(r.nick||"um colega")}<small>${sEsc(r.ativo||"")}${r.zoom?" · abre o Zoom junto":""}</small></button>`).join("");}
 $("sala-abertas").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;
   zGo(b.dataset.z);
   $("sala-in").value=b.dataset.c;salaEntrar();});
