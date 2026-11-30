@@ -2878,6 +2878,11 @@ function draw(P){
   if(hv&&gs&&cur>=0&&hv.x<cw){const gp=rnd(sc.p(hv.y)),lp=lastPx();ordTag(ctx,cw,W,Math.round(hv.y)+.5,gs,(gs>0?gp>lp:gp<lp)?"stop":"lim",qty(),gp,hv.x+16);}
   else if(hv){ctx.strokeStyle=mu;ctx.globalAlpha=.6;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(hv.x,0);ctx.lineTo(hv.x,ch);ctx.moveTo(0,hv.y);ctx.lineTo(cw,hv.y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
     ctx.fillStyle="#333";ctx.fillRect(cw,hv.y-9,PAD_R,18);ctx.fillStyle=fg;ctx.fillText(fmt(sc.p(hv.y)),cw+6,hv.y);
+    // data e hora no eixo de baixo, embaixo da linha do cursor
+    {const j=sc.i(hv.x);if(j>=0&&j<bars.length){const T=TFS.find(x=>x[0]===P.tf),d=new Date(bars[j].t),dd=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
+      const tx=T&&T[2]?dd+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"):dd+"/"+String(d.getFullYear()).slice(2);
+      ctx.save();ctx.font="600 10px Arial, sans-serif";const tw=ctx.measureText(tx).width+10,bx=Math.max(0,Math.min(cw-tw,hv.x-tw/2)),by=ch+3;
+      ctx.fillStyle="#333";ctx.fillRect(bx,by,tw,PAD_B-6);ctx.fillStyle=fg;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(tx,bx+tw/2,by+(PAD_B-6)/2+.5);ctx.restore();}}
     const i=sc.i(hv.x);if(i>=0&&i<bars.length){const b=bars[i];ctx.textBaseline="top";ctx.fillStyle=mu;ctx.fillText(`${fdt(b.t)}  A ${fmt(b.o)}  Máx ${fmt(b.h)}  Mín ${fmt(b.l)}  F ${fmt(b.c)}`,8,6);}}
   // relógio do candle: quanto falta para a vela do tempo gráfico deste painel fechar
   {const rm=candleLeft(P);if(rm!=null){const sg=Math.max(0,Math.round(rm)),tx=(sg>=3600?Math.floor(sg/3600)+":":"")+String(Math.floor(sg%3600/60)).padStart(2,"0")+":"+String(sg%60).padStart(2,"0");
