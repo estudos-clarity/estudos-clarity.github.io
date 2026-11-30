@@ -464,6 +464,19 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .simchart{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;flex:1 1 0;min-height:420px;background:#0a0a0a;border:1px solid #2a2a2a;border-radius:10px;overflow:hidden}
 .simpanes{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;background:#262626;min-width:0;min-height:0}
 .simpanes.dual{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.arlob{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:7;width:min(350px,88%);background:#141414f2;border:1px solid #3a3a3a;border-radius:9px;padding:11px 13px;color:#ddd;font:500 12px/1.45 var(--f-num);display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 28px #0008}
+.arlob .arh{font-weight:700;font-size:13.5px;color:#e0b46e;letter-spacing:.02em}
+.arlob p{margin:0;color:#bbb}.arlob small{color:#999}
+.arlob select{background:#1c1c1c;color:#eee;border:1px solid #333;border-radius:4px;padding:3px 5px;font:500 12px var(--f-num)}
+.arlob button,.arsc button{background:#1f1f1f;border:1px solid #3a3a3a;color:#ddd;border-radius:5px;padding:6px 8px;font:600 12px var(--f-num);cursor:pointer;text-align:left}
+.arlob button:hover,.arsc button:hover{border-color:#e0b46e;color:#e0b46e}
+.arlob .arok{background:#1d3b2c;border-color:#2f6b4c;color:#bff0d4}.arlob .arrow2{display:flex;gap:6px}
+.arlob .arol{display:flex;flex-direction:column;gap:5px}
+.arsc{position:absolute;right:66px;bottom:46px;z-index:6;background:#141414ee;border:1px solid #3a3a3a;border-radius:7px;padding:6px 9px;font:600 12px var(--f-num);color:#ddd;min-width:160px;display:flex;flex-direction:column;gap:3px}
+.arsc .arl{display:flex;justify-content:space-between;gap:12px}.arsc .arl.lead span{color:#e0b46e}.arsc .arl.lead span::before{content:"★ ";}
+.arsc .pos{color:#3fbf7f}.arsc .neg{color:#e5534b}.arsc .art{font-size:10.5px;color:#888;font-weight:500}.arsc .arres{color:#e0b46e;font-size:12.5px}
+body.arduelo #sim-sala{display:none}.bo3 button:disabled{opacity:.35;cursor:default}
+.arsc button{text-align:center;margin-top:3px;font-size:11px;padding:4px 6px}
 .pane{display:flex;flex-direction:column;background:#0a0a0a;min-width:0;min-height:0;position:relative}
 .txed{position:absolute;z-index:5;background:rgba(10,10,10,.6);border:1px dashed #2bb3c0;border-radius:2px;padding:3px 4px;font-family:Jost,system-ui,sans-serif;font-weight:500;line-height:1.25;resize:none;outline:none;overflow:hidden;box-sizing:border-box}
 .pane[hidden]{display:none}
@@ -815,6 +828,7 @@ body{font-size:15px;font-weight:400}
       <a href="#inicio" data-tab="inicio">Início</a>
       <a href="#conceitos" data-tab="conceitos">Conceitos <span class="n" id="tn-k"></span></a>
       <a href="#treino" data-tab="treino">Replays</a>
+      <a href="#arena" data-tab="arena">Arena <span class="n" id="tn-ar"></span></a>
       <a href="#ots" data-tab="ots">Backtests</a><span id="tn-x" hidden></span>
       <a href="#replays" data-tab="replays" hidden>Meus replays <span class="n" id="tn-r"></span></a>
       <a href="#anotacoes" data-tab="anotacoes" hidden>Anotações <span class="n" id="tn-an"></span></a>
@@ -1028,7 +1042,7 @@ body{font-size:15px;font-weight:400}
         </div>
         <div class="simpanes" id="sim-panes">
           <div class="pane" id="sim-pa" hidden><div class="ptop"><span class="plab">Analítico</span><div class="ptf" data-p="a"></div></div><canvas id="sim-cv-a" aria-label="Gráfico analítico"></canvas></div>
-          <div class="pane" id="sim-pb"><div class="ptop"><span class="plab" id="sim-lb">Gatilho</span><div class="ptf" data-p="b"></div></div><canvas id="sim-cv-b" aria-label="Gráfico do replay"></canvas></div>
+          <div class="pane" id="sim-pb"><div class="arsc" id="ar-sc" hidden></div><div class="ptop"><span class="plab" id="sim-lb">Gatilho</span><div class="ptf" data-p="b"></div></div><canvas id="sim-cv-b" aria-label="Gráfico do replay"></canvas></div>
         </div>
         <aside class="boleta" id="sim-bo"><div class="bogrip" id="sim-bogrip" title="Arraste para alargar ou estreitar"></div>
           <div class="bohd"><select id="bo-asset" aria-label="Valor do ponto"><option value="win" data-m="0.2" data-c="BRL">WIN · R$0,20/pt</option><option value="wdo" data-m="10" data-c="BRL">WDO · R$10/pt</option><option value="nas" data-m="1" data-c="USD">NAS100 · US$1/pt</option><option value="xau" data-m="100" data-c="USD">XAUUSD · US$100/pt</option><option value="btc" data-m="1" data-c="USD">BTC · US$1/pt</option><option value="jp" data-m="1" data-c="USD">JP225 · US$1/pt</option><option value="us30" data-m="1" data-c="USD">US30 · US$1/pt</option><option value="us500" data-m="1" data-c="USD">US500 · US$1/pt</option><option value="eth" data-m="1" data-c="USD">ETH · US$1/pt</option><option value="eurusd" data-m="100000" data-c="USD">EURUSD · lote 100 mil</option><option value="usdjpy" data-m="100000" data-c="JPY">USDJPY · lote 100 mil</option><option value="out" data-m="1" data-c="BRL">Outro · R$1/pt</option></select><button class="bohide" id="sim-bohide" title="Esconder a boleta" aria-label="Esconder a boleta">›</button></div>
@@ -1065,6 +1079,7 @@ body{font-size:15px;font-weight:400}
             </div>
           </div>
         </aside>
+        <div class="arlob" id="ar-lob" hidden></div>
         <button class="boshow" id="sim-boshow" hidden>Boleta ‹</button>
         <div class="simempty" id="sim-empty">Clique em <b>Dados</b> e cole os candles do Profit para começar.</div>
         <div class="perf" id="sim-perf" hidden role="dialog" aria-label="Desempenho">
@@ -1222,9 +1237,11 @@ function minutos(id){if(S.dur[id]>0)return S.dur[id];if(DUR[id])return DUR[id]/6
 const TABS=["inicio","aprendizado","conceitos","replays","treino","ots","anotacoes","agenda"];
 function setTab(t){
   // Aprendizado, Anotações e Agenda saíram do menu (22/11); os dados continuam salvos
+  const arT=t==="arena";if(arT)t="treino";
   if(!TABS.includes(t)||["aprendizado","anotacoes","agenda"].includes(t))t="inicio";
-  tab=t;armed=null;document.body.classList.toggle("simfocus",t==="treino");document.body.classList.toggle("homepg",t==="inicio");
-  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",(a.dataset.tab===t||(t==="replays"&&a.dataset.tab==="treino"))?"page":"false"));
+  tab=t;document.body.classList.toggle("arena",arT);armed=null;document.body.classList.toggle("simfocus",t==="treino");document.body.classList.toggle("homepg",t==="inicio");
+  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",(arT?a.dataset.tab==="arena":(a.dataset.tab===t||(t==="replays"&&a.dataset.tab==="treino")))?"page":"false"));
+  if(window.arUI)window.arUI();
   TABS.forEach(x=>$("v-"+x).hidden=x!==t);
   render();
 }
@@ -3019,6 +3036,8 @@ function savePH(){try{localStorage.setItem(HK,JSON.stringify(PH));}catch(_){}}
 function restore(x){const had=new Set(trades.map(t=>t.id));cur=x.cur;pos=x.pos;orders=x.orders;trades=x.trades;realized=x.realized;
   const keep=new Set(trades.map(t=>t.id));const gone=[...had].filter(id=>id&&!keep.has(id));if(gone.length){PH=PH.filter(h=>!gone.includes(h.id));savePH();}}
 function exec(q,px,t){
+  // Arena: no máximo 1 contrato posicionado
+  if(q&&SALA&&SALA.arena){const nq=pos.q+q;if(Math.abs(nq)>1){q=Math.sign(nq)-pos.q;if(!q){toastF("Na Arena é 1 contrato por vez.");return;}}}
   if(!q)return;salaTrade(q,px);
   if(pos.q===0||Math.sign(pos.q)===Math.sign(q)){pos.avg=(pos.avg*Math.abs(pos.q)+px*Math.abs(q))/(Math.abs(pos.q)+Math.abs(q));pos.q+=q;if(!pos.t)pos.t=t;return;}
   const close=Math.min(Math.abs(q),Math.abs(pos.q)),pts=(px-pos.avg)*Math.sign(pos.q);
@@ -3062,6 +3081,7 @@ function ui(){
   $("bo-unit").textContent=unit==="R$"?"$":"pts";
   setH($("bo-res"),`<dt>Qtd</dt><dd class="${cls(pos.q)}">${pos.q||"-"}</dd><dt>Res. Aberto</dt><dd class="${cls(openP)}">${v(openP)}</dd><dt>Res. do Dia</dt><dd class="${cls(dia)}">${v(dia)}</dd><dt>Médio</dt><dd>${pos.q?fmt(pos.avg):"-"}</dd><dt>Total</dt><dd class="${cls(realized+openP)}">${v(realized+openP)}</dd><dt>Operações</dt><dd>${trades.length}</dd>`);
   setH($("bo-orders"),orders.length?`<h4>Ordens</h4>`+orders.map((o,i)=>`<div><span>${o.side>0?"C":"V"} ${o.type==="stop"?"stop":"lim"} ${o.q} @ ${fmt(o.p)}</span><button data-ocx="${i}" aria-label="Cancelar ordem">×</button></div>`).join(""):"");
+  if(window.arTick)arTick();
   $("bo-clim").classList.toggle("armed",arm===1);$("bo-vlim").classList.toggle("armed",arm===-1);$("sim-chart").classList.toggle("arm",!!arm);
   document.querySelectorAll("#sim-tools [data-tool]").forEach(b=>{b.classList.toggle("on",b.dataset.tool===tool);});$("sim-mag").setAttribute("aria-pressed",mag);
   styUI();
@@ -3283,7 +3303,7 @@ async function carregaArqs(fs){if(!fs.length)return;if($("sim-anome").hidden)$("
   if(fs.length>1)toastF(res.join(" · "),true);}
 $("sim-fd").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   try{if(!curA)return toastF("Carregue primeiro os candles de 5 minutos.");const r=parseCSV(await readFile(f));BD=r.bars;await saveData();info();refresh();toastF(BD.length+" dias carregados.",true);}catch(x){toastF(x.message||"Não consegui ler esse arquivo.");}});
-$("sim-go").onclick=begin;$("sim-back").onclick=()=>{stop();back();};$("sim-play").onclick=play;$("sim-next").onclick=()=>{stop();if(cur<0)return begin();step();};
+$("sim-go").onclick=begin;$("sim-back").onclick=()=>{stop();back();};$("sim-play").onclick=()=>{if(SALA&&SALA.arena&&!SALA.host)return arCmd();play();};$("sim-next").onclick=()=>{stop();if(cur<0)return begin();step();};
 $("sim-speed").onchange=()=>{if(timer){stop();play();}else salaPush(true);};
 document.querySelectorAll(".ptf").forEach(el=>el.addEventListener("click",e=>{const b=e.target.closest("[data-tf]");if(!b)return;const P=el.dataset.p==="a"?PA:PB;P.tf=b.dataset.tf;P.view.follow=true;P.view.po=0;P.view.vz=1;build(P);draw(P);ui();save();}));
 $("sim-dual").onclick=()=>{dual=!dual;ui();requestAnimationFrame(()=>{buildAll();drawAll();});save();};
@@ -3376,6 +3396,8 @@ const modK=e=>{if($("v-treino").hidden)return;if(e.key==="Alt")e.preventDefault(
 document.addEventListener("keydown",e=>{if(e.key==="Shift"||e.key==="Alt")modK(e);});document.addEventListener("keyup",e=>{if(e.key==="Shift"||e.key==="Alt")modK(e);});
 addEventListener("blur",()=>{mods.shift=mods.alt=false;});
 document.addEventListener("keydown",e=>{if($("v-treino").hidden||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName))return;
+  if(SALA&&SALA.arena&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();toastF("Na Arena não dá para voltar nem pular candles.");return;}
+  if(SALA&&SALA.arena&&!SALA.host&&e.key===" "){e.preventDefault();arCmd();return;}
   if(SALA&&!SALA.host&&(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key===" ")){e.preventDefault();toastF("Na sala, quem controla o replay é quem criou a sala.");return;}
   if(e.key==="ArrowLeft"){e.preventDefault();stop();back();}
   else if(e.key==="ArrowRight"){e.preventDefault();stop();if(cur<0)begin();else step();}
@@ -3419,6 +3441,7 @@ function applyClk(c,live){if(!SALA||SALA.host||!B.length||!c)return;
   const f0=part?part.f:0;if(cur===T&&F-f0>0.001)advance((F-f0)*base*60);
   if(c.play&&!timer){let t0=performance.now();timer=setInterval(()=>{const t=performance.now(),dt=Math.min(1,(t-t0)/1000);t0=t;advance(dt*(+$("sim-speed").value||1));},100);$("sim-play").textContent="❚❚";}
   else if(!c.play&&timer){clearInterval(timer);timer=null;$("sim-play").textContent="▶";}
+  if(!timer)ui();
 }
 // só a dona da turma abre sala (no Claude a página é só dela)
 const souDonaS=()=>!window.__FB||!!window.__FB.dona;
@@ -3474,7 +3497,7 @@ async function salaSair(encerrar){const S=SALA;if(!S)return;if(!encerrar||!S.hos
   SALA=null;salaUI();if(!S.host&&!S.recarga)setTimeout(salaLimpa,0);
   if(encerrar&&S.host&&sDb){try{const q=await sDb.collection("salas/"+S.code+"/m").get();await Promise.all(q.docs.map(dc=>sDb.doc("salas/"+S.code+"/m/"+dc.id).delete().catch(()=>{})));
       await sDb.doc("salas/"+S.code+"/d/c").delete();await sDb.doc("salas/"+S.code).delete();toastF("Sala encerrada.",true);}catch(e){console.error("[sala] encerrar",e);}}}
-function sMsg(tx,op){if(!SALA||!sDb||!tx)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function sMsg(tx,op){if(!SALA||!sDb||!tx||SALA.arena)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   sDb.doc("salas/"+SALA.code+"/m/"+id).set({n:sNick(),tx:String(tx).slice(0,300),ts:Date.now(),by:sUid||"",op:op?1:0}).catch(e=>{console.error("[sala] msg",e);toastF("Não consegui enviar a mensagem.");});}
 function salaTrade(q,px){if(!SALA)return;sMsg((q>0?"comprou ":"vendeu ")+(+Math.abs(q).toFixed(2))+" a "+fmt(px),1);}
 let zEd=false,chtSeen=0;
@@ -3537,7 +3560,7 @@ $("sala-abertas").addEventListener("click",e=>{const b=e.target.closest("button[
 async function salaAbWatch(n){if(sAbOn)return;
   const pronto=window.__FB?!!window.__FB.uid:false;   // na versão do site; no Claude a sala é só sua
   if(!pronto){if(window.__FB!==undefined||n<6){if(n<40)setTimeout(()=>salaAbWatch(n+1),3000);}return;}
-  if(!await sInit())return;sAbOn=true;
+  if(!await sInit())return;sAbOn=true;arInbox();
   sDb.collection("salas").onSnapshot(q=>{const ag=Date.now();
     const cfg=q.docs.find(dc=>dc.id==="_cfg");zTurma=cfg?((cfg.data()||{}).zoom||""):"";
     sAb=q.docs.map(dc=>({code:dc.id,...JSON.parse(JSON.stringify(dc.data()||{}))}))
@@ -3547,7 +3570,7 @@ async function salaAbWatch(n){if(sAbOn)return;
   const me=sUid||"x",bate=()=>sDb.doc("salas/_online/u/"+me).set({n:sNick(),at:Date.now()}).catch(()=>{});window.__salaBate=bate;bate();setInterval(bate,60000);
   addEventListener("pagehide",()=>{sDb.doc("salas/_online/u/"+me).set({n:sNick(),at:0}).catch(()=>{});});
   let onl=[];const pinta=()=>{const ag=Date.now();setH($("sala-onl"),onl.filter(x=>ag-x.at<150000).sort((a,b)=>(b.id===me)-(a.id===me)).map(x=>`<span class="${x.id===me?"eu":""}" ${x.id===me?'title="Clique para trocar seu nome"':""}>${sEsc(x.n)}${x.id===me?" (você) ✎":""}</span>`).join(""));};
-  sDb.collection("salas/_online/u").onSnapshot(q=>{onl=q.docs.map(dc=>({id:dc.id,...JSON.parse(JSON.stringify(dc.data()||{}))}));pinta();},e=>console.error("[sala] online",e));setInterval(pinta,30000);}
+  sDb.collection("salas/_online/u").onSnapshot(q=>{onl=q.docs.map(dc=>({id:dc.id,...JSON.parse(JSON.stringify(dc.data()||{}))}));arOnl=onl;pinta();arUI();},e=>console.error("[sala] online",e));setInterval(pinta,30000);}
 setTimeout(()=>salaAbWatch(0),3000);
 $("sala-cht").onclick=()=>{const c=$("sala-chat");c.hidden=!c.hidden;if(!c.hidden){const el=$("sala-msgs");el.scrollTop=el.scrollHeight;$("sala-tx").focus();}chtBadge();};
 $("sala-zoom").addEventListener("click",e=>{if(!SALA)return;e.preventDefault();if(/^https:/.test(SALA.zoom||"")){if(SALA.host)return zGo(SALA.zoom);window.open(SALA.zoom,"_blank","noopener");return;}if(SALA.host){zEd=true;salaUI();$("sala-zin").focus();}});
@@ -3596,6 +3619,115 @@ $("sala-sair").onclick=()=>{if(!SALA)return;if(SALA.host&&!$("sala-sair").datase
   delete $("sala-sair").dataset.arm;salaSair(true);};
 salaUI();
 addEventListener("resize",()=>{if(!$("v-treino").hidden)drawAll();});
+// ---------- Arena: duelo de replay entre duas pessoas ----------
+// quem desafia escolhe ativo, data e velocidade; os dois veem o mesmo replay, no mesmo ritmo,
+// sem voltar nem pular candles, com 1 contrato. O placar fica no canto de baixo do gráfico.
+let AR=null,arOnl=[],arConv=null,arUn=[],arPS={},arLast={t:null,at:0},arT=0,arSpd=+lsg("cs-ar-spd")||10;
+const arIn=()=>document.body.classList.contains("arena");
+const arPtsS=x=>(x>0?"+":"")+fmt(x||0)+" pts";
+function arMy(){const lp=lastPx(),o=pos.q&&lp!=null?(lp-pos.avg)*pos.q:0;return realized+o;}
+function arUI(){const lob=$("ar-lob");if(!lob)return;
+  const show=arIn()&&!(AR&&AR.st!=="conv");lob.hidden=!show;
+  const tn=$("tn-ar");if(tn)tn.textContent=arConv&&!AR?"1":"";
+  if(show){let h=`<div class="arh">⚔ Arena de replays</div>`;
+    if(!window.__FB)h+=`<p>A Arena funciona no site da turma, onde cada um entra com a sua conta. Abra por lá para desafiar alguém.</p>`;
+    else if(arConv&&!AR)h+=`<p><b>${sEsc(arConv.n)}</b> te desafiou!<br><small>${sEsc(arConv.ativo||"")} · ${sEsc(arDia(arConv.dia))} · ${sEsc(arConv.spd)}x</small></p><div class="arrow2"><button class="arok" data-ar="ok">Aceitar duelo</button><button data-ar="nao">Recusar</button></div>`;
+    else if(AR&&AR.st==="conv")h+=`<p>Esperando <b>${sEsc(AR.op.n)}</b> aceitar o desafio…</p><div class="arrow2"><button data-ar="cancel">Cancelar desafio</button></div>`;
+    else{const me=sUid||"x",ag=Date.now(),os=arOnl.filter(x=>x.id!==me&&ag-(x.at||0)<150000);
+      h+=`<p>1. Escolha o ativo e a data em <b>Começar em</b>.<br>2. Escolha a velocidade.<br>3. Desafie quem está online.<br><small>No duelo: 1 contrato, ninguém volta nem acelera, e o ▶ vale para os dois.</small></p>
+        <label>Velocidade <select id="ar-spd">${[1,2,5,10,30,60].map(v=>`<option value="${v}" ${v===arSpd?"selected":""}>${v===1?"1x (tempo real)":v+"x"}</option>`).join("")}</select></label>
+        <div class="arol">${os.length?os.map(x=>`<button data-ard="${sEsc(x.id)}" data-n="${sEsc(x.n)}">⚔ Desafiar ${sEsc(x.n)}</button>`).join(""):`<small>Ninguém online agora. Quando alguém abrir o site, aparece aqui.</small>`}</div>`;}
+    setH(lob,h);}
+  arSc();arLock();}
+window.arUI=arUI;
+const arDia=v=>{const m=String(v||"").match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(v||"");};
+function arSc(){const sc=$("ar-sc");if(!sc)return;const on=!!(AR&&AR.st!=="conv");sc.hidden=!on;if(!on)return;
+  const mine=arMy(),op=(arPS[AR.role==="a"?"b":"a"]||{}),ot=op.t||0,fim=AR.st==="fim";
+  const L=[{n:sNick()+" (você)",t:mine},{n:AR.op.n,t:ot}],lead=mine===ot?-1:mine>ot?0:1;
+  let h=L.map((x,i)=>`<div class="arl ${i===lead?"lead":""}"><span>${sEsc(x.n)}</span><b class="${x.t>0?"pos":x.t<0?"neg":""}">${arPtsS(x.t)}</b></div>`).join("");
+  h+=`<div class="art">${trades.length} op. suas · ${op.ops||0} de ${sEsc(AR.op.n)}</div>`;
+  if(fim)h+=`<div class="arres">${lead<0?"Empate!":lead===0?"🏆 Você venceu por "+fmt(Math.abs(mine-ot))+" pts":"🏆 "+sEsc(AR.op.n)+" venceu por "+fmt(Math.abs(mine-ot))+" pts"}</div><button data-ar="sair">Sair da Arena</button>`;
+  else h+=`<button data-ar="fim">Encerrar duelo</button>`;
+  setH(sc,h);}
+const AR_LK=["sim-go","sim-back","sim-next","sim-speed","sim-start","sim-ativo","sim-live","sim-dados","sim-atrash","bo-qty"];
+let arLk=false;
+function arLock(){const on=!!(AR&&AR.st!=="conv");document.body.classList.toggle("arduelo",on);if(on){const dp=$("sim-dpanel");if(dp&&!dp.hidden){dp.hidden=true;$("sim-dados").setAttribute("aria-expanded","false");}}
+  if(on){AR_LK.forEach(i=>{const e=$(i);if(e)e.disabled=true;});$("bo-qty").value="1";document.querySelectorAll(".bo3 button").forEach(b=>b.disabled=true);$("sim-play").disabled=AR.st!=="on";arLk=true;}
+  else if(arLk){arLk=false;["sim-ativo","sim-live","sim-dados","sim-atrash","bo-qty","sim-play"].forEach(i=>{const e=$(i);if(e)e.disabled=false;});document.querySelectorAll(".bo3 button").forEach(b=>b.disabled=false);salaUI();}}
+{const _sUI=salaUI;salaUI=function(){_sUI();if(AR)arLock();};}
+function arPush(){if(!AR||!sDb||AR.st==="conv")return;const t=arMy();arLast={t,at:Date.now()};clearTimeout(arT);
+  sDb.doc(`salas/${AR.id}/p/${AR.role}`).set({n:sNick(),t:+t.toFixed(6),ops:trades.length,at:Date.now()}).catch(e=>console.error("[arena] placar",e));}
+function arTick(){if(!AR||AR.st!=="on"){if(AR)arSc();return;}arSc();const t=arMy();if(t===arLast.t)return;
+  const w=1500-(Date.now()-arLast.at);clearTimeout(arT);if(w<=0)arPush();else arT=setTimeout(arPush,w);}
+window.arTick=arTick;
+function arWatch(){arUn.forEach(f=>{try{f();}catch(_){}});arUn=[];const id=AR.id;
+  arUn.push(sDb.doc("salas/"+id).onSnapshot(sn=>{if(!AR||AR.id!==id)return;
+    if(!sn.exists){if(AR.st!=="fim"){toastF("O duelo foi cancelado.");arFecha();}return;}
+    const x=JSON.parse(JSON.stringify(sn.data()||{}));
+    if(x.st==="nao"&&AR.host){toastF(AR.op.n+" recusou o desafio.");arApaga(id);arFecha();return;}
+    if(x.st==="on"&&AR.st==="conv"&&AR.host){AR.st="on";arComeca(x);return;}
+    if(x.st==="fim"&&AR.st!=="fim"){AR.st="fim";stop();arPush();arUI();toastF("Duelo encerrado.",true);}
+    if(AR.host&&x.cmd&&x.cmd.at>(AR.cmdAt||0)){AR.cmdAt=x.cmd.at;if(AR.st==="on"){if(x.cmd.play&&!timer)play();else if(!x.cmd.play&&timer)stop();}}
+  },e=>console.error("[arena] duelo",e)));
+  arUn.push(sDb.collection("salas/"+id+"/p").onSnapshot(q=>{q.docs.forEach(dc=>{arPS[dc.id]=JSON.parse(JSON.stringify(dc.data()||{}));});arSc();},e=>console.error("[arena] placar",e)));}
+async function arCarrega(x,id){
+  const d=await sDb.doc("salas/"+id+"/d/c").get();if(!d.exists)throw new Error("sem candles");const y=JSON.parse(JSON.stringify(d.data()));
+  const aid="SALA"+id;await idb.set(aid,{B:pack(sDec(y.b)),BD:pack(sDec(y.bd)),base:x.base||5,meta:x.meta||{}});
+  if(!AL.some(a=>a.id===aid))AL.push({id:aid,nome:"Arena · "+String(x.ativo||"").slice(0,16)});
+  try{localStorage.removeItem(STK(aid));}catch(_){}
+  AR.prevA=curA&&!/^(SALA|LIVE_)/.test(curA)?curA:AR.prevA;
+  await openAsset(aid);if(x.mk)$("bo-asset").value=x.mk;$("sim-speed").value=String(x.spd||10);}
+async function arDesafiar(u,n){
+  if(AR)return toastF("Você já tem um duelo aberto.");
+  if(!curA||!B.length||/^(LIVE_|SALA)/.test(curA))return toastF("Escolha primeiro um ativo da lista de replays.");
+  const v=$("sim-start").value;if(!v)return toastF("Escolha a data em Começar em.");
+  const [y,m,d]=v.split("-").map(Number),k=y*10000+m*100+d,i=B.findIndex(b=>dayKey(b.t)>=k);
+  if(i<1)return toastF("Essa data não tem candles, ou não tem histórico antes dela. Escolha outra.");
+  if(!await sInit())return;
+  const id="AR"+Math.random().toString(36).slice(2,8).toUpperCase(),i0=Math.max(0,i-1500),sl=B.slice(i0,Math.min(B.length,i+3000)),bd=BD.filter(b=>b.t<=B[i].t).slice(-400);
+  const nm=(AL.find(a=>a.id===curA)||{}).nome||meta.ativo||"Ativo";
+  AR={id,host:true,role:"a",op:{u,n},st:"conv",prevA:curA};arPS={};arUI();
+  try{await sDb.doc("salas/"+id+"/d/c").set({b:sEnc(sl,meta.dec),bd:sEnc(bd,meta.dec)});
+    await sDb.doc("salas/"+id).set({arena:1,host:sUid||"",nick:sNick(),a:{u:sUid||"",n:sNick()},b:{u,n},st:"conv",ativo:nm,base,meta,mk:$("bo-asset").value,dia:v,spd:arSpd,ts:Date.now()});
+    await sDb.doc("salas/_arena/c/"+u).set({id,n:sNick(),de:sUid||"",ativo:nm,dia:v,spd:arSpd,at:Date.now()});}
+  catch(e){console.error("[arena] desafiar",e);AR=null;arUI();return toastF("Não consegui enviar o desafio.");}
+  arWatch();toastF("Desafio enviado para "+n+".",true);}
+async function arComeca(x){
+  try{await arCarrega(x,AR.id);}catch(e){console.error("[arena] carregar",e);toastF("Não consegui abrir o replay do duelo.");return;}
+  SALA={code:AR.id,host:true,off:0,arena:1};await salaLigar();
+  $("sim-start").value=x.dia;begin();pre=Math.min(pre,30);ui();salaPush(true);arPush();arUI();
+  if(!arIn())location.hash="#arena";toastF(AR.op.n+" aceitou! Toque ▶ quando os dois estiverem prontos.",true);}
+async function arAceita(){const c=arConv;if(!c)return;if(AR)return toastF("Você já está num duelo.");if(!await sInit())return;
+  let x;try{const s=await sDb.doc("salas/"+c.id).get();if(!s.exists){arConvLimpa();return toastF("Esse desafio não existe mais.");}x=JSON.parse(JSON.stringify(s.data()||{}));}
+  catch(e){console.error("[arena] aceitar",e);return toastF("Não consegui abrir o desafio.");}
+  AR={id:c.id,host:false,role:"b",op:x.a||{n:c.n},st:"on",prevA:curA};arPS={};
+  try{await arCarrega(x,c.id);}catch(e){console.error("[arena] carregar",e);AR=null;arUI();return toastF("Não consegui carregar o replay do desafio.");}
+  SALA={code:c.id,host:false,off:0,ts:x.ts||0,hostNick:x.nick||"",arena:1};await salaLigar();
+  arWatch();await sDb.doc("salas/"+c.id).update({st:"on",bOk:Date.now()}).catch(e=>console.error("[arena] aceitar",e));
+  arConvLimpa();arPush();arUI();if(!arIn())location.hash="#arena";toastF("Duelo aceito! O ▶ vale para os dois.",true);}
+function arConvLimpa(){arConv=null;if(sDb&&sUid)sDb.doc("salas/_arena/c/"+sUid).delete().catch(()=>{});arUI();}
+function arCmd(){if(!AR||AR.st!=="on"||!sDb)return;sDb.doc("salas/"+AR.id).update({cmd:{play:!timer,at:Date.now()}}).catch(e=>console.error("[arena] play",e));}
+async function arApaga(id){if(!sDb)return;try{const qm=await sDb.collection("salas/"+id+"/m").get();await Promise.all(qm.docs.map(dc=>sDb.doc("salas/"+id+"/m/"+dc.id).delete().catch(()=>{})));const q=await sDb.collection("salas/"+id+"/p").get();await Promise.all(q.docs.map(dc=>sDb.doc("salas/"+id+"/p/"+dc.id).delete().catch(()=>{})));
+  await sDb.doc("salas/"+id+"/d/c").delete().catch(()=>{});await sDb.doc("salas/"+id).delete().catch(()=>{});}catch(e){console.error("[arena] apagar",e);}}
+async function arFecha(){const A=AR;if(!A)return;arUn.forEach(f=>{try{f();}catch(_){}});arUn=[];clearTimeout(arT);AR=null;arPS={};arLast={t:null,at:0};
+  if(SALA&&SALA.arena){stop();SALA.recarga=1;await salaSair(false);}
+  if(A.prevA&&AL.some(a=>a.id===A.prevA)&&curA!==A.prevA)await openAsset(A.prevA);
+  await salaLimpa();arUI();ui();}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#ar-lob button,#ar-sc button");if(!b)return;
+  if(b.dataset.ard)return arDesafiar(b.dataset.ard,b.dataset.n);
+  const a=b.dataset.ar;
+  if(a==="ok")return arAceita();
+  if(a==="nao"){const c=arConv;if(c&&sDb)sDb.doc("salas/"+c.id).update({st:"nao"}).catch(()=>{});arConvLimpa();return;}
+  if(a==="cancel"){const A=AR;if(!A)return;if(sDb){sDb.doc("salas/_arena/c/"+A.op.u).delete().catch(()=>{});await arApaga(A.id);}AR=null;arUn.forEach(f=>{try{f();}catch(_){}});arUn=[];arUI();toastF("Desafio cancelado.",true);return;}
+  if(a==="fim"){if(!AR||!sDb)return;if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Confirmar: encerrar";setTimeout(()=>{b.dataset.arm="";b.textContent="Encerrar duelo";},3000);return;}
+    stop();arPush();sDb.doc("salas/"+AR.id).update({st:"fim",fimAt:Date.now()}).catch(e=>console.error("[arena] fim",e));return;}
+  if(a==="sair"){const A=AR;await arFecha();if(A&&A.host)arApaga(A.id);return;}});
+document.addEventListener("change",e=>{if(e.target.id==="ar-spd"){arSpd=+e.target.value||10;lss("cs-ar-spd",String(arSpd));}});
+function arInbox(){if(!sUid)return;sDb.doc("salas/_arena/c/"+sUid).onSnapshot(sn=>{
+    const x=sn.exists?JSON.parse(JSON.stringify(sn.data()||{})):null,ok=x&&x.id&&Date.now()-(x.at||0)<3*3600000;
+    const novo=ok&&(!arConv||arConv.id!==x.id);arConv=ok?x:null;
+    if(novo&&!AR)toastF("⚔ "+x.n+" te desafiou na Arena! Abra a aba Arena para aceitar.",true);arUI();},e=>console.error("[arena] convite",e));}
+setInterval(()=>{if(arIn()&&!AR)arUI();},30000);
 window.simShow=()=>{requestAnimationFrame(()=>{ui();drawAll();});};
 initSim().catch(e=>{console.error("[treino] init",e);info();buildAll();ui();});
 // ---------- ativos da turma: a dona carrega os candles uma vez e todo mundo recebe ----------
