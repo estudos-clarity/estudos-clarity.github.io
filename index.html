@@ -1023,7 +1023,7 @@ body{font-size:15px;font-weight:400}
           <textarea id="sim-ptxt" rows="5" placeholder="Cole aqui os dados copiados do Profit (Ctrl+V)"></textarea>
           <div class="simpbtns"><button class="btn sm pri" id="sim-puse">Usar estes dados</button><button class="btn sm ghost" id="sim-pclose">Fechar</button></div>
         </div>
-        <p class="simhelp">Seta → avança e seta ← volta um candle, espaço toca e pausa. Roda do mouse aproxima, arrastar move o gráfico. Clique num desenho para mudar cor, tipo, espessura e texto. Delete apaga o desenho selecionado. Na boleta, C Limite e V Limite: clique depois no gráfico no preço da ordem. Para mudar o preço de uma ordem pendente (stop ou limite), segure a linha dela no gráfico e arraste. Com posição aberta, segure a linha da compra ou venda e arraste para colocar o stop (ou o alvo).</p>
+        <p class="simhelp">Seta → avança e seta ← volta um candle, espaço toca e pausa. Roda do mouse aproxima, arrastar move o gráfico. Clique num desenho para mudar cor, tipo, espessura e texto. No segmento, segure Shift para deixar a linha reta na horizontal. Delete apaga o desenho selecionado. Na boleta, C Limite e V Limite: clique depois no gráfico no preço da ordem. Para mudar o preço de uma ordem pendente (stop ou limite), segure a linha dela no gráfico e arraste. Com posição aberta, segure a linha da compra ou venda e arraste para colocar o stop (ou o alvo).</p>
       </div>
       <div class="simchart" id="sim-chart">
         <div class="simtools" id="sim-tools" role="toolbar" aria-label="Ferramentas" aria-orientation="vertical">
@@ -2925,7 +2925,7 @@ function draw(P){
     ctx.fillStyle=mc;ctx.fillRect(lx,ly,tw,20);ctx.fillStyle="#fff";ctx.textBaseline="middle";ctx.fillText(lab,lx+6,ly+10);ctx.restore();ctx.font="11px Jost, system-ui, sans-serif";}
   const last=bars[bars.length-1].c,yl=sc.y(last);ctx.fillStyle=ac;ctx.fillRect(cw,yl-9,PAD_R,18);ctx.fillStyle="#111";ctx.textBaseline="middle";ctx.fillText(fmt(last),cw+6,yl);
   for(const o of orders)ordTag(ctx,cw,W,Math.round(sc.y(o.p))+.5,o.side,o.type,o.q,o.p,cw-330);
-  const hv=P.hover,gs=mods.shift?1:mods.alt?-1:0;
+  const hv=P.hover,gs=GM||tool==="seg"?0:mods.shift?1:mods.alt?-1:0;
   if(hv&&gs&&cur>=0&&hv.x<cw){const gp=rnd(sc.p(hv.y)),lp=lastPx();ordTag(ctx,cw,W,Math.round(hv.y)+.5,gs,(gs>0?gp>lp:gp<lp)?"stop":"lim",qty(),gp,hv.x+16);}
   else if(hv){ctx.strokeStyle=mu;ctx.globalAlpha=.6;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(hv.x,0);ctx.lineTo(hv.x,ch);ctx.moveTo(0,hv.y);ctx.lineTo(cw,hv.y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
     ctx.fillStyle="#333";ctx.fillRect(cw,hv.y-9,PAD_R,18);ctx.fillStyle=fg;ctx.fillText(fmt(sc.p(hv.y)),cw+6,hv.y);
@@ -3369,7 +3369,7 @@ function hit(P,p){const sc=P.sc;let best=-1,bd=8;drw.forEach((d,i)=>{let dist=In
     if(dist<bd){bd=dist;best=i;}});return best;}
 PS.forEach(P=>{const cv=P.cv;
 cv.addEventListener("pointerdown",e=>{if(!P.bars.length||e.button!==0)return;const p=pt(P,e);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  if((e.shiftKey||e.altKey)&&p.x<P.W-PAD_R){if(ready())placeOrder(e.shiftKey?1:-1,rnd(P.sc.p(p.y)));return;}
+  if((e.shiftKey||e.altKey)&&p.x<P.W-PAD_R&&tool!=="seg"&&!(e.shiftKey&&sel>=0&&drw[sel]&&drw[sel].type==="seg"&&hdlAt(P,p))){if(ready())placeOrder(e.shiftKey?1:-1,rnd(P.sc.p(p.y)));return;}
   // ordem pendente (stop ou limite): segure a linha e arraste para outro preço
   if(!arm&&p.x<P.W-PAD_R){const oi=ordAt(P,p);if(oi>=0){P.od={i:oi};cv.setPointerCapture(e.pointerId);cv.style.cursor="ns-resize";return;}
     // segurar na linha da posição e arrastar: cria o stop (ou o alvo) onde soltar
@@ -3387,13 +3387,13 @@ cv.addEventListener("pointerdown",e=>{if(!P.bars.length||e.button!==0)return;con
   if(tool==="h"){drw.push(Object.assign({type:"h",p1:pr},sty.h));sel=drw.length-1;tool="";drawAll();ui();save();return;}
   if(!pend){pend=Object.assign({type:tool,t1:t,p1:pr},sty[tool]);return;}
   if(pend.type==="fib"&&!pend.st2){pend.t2=t;pend.p2=pr;pend.st2=1;pend.t3=t;pend.p3=pr;drawAll();toastF("Agora clique onde a Fibo vai ser posicionada.",true);return;}
-  if(pend.st2){pend.t3=t;pend.p3=pr;delete pend.st2;}else{pend.t2=t;pend.p2=pr;}
+  if(pend.st2){pend.t3=t;pend.p3=pr;delete pend.st2;}else{pend.t2=t;pend.p2=pend.type==="seg"&&e.shiftKey?pend.p1:pr;}
   drw.push(pend);const nt=pend.type==="txt";pend=null;sel=drw.length-1;tool="";drawAll();ui();save();if(nt){const si=sel;setTimeout(()=>openEd(P,si,true),60);}});
 cv.addEventListener("pointermove",e=>{if(!P.bars.length)return;const p=pt(P,e);P.hover=p;mods.shift=e.shiftKey;mods.alt=e.altKey;cv.style.cursor=P.tdrag||(p.y>P.H-PAD_B&&p.x<P.W-PAD_R)?"ew-resize":p.x>P.W-PAD_R||P.adrag?"ns-resize":P.drag?"grabbing":arm?"crosshair":({"":"grab",sel:"default",era:"pointer"})[tool]||"crosshair";
   if(P.od&&P.od.i<0){if(Math.abs(p.y-P.od.y0)<4||!pos.q)return;orders.push({side:-Math.sign(pos.q),q:Math.abs(pos.q),p:rnd(P.sc.p(p.y)),type:"stop",novo:1});P.od.i=orders.length-1;}
   if(P.od){const o=orders[P.od.i];if(o){o.p=rnd(P.sc.p(p.y));P.od.moved=1;cv.style.cursor="ns-resize";drawAll();}return;}
   if(!arm&&p.x<P.W-PAD_R&&(ordAt(P,p)>=0||(pos.q&&Math.abs(P.sc.y(pos.avg)-p.y)<6)))cv.style.cursor="ns-resize";
-  if(P.rs){const d=drw[P.rs.i];if(d){d[P.rs.t]=tOfI(P,P.sc.i(p.x));d[P.rs.p]=snapP(P,p);cv.style.cursor="crosshair";drawAll();}return;}
+  if(P.rs){const d=drw[P.rs.i];if(d){d[P.rs.t]=tOfI(P,P.sc.i(p.x));d[P.rs.p]=d.type==="seg"&&e.shiftKey&&(P.rs.p==="p1"||P.rs.p==="p2")?d[P.rs.p==="p1"?"p2":"p1"]:snapP(P,p);cv.style.cursor="crosshair";drawAll();}return;}
   if((tool==="sel"||!tool)&&hdlAt(P,p))cv.style.cursor="crosshair";
   if(P.mv){const d=drw[P.mv.i],m=P.mv;if(d){if(d.type==="h"){d.p1=snapP(P,p);cv.style.cursor="ns-resize";}
       else{const di=P.sc.i(p.x)-m.i0,dp=rnd(P.sc.p(p.y)-m.p0);if(di||dp)m.moved=1;
@@ -3404,7 +3404,7 @@ cv.addEventListener("pointermove",e=>{if(!P.bars.length)return;const p=pt(P,e);P
   if(P.tdrag){P.view.bw=Math.max(1.5,Math.min(40,P.tdrag.bw*Math.exp(-(p.x-P.tdrag.x)/160)));draw(P);return;}
   if(P.adrag){P.view.vz=Math.max(0.15,Math.min(8,P.adrag.vz*Math.exp((p.y-P.adrag.y)/160)));draw(P);return;}
   if(P.drag){const d=Math.round((p.x-P.drag.x)/P.view.bw);const v=P.drag.off-(P.drag.rs-3.5)+d,mx=Math.max(4,Math.floor((P.W-PAD_R)/P.view.bw)-6);P.view.off=Math.max(0,Math.min(P.bars.length-5,v));P.view.rs=v<0?Math.min(mx,3.5-v):3.5;P.view.follow=P.view.off===0;P.view.po=P.drag.po+(p.y-P.drag.y)/(P.H-PAD_B)*P.drag.rng;}
-  if(pend){const tt=tOfI(P,P.sc.i(p.x)),pp=snapP(P,p);if(pend.st2){pend.t3=tt;pend.p3=pp;}else{pend.t2=tt;pend.p2=pp;}drawAll();}else draw(P);});
+  if(pend){const tt=tOfI(P,P.sc.i(p.x)),pp=snapP(P,p);if(pend.st2){pend.t3=tt;pend.p3=pp;}else{pend.t2=tt;pend.p2=pend.type==="seg"&&e.shiftKey?pend.p1:pp;}drawAll();}else draw(P);});
 cv.addEventListener("pointerup",()=>{if(P.od){const o=P.od.i>=0?orders[P.od.i]:null,mv=P.od.moved;P.od=null;if(o&&mv){const lp=lastPx();if(lp!=null)o.type=(o.side>0?o.p>lp:o.p<lp)?"stop":"lim";const nv=o.novo;delete o.novo;drawAll();ui();save();
     toastF(nv?(o.type==="stop"?"Stop colocado em ":"Alvo colocado em ")+fmt(o.p)+".":(o.side>0?"Compra ":"Venda ")+(o.type==="stop"?"stop":"limitada")+" movida para "+fmt(o.p)+".",true);}}
   if(P.mv||P.rs){P.mv=null;P.rs=null;save();ui();}P.drag=null;P.adrag=null;P.tdrag=null;if(P.meas)P.meas.on=false;});
