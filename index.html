@@ -1020,7 +1020,7 @@ body{font-size:15px;font-weight:400}
           <textarea id="sim-ptxt" rows="5" placeholder="Cole aqui os dados copiados do Profit (Ctrl+V)"></textarea>
           <div class="simpbtns"><button class="btn sm pri" id="sim-puse">Usar estes dados</button><button class="btn sm ghost" id="sim-pclose">Fechar</button></div>
         </div>
-        <p class="simhelp">Seta → avança e seta ← volta um candle, espaço toca e pausa. Roda do mouse aproxima, arrastar move o gráfico. Clique num desenho para mudar cor, tipo, espessura e texto. Delete apaga o desenho selecionado. Na boleta, C Limite e V Limite: clique depois no gráfico no preço da ordem.</p>
+        <p class="simhelp">Seta → avança e seta ← volta um candle, espaço toca e pausa. Roda do mouse aproxima, arrastar move o gráfico. Clique num desenho para mudar cor, tipo, espessura e texto. Delete apaga o desenho selecionado. Na boleta, C Limite e V Limite: clique depois no gráfico no preço da ordem. Para mudar o preço de uma ordem pendente (stop ou limite), segure a linha dela no gráfico e arraste.</p>
       </div>
       <div class="simchart" id="sim-chart">
         <div class="simtools" id="sim-tools" role="toolbar" aria-label="Ferramentas" aria-orientation="vertical">
@@ -3340,6 +3340,7 @@ function openEd(P,i,isNew){const d=drw[i];if(!d)return;const old=document.queryS
     if(j>=0){if(v)d.tx=v;else if(isNew||!d.tx){drw.splice(j,1);sel=-1;}}drawAll();ui();save();};
   ta.addEventListener("blur",fin);ta.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape"||(e.key==="Enter"&&!e.shiftKey)){e.preventDefault();ta.blur();}});}
 // ---------- mouse nos gráficos ----------
+function ordAt(P,p){let best=-1,bd=6;orders.forEach((o,i)=>{const d=Math.abs(P.sc.y(o.p)-p.y);if(d<bd){bd=d;best=i;}});return best;}
 const pt=(P,e)=>{const r=P.cv.getBoundingClientRect();return {x:(e.clientX-r.left)*(P.W/r.width),y:(e.clientY-r.top)*(P.H/r.height)};};
 function hit(P,p){const sc=P.sc;let best=-1,bd=8;drw.forEach((d,i)=>{let dist=Infinity;
     if(d.type==="h")dist=Math.abs(sc.y(d.p1)-p.y);
@@ -3353,6 +3354,8 @@ function hit(P,p){const sc=P.sc;let best=-1,bd=8;drw.forEach((d,i)=>{let dist=In
 PS.forEach(P=>{const cv=P.cv;
 cv.addEventListener("pointerdown",e=>{if(!P.bars.length||e.button!==0)return;const p=pt(P,e);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   if((e.shiftKey||e.altKey)&&p.x<P.W-PAD_R){if(ready())placeOrder(e.shiftKey?1:-1,rnd(P.sc.p(p.y)));return;}
+  // ordem pendente (stop ou limite): segure a linha e arraste para outro preço
+  if(!arm&&p.x<P.W-PAD_R){const oi=ordAt(P,p);if(oi>=0){P.od={i:oi};cv.setPointerCapture(e.pointerId);cv.style.cursor="ns-resize";return;}}
   if(!arm&&p.y>P.H-PAD_B&&p.x<P.W-PAD_R){P.tdrag={x:p.x,bw:P.view.bw};cv.setPointerCapture(e.pointerId);return;}
   if(!arm&&p.x>P.W-PAD_R){P.adrag={y:p.y,vz:P.view.vz||1};cv.setPointerCapture(e.pointerId);return;}
   if(arm){placeOrder(arm,rnd(P.sc.p(p.y)));return;}
@@ -3369,6 +3372,8 @@ cv.addEventListener("pointerdown",e=>{if(!P.bars.length||e.button!==0)return;con
   if(pend.st2){pend.t3=t;pend.p3=pr;delete pend.st2;}else{pend.t2=t;pend.p2=pr;}
   drw.push(pend);const nt=pend.type==="txt";pend=null;sel=drw.length-1;tool="";drawAll();ui();save();if(nt){const si=sel;setTimeout(()=>openEd(P,si,true),60);}});
 cv.addEventListener("pointermove",e=>{if(!P.bars.length)return;const p=pt(P,e);P.hover=p;mods.shift=e.shiftKey;mods.alt=e.altKey;cv.style.cursor=P.tdrag||(p.y>P.H-PAD_B&&p.x<P.W-PAD_R)?"ew-resize":p.x>P.W-PAD_R||P.adrag?"ns-resize":P.drag?"grabbing":arm?"crosshair":({"":"grab",sel:"default",era:"pointer"})[tool]||"crosshair";
+  if(P.od){const o=orders[P.od.i];if(o){o.p=rnd(P.sc.p(p.y));P.od.moved=1;cv.style.cursor="ns-resize";drawAll();}return;}
+  if(!arm&&p.x<P.W-PAD_R&&ordAt(P,p)>=0)cv.style.cursor="ns-resize";
   if(P.rs){const d=drw[P.rs.i];if(d){d[P.rs.t]=tOfI(P,P.sc.i(p.x));d[P.rs.p]=snapP(P,p);cv.style.cursor="crosshair";drawAll();}return;}
   if((tool==="sel"||!tool)&&hdlAt(P,p))cv.style.cursor="crosshair";
   if(P.mv){const d=drw[P.mv.i],m=P.mv;if(d){if(d.type==="h"){d.p1=snapP(P,p);cv.style.cursor="ns-resize";}
@@ -3381,9 +3386,10 @@ cv.addEventListener("pointermove",e=>{if(!P.bars.length)return;const p=pt(P,e);P
   if(P.adrag){P.view.vz=Math.max(0.15,Math.min(8,P.adrag.vz*Math.exp((p.y-P.adrag.y)/160)));draw(P);return;}
   if(P.drag){const d=Math.round((p.x-P.drag.x)/P.view.bw);const v=P.drag.off-(P.drag.rs-3.5)+d,mx=Math.max(4,Math.floor((P.W-PAD_R)/P.view.bw)-6);P.view.off=Math.max(0,Math.min(P.bars.length-5,v));P.view.rs=v<0?Math.min(mx,3.5-v):3.5;P.view.follow=P.view.off===0;P.view.po=P.drag.po+(p.y-P.drag.y)/(P.H-PAD_B)*P.drag.rng;}
   if(pend){const tt=tOfI(P,P.sc.i(p.x)),pp=snapP(P,p);if(pend.st2){pend.t3=tt;pend.p3=pp;}else{pend.t2=tt;pend.p2=pp;}drawAll();}else draw(P);});
-cv.addEventListener("pointerup",()=>{if(P.mv||P.rs){P.mv=null;P.rs=null;save();ui();}P.drag=null;P.adrag=null;P.tdrag=null;if(P.meas)P.meas.on=false;});
+cv.addEventListener("pointerup",()=>{if(P.od){const o=orders[P.od.i],mv=P.od.moved;P.od=null;if(o&&mv){const lp=lastPx();if(lp!=null)o.type=(o.side>0?o.p>lp:o.p<lp)?"stop":"lim";drawAll();ui();save();toastF((o.side>0?"Compra ":"Venda ")+(o.type==="stop"?"stop":"limitada")+" movida para "+fmt(o.p)+".",true);}}
+  if(P.mv||P.rs){P.mv=null;P.rs=null;save();ui();}P.drag=null;P.adrag=null;P.tdrag=null;if(P.meas)P.meas.on=false;});
 cv.addEventListener("dblclick",e=>{const q=pt(P,e),h=q.x<P.W-PAD_R?hit(P,q):-1;if(h>=0){sel=h;ui();drawAll();if(drw[h].type==="txt")openEd(P,h,false);return;}if(q.x>P.W-PAD_R||!tool){P.view.vz=1;P.view.po=0;draw(P);}});
-cv.addEventListener("pointerleave",()=>{P.hover=null;P.drag=null;draw(P);});
+cv.addEventListener("pointerleave",()=>{P.hover=null;P.drag=null;if(!P.od)draw(P);});
 cv.addEventListener("wheel",e=>{if(!P.bars.length)return;e.preventDefault();
   if(pt(P,e).x>P.W-PAD_R){P.view.vz=Math.max(0.15,Math.min(8,(P.view.vz||1)*(e.deltaY>0?1.12:0.89)));draw(P);return;}
   P.view.bw=Math.max(1.5,Math.min(40,P.view.bw*(e.deltaY>0?0.88:1.14)));draw(P);},{passive:false});
@@ -3672,11 +3678,12 @@ function arWatch(){arUn.forEach(f=>{try{f();}catch(_){}});arUn=[];const id=AR.id
   arUn.push(sDb.collection("salas/"+id+"/p").onSnapshot(q=>{q.docs.forEach(dc=>{arPS[dc.id]=JSON.parse(JSON.stringify(dc.data()||{}));});arSc();},e=>console.error("[arena] placar",e)));}
 async function arCarrega(x,id){
   const d=await sDb.doc("salas/"+id+"/d/c").get();if(!d.exists)throw new Error("sem candles");const y=JSON.parse(JSON.stringify(d.data()));
-  const aid="SALA"+id;await idb.set(aid,{B:pack(sDec(y.b)),BD:pack(sDec(y.bd)),base:x.base||5,meta:x.meta||{}});
+  let bb=y.b?sDec(y.b):[];for(let k=0;k<(y.n||0);k++){const q=await sDb.doc("salas/"+id+"/d/p"+k).get();if(!q.exists)throw new Error("parte "+k);bb=bb.concat(sDec(JSON.parse(JSON.stringify(q.data())).b));}
+  const aid="SALA"+id;await idb.set(aid,{B:pack(bb),BD:pack(sDec(y.bd)),base:x.base||5,meta:x.meta||{}});
   if(!AL.some(a=>a.id===aid))AL.push({id:aid,nome:"Arena · "+String(x.ativo||"").slice(0,16)});
   try{localStorage.removeItem(STK(aid));}catch(_){}
   AR.prevA=curA&&!/^(SALA|LIVE_)/.test(curA)?curA:AR.prevA;
-  await openAsset(aid);if(x.mk)$("bo-asset").value=x.mk;$("sim-speed").value=String(x.spd||10);}
+  await openAsset(aid);if(x.mk)$("bo-asset").value=x.mk;$("sim-speed").value=String(x.spd||10);if(x.dia)$("sim-start").value=x.dia;}
 async function arDesafiar(u,n){
   if(AR)return toastF("Você já tem um duelo aberto.");
   if(!curA||!B.length||/^(LIVE_|SALA)/.test(curA))return toastF("Escolha primeiro um ativo da lista de replays.");
@@ -3684,10 +3691,11 @@ async function arDesafiar(u,n){
   const [y,m,d]=v.split("-").map(Number),k=y*10000+m*100+d,i=B.findIndex(b=>dayKey(b.t)>=k);
   if(i<1)return toastF("Essa data não tem candles, ou não tem histórico antes dela. Escolha outra.");
   if(!await sInit())return;
-  const id="AR"+Math.random().toString(36).slice(2,8).toUpperCase(),i0=Math.max(0,i-1500),sl=B.slice(i0,Math.min(B.length,i+3000)),bd=BD.filter(b=>b.t<=B[i].t).slice(-400);
-  const nm=(AL.find(a=>a.id===curA)||{}).nome||meta.ativo||"Ativo";
-  AR={id,host:true,role:"a",op:{u,n},st:"conv",prevA:curA};arPS={};arUI();
-  try{await sDb.doc("salas/"+id+"/d/c").set({b:sEnc(sl,meta.dec),bd:sEnc(bd,meta.dec)});
+  const id="AR"+Math.random().toString(36).slice(2,8).toUpperCase(),i0=Math.max(0,i-60000),sl=B.slice(i0,Math.min(B.length,i+8000)),bd=BD.filter(b=>b.t<=B[i].t);
+  const nm=(AL.find(a=>a.id===curA)||{}).nome||meta.ativo||"Ativo",PT=8000,np=Math.ceil(sl.length/PT);
+  AR={id,host:true,role:"a",op:{u,n},st:"conv",prevA:curA};arPS={};arUI();toastF("Enviando o replay para "+n+"…",true);
+  try{for(let k=0;k<np;k++)await sDb.doc("salas/"+id+"/d/p"+k).set({b:sEnc(sl.slice(k*PT,(k+1)*PT),meta.dec)});
+    await sDb.doc("salas/"+id+"/d/c").set({n:np,bd:sEnc(bd,meta.dec)});
     await sDb.doc("salas/"+id).set({arena:1,host:sUid||"",nick:sNick(),a:{u:sUid||"",n:sNick()},b:{u,n},st:"conv",ativo:nm,base,meta,mk:$("bo-asset").value,dia:v,spd:arSpd,ts:Date.now()});
     await sDb.doc("salas/_arena/c/"+u).set({id,n:sNick(),de:sUid||"",ativo:nm,dia:v,spd:arSpd,at:Date.now()});}
   catch(e){console.error("[arena] desafiar",e);AR=null;arUI();return toastF("Não consegui enviar o desafio.");}
@@ -3708,7 +3716,7 @@ async function arAceita(){const c=arConv;if(!c)return;if(AR)return toastF("Você
 function arConvLimpa(){arConv=null;if(sDb&&sUid)sDb.doc("salas/_arena/c/"+sUid).delete().catch(()=>{});arUI();}
 function arCmd(){if(!AR||AR.st!=="on"||!sDb)return;sDb.doc("salas/"+AR.id).update({cmd:{play:!timer,at:Date.now()}}).catch(e=>console.error("[arena] play",e));}
 async function arApaga(id){if(!sDb)return;try{const qm=await sDb.collection("salas/"+id+"/m").get();await Promise.all(qm.docs.map(dc=>sDb.doc("salas/"+id+"/m/"+dc.id).delete().catch(()=>{})));const q=await sDb.collection("salas/"+id+"/p").get();await Promise.all(q.docs.map(dc=>sDb.doc("salas/"+id+"/p/"+dc.id).delete().catch(()=>{})));
-  await sDb.doc("salas/"+id+"/d/c").delete().catch(()=>{});await sDb.doc("salas/"+id).delete().catch(()=>{});}catch(e){console.error("[arena] apagar",e);}}
+  const qd=await sDb.collection("salas/"+id+"/d").get();await Promise.all(qd.docs.map(dc=>sDb.doc("salas/"+id+"/d/"+dc.id).delete().catch(()=>{})));await sDb.doc("salas/"+id).delete().catch(()=>{});}catch(e){console.error("[arena] apagar",e);}}
 async function arFecha(){const A=AR;if(!A)return;arUn.forEach(f=>{try{f();}catch(_){}});arUn=[];clearTimeout(arT);AR=null;arPS={};arLast={t:null,at:0};
   if(SALA&&SALA.arena){stop();SALA.recarga=1;await salaSair(false);}
   if(A.prevA&&AL.some(a=>a.id===A.prevA)&&curA!==A.prevA)await openAsset(A.prevA);
