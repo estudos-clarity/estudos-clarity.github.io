@@ -2797,6 +2797,8 @@ function daily(){
   if(!BD.length)return fromB;
   const first=dayKey(B[0].t);
   const old=BD.filter(b=>dayKey(b.t)<first);
+  // diário de outro ativo (ex.: dólar dentro do WIN): preços muito diferentes, não mistura
+  if(old.length){const q=old[old.length-1].c/B[0].o;if(!(q>0.6&&q<1.6))return fromB;}
   return old.concat(fromB.filter(b=>dayKey(b.t)<=today));
 }
 // ---------- painéis (1 ou 2 gráficos) ----------
@@ -3219,6 +3221,7 @@ async function loadMain(txt,nome,colado){const r=parseCSV(txt);const bi=interval
   if(bi>=1440){// diário: junta ao ativo escolhido
     const id=name?aId(name):curA;if(!id)return toastF("Escreva o nome do ativo antes de colar o diário.");
     if(id!==curA){if(!AL.some(a=>a.id===id))return toastF("Carregue primeiro os candles de 5 minutos desse ativo.");await openAsset(id);}
+    if(B.length&&r.bars.length){const ref=B.find(b=>b.t>=r.bars[r.bars.length-1].t)||B[0],q=(r.bars.find(b=>dayKey(b.t)>=dayKey(ref.t))||r.bars[r.bars.length-1]).c/ref.c;if(!(q>0.6&&q<1.6))return toastF(`Esse diário não parece de ${(AL.find(a=>a.id===curA)||{}).nome||"este ativo"}: os preços são muito diferentes dos candles de 5 min.`);}
     BD=r.bars;await saveData();info();refresh();toastF(BD.length+" dias carregados.",true);return;}
   // sem nome: atualiza o ativo que está aberto
   const nm=name||(curA?(AL.find(a=>a.id===curA)||{}).nome:"");
@@ -3302,7 +3305,7 @@ async function carregaArqs(fs){if(!fs.length)return;if($("sim-anome").hidden)$("
     if(fs.length>1)$("sim-anome").value="";}
   if(fs.length>1)toastF(res.join(" · "),true);}
 $("sim-fd").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  try{if(!curA)return toastF("Carregue primeiro os candles de 5 minutos.");const r=parseCSV(await readFile(f));BD=r.bars;await saveData();info();refresh();toastF(BD.length+" dias carregados.",true);}catch(x){toastF(x.message||"Não consegui ler esse arquivo.");}});
+  try{if(!curA)return toastF("Carregue primeiro os candles de 5 minutos.");const r=parseCSV(await readFile(f));if(B.length&&r.bars.length){const ref=B.find(b=>b.t>=r.bars[r.bars.length-1].t)||B[0],q=(r.bars.find(b=>dayKey(b.t)>=dayKey(ref.t))||r.bars[r.bars.length-1]).c/ref.c;if(!(q>0.6&&q<1.6))return toastF("Esse diário não parece deste ativo: os preços são muito diferentes dos candles de 5 min.");}BD=r.bars;await saveData();info();refresh();toastF(BD.length+" dias carregados.",true);}catch(x){toastF(x.message||"Não consegui ler esse arquivo.");}});
 $("sim-go").onclick=begin;$("sim-back").onclick=()=>{stop();back();};$("sim-play").onclick=()=>{if(SALA&&SALA.arena&&!SALA.host)return arCmd();play();};$("sim-next").onclick=()=>{stop();if(cur<0)return begin();step();};
 $("sim-speed").onchange=()=>{if(timer){stop();play();}else salaPush(true);};
 document.querySelectorAll(".ptf").forEach(el=>el.addEventListener("click",e=>{const b=e.target.closest("[data-tf]");if(!b)return;const P=el.dataset.p==="a"?PA:PB;P.tf=b.dataset.tf;P.view.follow=true;P.view.po=0;P.view.vz=1;build(P);draw(P);ui();save();}));
