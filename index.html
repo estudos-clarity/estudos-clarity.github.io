@@ -475,7 +475,9 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .arsc{position:absolute;right:66px;bottom:46px;z-index:6;background:#141414ee;border:1px solid #3a3a3a;border-radius:7px;padding:6px 9px;font:600 12px var(--f-num);color:#ddd;min-width:160px;display:flex;flex-direction:column;gap:3px}
 .arsc .arl{display:flex;justify-content:space-between;gap:12px}.arsc .arl.lead span{color:#e0b46e}.arsc .arl.lead span::before{content:"★ ";}
 .arsc .pos{color:#3fbf7f}.arsc .neg{color:#e5534b}.arsc .art{font-size:10.5px;color:#888;font-weight:500}.arsc .arres{color:#e0b46e;font-size:12.5px}
-body.arduelo #sim-sala{display:none}.bo3 button:disabled{opacity:.35;cursor:default}
+body.arduelo #sim-sala{display:none}
+body.grafico #sim-bo,body.grafico #sim-boshow,body.grafico .simdate,body.grafico #sim-go,body.grafico #sim-back,body.grafico #sim-play,body.grafico #sim-next,body.grafico #sim-speed,body.grafico #sim-perfbtn,body.grafico .simtop a[href="#replays"],body.grafico #ar-lob,body.grafico #ar-sc,body.grafico .simsep{display:none!important}
+body.grafico .simchart{grid-template-columns:36px minmax(0,1fr)}.bo3 button:disabled{opacity:.35;cursor:default}
 .arsc button{text-align:center;margin-top:3px;font-size:11px;padding:4px 6px}
 .pane{display:flex;flex-direction:column;background:#0a0a0a;min-width:0;min-height:0;position:relative}
 .txed{position:absolute;z-index:5;background:rgba(10,10,10,.6);border:1px dashed #2bb3c0;border-radius:2px;padding:3px 4px;font-family:Jost,system-ui,sans-serif;font-weight:500;line-height:1.25;resize:none;outline:none;overflow:hidden;box-sizing:border-box}
@@ -829,6 +831,7 @@ body{font-size:15px;font-weight:400}
       <a href="#conceitos" data-tab="conceitos">Conceitos <span class="n" id="tn-k"></span></a>
       <a href="#treino" data-tab="treino">Replays</a>
       <a href="#arena" data-tab="arena">Arena <span class="n" id="tn-ar"></span></a>
+      <a href="#grafico" data-tab="grafico">Gráfico</a>
       <a href="#ots" data-tab="ots">Backtests</a><span id="tn-x" hidden></span>
       <a href="#replays" data-tab="replays" hidden>Meus replays <span class="n" id="tn-r"></span></a>
       <a href="#anotacoes" data-tab="anotacoes" hidden>Anotações <span class="n" id="tn-an"></span></a>
@@ -1237,10 +1240,10 @@ function minutos(id){if(S.dur[id]>0)return S.dur[id];if(DUR[id])return DUR[id]/6
 const TABS=["inicio","aprendizado","conceitos","replays","treino","ots","anotacoes","agenda"];
 function setTab(t){
   // Aprendizado, Anotações e Agenda saíram do menu (22/11); os dados continuam salvos
-  const arT=t==="arena";if(arT)t="treino";
+  const arT=t==="arena",grT=t==="grafico",sub=arT?"arena":grT?"grafico":"";if(arT||grT)t="treino";
   if(!TABS.includes(t)||["aprendizado","anotacoes","agenda"].includes(t))t="inicio";
-  tab=t;document.body.classList.toggle("arena",arT);armed=null;document.body.classList.toggle("simfocus",t==="treino");document.body.classList.toggle("homepg",t==="inicio");
-  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",(arT?a.dataset.tab==="arena":(a.dataset.tab===t||(t==="replays"&&a.dataset.tab==="treino")))?"page":"false"));
+  tab=t;document.body.classList.toggle("arena",arT);document.body.classList.toggle("grafico",grT);if(window.simGraf)window.simGraf(grT);armed=null;document.body.classList.toggle("simfocus",t==="treino");document.body.classList.toggle("homepg",t==="inicio");
+  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",(sub?a.dataset.tab===sub:(a.dataset.tab===t||(t==="replays"&&a.dataset.tab==="treino")))?"page":"false"));
   if(window.arUI)window.arUI();
   TABS.forEach(x=>$("v-"+x).hidden=x!==t);
   render();
@@ -3115,6 +3118,16 @@ function info(){
 }
 // ---------- vários ativos: candles no IndexedDB, estado de cada ativo no localStorage ----------
 const LS2="cs-sim-v2",STK=id=>"cs-sim-st-"+id;
+// aba Gráfico: o mesmo gráfico com todo o histórico, sem replay e sem boleta; desenhos e tempos gráficos guardados à parte
+let GM=document.body.classList.contains("grafico");
+function grApply(){if(/^LIVE_/.test(curA||""))return;let g=null;try{g=JSON.parse(localStorage.getItem(STK(curA)+"~g")||"null");}catch(_){}g=g||{};
+  drw=g.drw||[];if(g.tf)PB.tf=g.tf;if(g.tfa)PA.tf=g.tfa;cur=B.length?B.length-1:-1;part=null;pre=0;hist=[];pos={q:0,avg:0};orders=[];trades=[];realized=0;arm=0;sel=-1;
+  PS.forEach(P=>{P.view.follow=true;P.view.off=0;});}
+window.simGraf=on=>{on=!!on;if(on===GM)return;
+  if(on&&SALA&&SALA.arena){toastF("Termine o duelo da Arena antes de abrir o Gráfico.");location.hash="#arena";return;}
+  stop();if(curA)save();GM=on;
+  if(curA&&!/^LIVE_/.test(curA)){let st=null;try{st=JSON.parse(localStorage.getItem(STK(curA))||"null");}catch(_){}applySt(st);if(GM)grApply();}
+  buildAll();ui();drawAll();};
 let AL=[],curA=null;
 const idb=(()=>{let pr=null;const op=()=>pr||(pr=new Promise((res,rej)=>{const r=indexedDB.open("cs-sim",1);r.onupgradeneeded=()=>r.result.createObjectStore("d");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
   const tx=(m,f)=>op().then(db=>new Promise((res,rej)=>{const t=db.transaction("d",m),q=f(t.objectStore("d"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);}));
@@ -3125,7 +3138,7 @@ function findA(n){const id=aId(n),m=id.match(/^(WIN|WDO|IND|DOL)/);if(AL.some(a=
 const aId=n=>String(n||"").toUpperCase().replace(/[^A-Z0-9]/g,"")||"ATIVO";
 function mkOf(n){n=String(n||"").toUpperCase();return /^(WIN|IND)/.test(n)?"win":/^(WDO|DOL)/.test(n)?"wdo":/NAS|US100|NDX|USTEC|NQ/.test(n)?"nas":/XAU|GOLD|OURO/.test(n)?"xau":/BTC|BITCOIN/.test(n)?"btc":/JP225|JPN|NIKKEI|NI225/.test(n)?"jp":/US30|DJ30|DOW|WS30/.test(n)?"us30":/US500|SPX|SP500/.test(n)?"us500":/^ETH/.test(n)?"eth":/^EURUSD/.test(n)?"eurusd":/^USDJPY/.test(n)?"usdjpy":"out";}
 function saveUI(){try{localStorage.setItem(LS2,JSON.stringify({curA,list:AL,dual,boOn,unit,mag,sty}));}catch(_){}}
-function save(){saveUI();if(!curA)return;try{localStorage.setItem(STK(curA),JSON.stringify({cur,tf:PB.tf,tfa:PA.tf,drw,pos,orders,trades,realized,mk:$("bo-asset").value,start:$("sim-start").value}));}catch(_){}}
+function save(){saveUI();if(!curA)return;if(GM){try{localStorage.setItem(STK(curA)+"~g",JSON.stringify({tf:PB.tf,tfa:PA.tf,drw}));}catch(_){}return;}try{localStorage.setItem(STK(curA),JSON.stringify({cur,tf:PB.tf,tfa:PA.tf,drw,pos,orders,trades,realized,mk:$("bo-asset").value,start:$("sim-start").value}));}catch(_){}}
 let saveData=function(){if(!curA||/^LIVE_/.test(curA))return Promise.resolve();return idb.set(curA,{B:pack(B),BD:pack(BD),base,meta}).catch(e=>{console.error("[treino] idb",e);toastF("Não consegui guardar os candles neste navegador.");});}
 function applySt(x){x=x||{};cur=Math.min(x.cur==null?-1:x.cur,B.length-1);PB.tf=x.tf||(base<=5?"m5":"m"+base);PA.tf=x.tfa||"h1";drw=x.drw||[];pos=x.pos||{q:0,avg:0};orders=x.orders||[];trades=x.trades||[];realized=x.realized||0;
   $("bo-asset").value=(x.mk&&x.mk!=="out")?x.mk:mkOf(meta.ativo);$("sim-start").value=x.start||"";part=null;hist=[];sel=-1;pend=null;PS.forEach(P=>{P.view={bw:9,off:0,follow:true};P.meas=null;});}
@@ -3174,7 +3187,7 @@ async function openAsset(id){stop();liveStop();if(/^LIVE_/.test(id||""))return l
   curA=d?id:null;B=d?limpaB(unpack(d.B)):[];BD=d?unpack(d.BD):[];base=d?d.base||5:5;meta=d?d.meta||{}:{};
   if(B.length&&meta.tick==null)meta.tick=tickOf(B,meta.dec);
   let st=null;try{st=JSON.parse(localStorage.getItem(STK(id))||"null");}catch(_){}
-  applySt(st);info();renderAtivos();buildAll();ui();drawAll();saveUI();}
+  applySt(st);if(GM)grApply();info();renderAtivos();buildAll();ui();drawAll();saveUI();}
 async function initSim(){
   let u=null;try{u=JSON.parse(localStorage.getItem(LS2)||"null");}catch(_){}
   if(!u){// migra o formato antigo (um ativo só, tudo no localStorage)
@@ -3318,7 +3331,7 @@ $("sim-undo").onclick=()=>{drw.pop();sel=-1;drawAll();ui();save();};
 $("sim-clear").onclick=()=>{if(!drw.length)return;const c=$("sim-clear");if(c.dataset.arm!=="1"){c.dataset.arm="1";c.textContent="Confirmar: limpar tudo";setTimeout(()=>{c.dataset.arm="";c.textContent="Limpar tudo";},3000);return;}drw=[];sel=-1;c.dataset.arm="";c.textContent="Limpar tudo";drawAll();ui();save();};
 // boleta
 const qty=()=>Math.max(0.01,Math.round((+String($("bo-qty").value).replace(",",".")||1)*100)/100);
-const ready=()=>{if(lastPx()==null){toastF("Inicie o replay primeiro.");return false;}return true;};
+const ready=()=>{if(GM)return false;if(lastPx()==null){toastF("Inicie o replay primeiro.");return false;}return true;};
 const mkt=side=>{if(!ready())return;exec(side*qty(),lastPx(),nowT());drawAll();ui();save();};
 $("bo-buy").onclick=()=>mkt(1);$("bo-sell").onclick=()=>mkt(-1);
 const armF=side=>{if(!ready())return;arm=arm===side?0:side;ui();if(arm)toastF("Clique no gráfico no preço da ordem.",true);};
@@ -3409,6 +3422,7 @@ const modK=e=>{if($("v-treino").hidden)return;if(e.key==="Alt")e.preventDefault(
 document.addEventListener("keydown",e=>{if(e.key==="Shift"||e.key==="Alt")modK(e);});document.addEventListener("keyup",e=>{if(e.key==="Shift"||e.key==="Alt")modK(e);});
 addEventListener("blur",()=>{mods.shift=mods.alt=false;});
 document.addEventListener("keydown",e=>{if($("v-treino").hidden||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName))return;
+  if(GM&&(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key===" ")){e.preventDefault();return;}
   if(SALA&&SALA.arena&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();toastF("Na Arena não dá para voltar nem pular candles.");return;}
   if(SALA&&SALA.arena&&!SALA.host&&e.key===" "){e.preventDefault();arCmd();return;}
   if(SALA&&!SALA.host&&(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key===" ")){e.preventDefault();toastF("Na sala, quem controla o replay é quem criou a sala.");return;}
