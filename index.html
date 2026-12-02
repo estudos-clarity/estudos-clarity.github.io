@@ -1023,7 +1023,7 @@ body{font-size:15px;font-weight:400}
           <textarea id="sim-ptxt" rows="5" placeholder="Cole aqui os dados copiados do Profit (Ctrl+V)"></textarea>
           <div class="simpbtns"><button class="btn sm pri" id="sim-puse">Usar estes dados</button><button class="btn sm ghost" id="sim-pclose">Fechar</button></div>
         </div>
-        <p class="simhelp">Seta → avança e seta ← volta um candle, espaço toca e pausa. Roda do mouse aproxima, arrastar move o gráfico. Clique num desenho para mudar cor, tipo, espessura e texto. No segmento, segure Shift para deixar a linha reta na horizontal. Delete apaga o desenho selecionado. Na boleta, C Limite e V Limite: clique depois no gráfico no preço da ordem. Para mudar o preço de uma ordem pendente (stop ou limite), segure a linha dela no gráfico e arraste. Com posição aberta, segure a linha da compra ou venda e arraste para colocar o stop (ou o alvo).</p>
+        <p class="simhelp">Seta → avança e seta ← volta um candle, espaço toca e pausa. Roda do mouse aproxima, arrastar move o gráfico. Clique num desenho para mudar cor, tipo, espessura e texto. No segmento, segure Shift para deixar a linha reta na horizontal. Segure Ctrl e arraste um desenho para duplicar. Delete apaga o desenho selecionado. Na boleta, C Limite e V Limite: clique depois no gráfico no preço da ordem. Para mudar o preço de uma ordem pendente (stop ou limite), segure a linha dela no gráfico e arraste. Com posição aberta, segure a linha da compra ou venda e arraste para colocar o stop (ou o alvo).</p>
       </div>
       <div class="simchart" id="sim-chart">
         <div class="simtools" id="sim-tools" role="toolbar" aria-label="Ferramentas" aria-orientation="vertical">
@@ -1039,7 +1039,7 @@ body{font-size:15px;font-weight:400}
           <button data-tool="fib" title="Fibo: 1º e 2º clique medem o movimento, 3º clique posiciona" aria-label="Fibo"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h16M2 7.5h16M2 11.5h9M2 15.5h9" stroke-width="1.4"/><text x="12.2" y="18.6" font-size="9" font-weight="700" font-family="Arial,sans-serif" fill="#fff" stroke="none">P</text></svg></button>
           <button data-tool="fibr" title="Retração de Fibonacci: clique no início e no fim do movimento" aria-label="Retração de Fibonacci"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h16M2 7.5h16M2 11.5h9M2 15.5h9" stroke-width="1.4"/><text x="12.2" y="18.6" font-size="9" font-weight="700" font-family="Arial,sans-serif" fill="#fff" stroke="none">R</text></svg></button>
           <button data-tool="rect" title="Retângulo: clique em dois cantos" aria-label="Retângulo"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="1"/></svg></button>
-          <button data-tool="txt" title="Caixa de texto: clique em dois cantos e escreva. Dois cliques na caixa para editar" aria-label="Caixa de texto"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h12M10 4.5V16"/></svg></button>
+          <button data-tool="txt" title="Caixa de texto: clique no gráfico e já escreva. Dois cliques na caixa para editar" aria-label="Caixa de texto"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h12M10 4.5V16"/></svg></button>
           <i></i>
           <button id="sim-mag" class="mag" aria-pressed="false" title="Ímã: a Fibo e a linha grudam na máxima, mínima, abertura ou fechamento do candle" aria-label="Ímã"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 3v7a5 5 0 0010 0V3"/><path d="M5 3v3M15 3v3" stroke="#e5e5e5"/></svg></button>
         </div>
@@ -3352,7 +3352,9 @@ function openEd(P,i,isNew){const d=drw[i];if(!d)return;const old=document.queryS
   const ta=document.createElement("textarea");ta.className="txed";ta.value=d.tx||"";ta.placeholder="Texto";ta.setAttribute("aria-label","Texto da caixa");
   Object.assign(ta.style,{left:(cv.offsetLeft+Math.min(x1,x2)*k)+"px",top:(cv.offsetTop+Math.min(y1,y2)*k)+"px",width:Math.max(60,Math.abs(x2-x1)*k)+"px",height:Math.max(28,Math.abs(y2-y1)*k)+"px",color:d.c||"#e6e6e6",fontSize:fs*k+"px"});
   cv.parentNode.appendChild(ta);EDI=i;drawAll();ta.focus();if(isNew)ta.select();else ta.setSelectionRange(ta.value.length,ta.value.length);let done=false;
-  const fin=()=>{if(done)return;done=true;EDI=-9;const v=ta.value.trim();ta.remove();const j=drw.indexOf(d);
+  const fit=()=>{ta.style.height="auto";ta.style.height=Math.max(28,ta.scrollHeight+2,Math.abs(y2-y1)*k)+"px";};ta.addEventListener("input",fit);
+  const fin=()=>{if(done)return;done=true;EDI=-9;const v=ta.value.trim(),hp=ta.offsetHeight/k;ta.remove();const j=drw.indexOf(d);
+    if(v&&hp>Math.abs(y2-y1)+2){const top=Math.min(y1,y2),tp=y1<=y2?"p1":"p2",bt=tp==="p1"?"p2":"p1";d[bt]=P.sc.p(top+hp);}
     if(j>=0){if(v)d.tx=v;else if(isNew||!d.tx){drw.splice(j,1);sel=-1;}}drawAll();ui();save();};
   ta.addEventListener("blur",fin);ta.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape"||(e.key==="Enter"&&!e.shiftKey)){e.preventDefault();ta.blur();}});}
 // ---------- mouse nos gráficos ----------
@@ -3379,11 +3381,13 @@ cv.addEventListener("pointerdown",e=>{if(!P.bars.length||e.button!==0)return;con
   if(arm){placeOrder(arm,rnd(P.sc.p(p.y)));return;}
   if(tool==="era"){const h=hit(P,p);if(h>=0){drw.splice(h,1);sel=-1;drawAll();ui();save();}return;}
   if((tool==="sel"||!tool)&&hdlAt(P,p)){P.rs=Object.assign({i:sel},hdlAt(P,p));cv.setPointerCapture(e.pointerId);return;}
-  if(tool==="sel"){const h=hit(P,p);if(h>=0){sel=h;P.mv={i:h,i0:P.sc.i(p.x),p0:P.sc.p(p.y),o:JSON.parse(JSON.stringify(drw[h]))};cv.setPointerCapture(e.pointerId);ui();drawAll();return;}sel=h;ui();drawAll();return;}
+  if(tool==="sel"){let h=hit(P,p);if(h>=0){const dup=e.ctrlKey||e.metaKey;if(dup){drw.push(JSON.parse(JSON.stringify(drw[h])));h=drw.length-1;}sel=h;P.mv={dup,i:h,i0:P.sc.i(p.x),p0:P.sc.p(p.y),o:JSON.parse(JSON.stringify(drw[h]))};cv.setPointerCapture(e.pointerId);ui();drawAll();return;}sel=h;ui();drawAll();return;}
   if(tool==="med"){PS.forEach(Q=>Q.meas=null);P.meas={t1:tOfI(P,P.sc.i(p.x)),p1:P.sc.p(p.y),t2:null,p2:null,on:true};cv.setPointerCapture(e.pointerId);return;}
-  if(!tool){const h=hit(P,p);if(h>=0){sel=h;P.mv={i:h,i0:P.sc.i(p.x),p0:P.sc.p(p.y),o:JSON.parse(JSON.stringify(drw[h]))};cv.setPointerCapture(e.pointerId);ui();drawAll();return;}if(h>=0){sel=h;ui();drawAll();return;}if(sel>=0){sel=-1;ui();drawAll();}P.drag={x:p.x,y:p.y,rs:P.view.rs||3.5,off:P.view.off,po:P.view.po||0,rng:P.sc.hi-P.sc.lo};cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";return;}
+  if(!tool){let h=hit(P,p);if(h>=0){const dup=e.ctrlKey||e.metaKey;if(dup){drw.push(JSON.parse(JSON.stringify(drw[h])));h=drw.length-1;}sel=h;P.mv={dup,i:h,i0:P.sc.i(p.x),p0:P.sc.p(p.y),o:JSON.parse(JSON.stringify(drw[h]))};cv.setPointerCapture(e.pointerId);ui();drawAll();return;}if(h>=0){sel=h;ui();drawAll();return;}if(sel>=0){sel=-1;ui();drawAll();}P.drag={x:p.x,y:p.y,rs:P.view.rs||3.5,off:P.view.off,po:P.view.po||0,rng:P.sc.hi-P.sc.lo};cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";return;}
   const t=tOfI(P,P.sc.i(p.x)),pr=snapP(P,p);
   if(tool==="v"){drw.push(Object.assign({type:"v",t1:t,p1:pr},sty.v));sel=drw.length-1;tool="";drawAll();ui();save();return;}
+  // caixa de texto: um clique e já escreve (a caixa cresce com o texto)
+  if(tool==="txt"&&!pend){const d=Object.assign({type:"txt",t1:t,p1:P.sc.p(p.y),t2:tOfI(P,P.sc.i(Math.min(P.W-PAD_R-4,p.x+170))),p2:P.sc.p(p.y+34)},sty.txt);drw.push(d);sel=drw.length-1;tool="";drawAll();ui();save();const si=sel;setTimeout(()=>openEd(P,si,true),60);return;}
   if(tool==="h"){drw.push(Object.assign({type:"h",p1:pr},sty.h));sel=drw.length-1;tool="";drawAll();ui();save();return;}
   if(!pend){pend=Object.assign({type:tool,t1:t,p1:pr},sty[tool]);return;}
   if(pend.type==="fib"&&!pend.st2){pend.t2=t;pend.p2=pr;pend.st2=1;pend.t3=t;pend.p3=pr;drawAll();toastF("Agora clique onde a Fibo vai ser posicionada.",true);return;}
@@ -3395,7 +3399,7 @@ cv.addEventListener("pointermove",e=>{if(!P.bars.length)return;const p=pt(P,e);P
   if(!arm&&p.x<P.W-PAD_R&&(ordAt(P,p)>=0||(pos.q&&Math.abs(P.sc.y(pos.avg)-p.y)<6)))cv.style.cursor="ns-resize";
   if(P.rs){const d=drw[P.rs.i];if(d){d[P.rs.t]=tOfI(P,P.sc.i(p.x));d[P.rs.p]=d.type==="seg"&&e.shiftKey&&(P.rs.p==="p1"||P.rs.p==="p2")?d[P.rs.p==="p1"?"p2":"p1"]:snapP(P,p);cv.style.cursor="crosshair";drawAll();}return;}
   if((tool==="sel"||!tool)&&hdlAt(P,p))cv.style.cursor="crosshair";
-  if(P.mv){const d=drw[P.mv.i],m=P.mv;if(d){if(d.type==="h"){d.p1=snapP(P,p);cv.style.cursor="ns-resize";}
+  if(P.mv){const d=drw[P.mv.i],m=P.mv;if(d){if(d.type==="h"){d.p1=snapP(P,p);m.moved=1;cv.style.cursor="ns-resize";}
       else{const di=P.sc.i(p.x)-m.i0,dp=rnd(P.sc.p(p.y)-m.p0);if(di||dp)m.moved=1;
         ["1","2","3"].forEach(k=>{if(m.o["t"+k]!=null)d["t"+k]=tOfI(P,idxOfT(P,m.o["t"+k])+di);if(m.o["p"+k]!=null)d["p"+k]=rnd(m.o["p"+k]+dp);});cv.style.cursor="move";}
       drawAll();}return;}
@@ -3407,6 +3411,7 @@ cv.addEventListener("pointermove",e=>{if(!P.bars.length)return;const p=pt(P,e);P
   if(pend){const tt=tOfI(P,P.sc.i(p.x)),pp=snapP(P,p);if(pend.st2){pend.t3=tt;pend.p3=pp;}else{pend.t2=tt;pend.p2=pend.type==="seg"&&e.shiftKey?pend.p1:pp;}drawAll();}else draw(P);});
 cv.addEventListener("pointerup",()=>{if(P.od){const o=P.od.i>=0?orders[P.od.i]:null,mv=P.od.moved;P.od=null;if(o&&mv){const lp=lastPx();if(lp!=null)o.type=(o.side>0?o.p>lp:o.p<lp)?"stop":"lim";const nv=o.novo;delete o.novo;drawAll();ui();save();
     toastF(nv?(o.type==="stop"?"Stop colocado em ":"Alvo colocado em ")+fmt(o.p)+".":(o.side>0?"Compra ":"Venda ")+(o.type==="stop"?"stop":"limitada")+" movida para "+fmt(o.p)+".",true);}}
+  if(P.mv&&P.mv.dup){if(!P.mv.moved){drw.splice(P.mv.i,1);sel=-1;drawAll();}else toastF("Desenho duplicado.",true);}
   if(P.mv||P.rs){P.mv=null;P.rs=null;save();ui();}P.drag=null;P.adrag=null;P.tdrag=null;if(P.meas)P.meas.on=false;});
 cv.addEventListener("dblclick",e=>{const q=pt(P,e),h=q.x<P.W-PAD_R?hit(P,q):-1;if(h>=0){sel=h;ui();drawAll();if(drw[h].type==="txt")openEd(P,h,false);return;}if(q.x>P.W-PAD_R||!tool){P.view.vz=1;P.view.po=0;draw(P);}});
 cv.addEventListener("pointerleave",()=>{P.hover=null;P.drag=null;if(!P.od)draw(P);});
