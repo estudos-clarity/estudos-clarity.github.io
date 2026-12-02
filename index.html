@@ -3311,6 +3311,8 @@ $("sim-f5").addEventListener("change",e=>{const fs=[...e.target.files];e.target.
 async function carregaArqs(fs){if(!fs.length)return;if($("sim-anome").hidden)$("sim-anome").value="";
   // vários arquivos (ex.: os do script ClarityExportar do MT5): cada um vai para o ativo do nome do arquivo
   if(fs.length>1)$("sim-anome").value="";const res=[];
+  // diários por último: eles precisam do ativo de 5 min já criado
+  const dia=f=>/[_\s-](D1|D|DIA|DIARIO|DIÁRIO|DAILY)(\.|_|$)/i.test(f.name);fs=[...fs].sort((a,b)=>dia(a)-dia(b));
   for(const f of fs){
     if(/\.xlsx?$/i.test(f.name)){res.push(f.name+": é do Excel, use Colar dados");continue;}
     const nm=f.name.replace(/\.\w+$/,"").split(/[_\s-]/)[0];
