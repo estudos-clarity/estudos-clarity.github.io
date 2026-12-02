@@ -3786,14 +3786,16 @@ async function atvPush(id){
 function atvPushSoon(id){clearTimeout(atvT[id]);atvT[id]=setTimeout(()=>atvPush(id),1500);}
 const _saveData=saveData;
 saveData=function(){const id=curA;return _saveData().then(r=>{atvPushSoon(id);return r;});};
-async function atvPull(){
+let atvBusy=false;
+async function atvPull(){if(atvBusy)return;atvBusy=true;try{await atvPull2();}finally{atvBusy=false;}}
+async function atvPull2(){
   const F=window.__FB;if(!F||!F.uid)return;
   let qs;try{qs=await F.db.collection("ativos").get();}catch(e){console.error("[ativos] ler",e);return;}
   let mudou=false,reabre=false;
   for(const dc of qs.docs){
     const x=JSON.parse(JSON.stringify(dc.data()||{})),id=dc.id;if(!x.partes)continue;
     if((+lsg("cs-atv-"+id)||0)>=(x.upd||0)&&AL.some(a=>a.id===id))continue;
-    if((+lsg("cs-atv-del-"+id)||0)>=(x.upd||0))continue;   // excluído neste navegador
+    if(F.dona&&(+lsg("cs-atv-del-"+id)||0)>=(x.upd||0))continue;   // a dona excluiu agora (a turma sempre recebe de novo)
     try{
       let bars=[];for(let i=0;i<x.partes;i++){const p=await F.db.doc(`ativos/${id}/p/${i}`).get();if(p.exists)bars=bars.concat(sDec(p.data().x));}
       const loc=await idb.get(id).catch(()=>null),mB=new Map(),mD=new Map();
@@ -3811,10 +3813,10 @@ async function atvPull(){
   if(F.dona)for(const a of AL)await atvPush(a.id);
 }
 // excluir: some deste navegador; se for a dona, some da turma também
-addEventListener("atv-del",async e=>{const id=e.detail,F=window.__FB;if(!id||/^SALA/.test(id))return;lss("cs-atv-del-"+id,String(Date.now()));try{localStorage.removeItem("cs-atv-sig-"+id);localStorage.removeItem("cs-atv-"+id);}catch(_){}
+addEventListener("atv-del",async e=>{const id=e.detail,F=window.__FB;if(!id||/^SALA/.test(id))return;if(F&&!F.dona&&lsg("cs-atv-"+id))toastF("Esse ativo é da turma: ele volta da próxima vez que abrir o site.",true);lss("cs-atv-del-"+id,String(Date.now()));try{localStorage.removeItem("cs-atv-sig-"+id);localStorage.removeItem("cs-atv-"+id);}catch(_){}
   if(!F||!F.dona||!F.db)return;
   try{const d=await F.db.doc("ativos/"+id).get();const n=d.exists?(d.data().partes||0):0;for(let i=0;i<n;i++)await F.db.doc(`ativos/${id}/p/${i}`).delete().catch(()=>{});await F.db.doc("ativos/"+id).delete();toastF("Também saiu da turma.",true);}
   catch(x){console.error("[ativos] excluir",x);}});
-(function atvEspera(n){const F=window.__FB;if(F&&F.uid&&F.donaOk)atvPull();else if(n<120)setTimeout(()=>atvEspera(n+1),500);})(0);
+(function atvEspera(n){const F=window.__FB;if(F&&F.uid&&F.donaOk){atvPull();setInterval(()=>{if(!document.hidden)atvPull();},180000);addEventListener("focus",()=>{clearTimeout(atvEspera.t);atvEspera.t=setTimeout(atvPull,1500);});}else if(n<120)setTimeout(()=>atvEspera(n+1),500);})(0);
 })();
 </script>
