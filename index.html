@@ -3720,7 +3720,7 @@ async function arDesafiar(u,n){
   if(i<1)return toastF("Essa data não tem candles, ou não tem histórico antes dela. Escolha outra.");
   if(!await sInit())return;
   const id="AR"+Math.random().toString(36).slice(2,8).toUpperCase(),i0=Math.max(0,i-60000),sl=B.slice(i0,Math.min(B.length,i+8000)),bd=BD.filter(b=>b.t<=B[i].t);
-  const nm=(AL.find(a=>a.id===curA)||{}).nome||meta.ativo||"Ativo",PT=8000,np=Math.ceil(sl.length/PT);
+  const nm=(AL.find(a=>a.id===curA)||{}).nome||meta.ativo||"Ativo",PT=5000,np=Math.ceil(sl.length/PT);
   AR={id,host:true,role:"a",op:{u,n},st:"conv",prevA:curA};arPS={};arUI();toastF("Enviando o replay para "+n+"…",true);
   try{for(let k=0;k<np;k++)await sDb.doc("salas/"+id+"/d/p"+k).set({b:sEnc(sl.slice(k*PT,(k+1)*PT),meta.dec)});
     await sDb.doc("salas/"+id+"/d/c").set({n:np,bd:sEnc(bd,meta.dec)});
@@ -3768,10 +3768,12 @@ window.simShow=()=>{requestAnimationFrame(()=>{ui();drawAll();});};
 initSim().catch(e=>{console.error("[treino] init",e);info();buildAll();ui();});
 // ---------- ativos da turma: a dona carrega os candles uma vez e todo mundo recebe ----------
 // ativos/{id} {nome,base,meta,partes,n,bd,upd} e ativos/{id}/p/{i} {x} (candles compactos, 15 mil por parte)
-const ATV_N=15000;const atvT={};
+const ATV_N=5000,atvDelP={};   // cada parte bem abaixo do limite de 1 MB do Firestore (o volume do Profit tem muitos dígitos)
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}const atvT={};
 const atvSig=d=>{const b=d&&d.B||[];return b.length+":"+(b.length?b[0][0]+"-"+b[b.length-1][0]:"")+":"+((d&&d.BD)||[]).length;};
 async function atvPush(id){
   const F=window.__FB;if(!F||!F.uid||!F.dona||!id||/^SALA/.test(id))return;
+  if(atvDelP[id])await atvDelP[id].catch(()=>{});   // excluiu e carregou de novo: espera a exclusão terminar
   const d=await idb.get(id).catch(()=>null);if(!d||!(d.B||[]).length)return;
   const sig=atvSig(d);if(lsg("cs-atv-sig-"+id)===sig)return;
   const bars=unpack(d.B),dec=(d.meta||{}).dec,partes=Math.ceil(bars.length/ATV_N),nome=(AL.find(a=>a.id===id)||{}).nome||id;
@@ -3781,9 +3783,9 @@ async function atvPush(id){
     for(let i=partes;i<op;i++)await F.db.doc(`ativos/${id}/p/${i}`).delete().catch(()=>{});
     const upd=Date.now();
     await F.db.doc("ativos/"+id).set({nome,base:d.base||5,meta:JSON.parse(JSON.stringify(d.meta||{})),partes,n:bars.length,bd:sEnc(unpack(d.BD),dec),upd});
-    lss("cs-atv-sig-"+id,sig);lss("cs-atv-"+id,String(upd));
+    lss("cs-atv-sig-"+id,sig);lss("cs-atv-"+id,String(upd));F.db.collection("ativos").get().then(q=>atvTurma(q.docs.map(dc=>(dc.data()||{}).nome||dc.id))).catch(()=>{});
     toastF(nome+" disponível para a turma.",true);
-  }catch(e){console.error("[ativos] enviar",e);toastF("Não consegui enviar "+nome+" para a turma ("+((e&&e.code)||"erro")+").");}
+  }catch(e){console.error("[ativos] enviar",e);toastF("⚠ "+nome+" NÃO foi para a turma ("+((e&&e.code)||(e&&e.message)||"erro")+"). Vou tentar de novo em alguns minutos.");}
 }
 function atvPushSoon(id){clearTimeout(atvT[id]);atvT[id]=setTimeout(()=>atvPush(id),1500);}
 const _saveData=saveData;
@@ -3792,7 +3794,8 @@ let atvBusy=false;
 async function atvPull(){if(atvBusy)return;atvBusy=true;try{await atvPull2();}finally{atvBusy=false;}}
 async function atvPull2(){
   const F=window.__FB;if(!F||!F.uid)return;
-  let qs;try{qs=await F.db.collection("ativos").get();}catch(e){console.error("[ativos] ler",e);return;}
+  let qs;try{qs=await F.db.collection("ativos").get();}catch(e){console.error("[ativos] ler",e);atvTurma(null,e);return;}
+  atvTurma(qs.docs.map(dc=>(dc.data()||{}).nome||dc.id));
   let mudou=false,reabre=false;
   for(const dc of qs.docs){
     const x=JSON.parse(JSON.stringify(dc.data()||{})),id=dc.id;if(!x.partes)continue;
@@ -3817,8 +3820,13 @@ async function atvPull2(){
 // excluir: some deste navegador; se for a dona, some da turma também
 addEventListener("atv-del",async e=>{const id=e.detail,F=window.__FB;if(!id||/^SALA/.test(id))return;if(F&&!F.dona&&lsg("cs-atv-"+id))toastF("Esse ativo é da turma: ele volta da próxima vez que abrir o site.",true);lss("cs-atv-del-"+id,String(Date.now()));try{localStorage.removeItem("cs-atv-sig-"+id);localStorage.removeItem("cs-atv-"+id);}catch(_){}
   if(!F||!F.dona||!F.db)return;
-  try{const d=await F.db.doc("ativos/"+id).get();const n=d.exists?(d.data().partes||0):0;for(let i=0;i<n;i++)await F.db.doc(`ativos/${id}/p/${i}`).delete().catch(()=>{});await F.db.doc("ativos/"+id).delete();toastF("Também saiu da turma.",true);}
-  catch(x){console.error("[ativos] excluir",x);}});
+  const run=(async()=>{const d=await F.db.doc("ativos/"+id).get();const n=d.exists?(d.data().partes||0):0;for(let i=0;i<n;i++)await F.db.doc(`ativos/${id}/p/${i}`).delete().catch(()=>{});await F.db.doc("ativos/"+id).delete();toastF("Também saiu da turma.",true);})();
+  atvDelP[id]=run;try{await run;}catch(x){console.error("[ativos] excluir",x);}finally{if(atvDelP[id]===run)delete atvDelP[id];}});
 (function atvEspera(n){const F=window.__FB;if(F&&F.uid&&F.donaOk){atvPull();setInterval(()=>{if(!document.hidden)atvPull();},180000);addEventListener("focus",()=>{clearTimeout(atvEspera.t);atvEspera.t=setTimeout(atvPull,1500);});}else if(n<120)setTimeout(()=>atvEspera(n+1),500);})(0);
+
+// no painel Dados: quais gráficos estão guardados para a turma no site
+function atvTurma(nomes,err){let el=document.getElementById("atv-turma");const dp=document.getElementById("sim-dpanel");if(!dp)return;
+  if(!el){el=document.createElement("p");el.id="atv-turma";el.className="simhelp";dp.appendChild(el);}
+  el.innerHTML=err?"<b>Gráficos da turma:</b> não consegui ler ("+sEsc((err&&err.code)||"erro")+").":nomes&&nomes.length?"<b>Gráficos guardados para a turma:</b> "+nomes.map(sEsc).join(", "):"<b>Gráficos guardados para a turma:</b> nenhum ainda."+(window.__FB&&window.__FB.dona?" Arraste os arquivos aqui para enviar.":"");}
 })();
 </script>
