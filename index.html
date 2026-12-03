@@ -3234,12 +3234,17 @@ $("sim-atrash").onclick=e=>{e.stopPropagation();const c=$("sim-atconf");if(!c.hi
 document.addEventListener("click",e=>{const c=$("sim-atconf");if(c&&!c.hidden&&!c.contains(e.target))c.hidden=true;});
 function offOf(bs){const first={};for(const b of bs){const k=dayKey(b.t);if(!(k in first))first[k]=minOfDay(b.t);}const c={};let best=0,n=0;for(const k in first){const m=first[k];c[m]=(c[m]||0)+1;if(c[m]>n){n=c[m];best=m;}}return best;}
 async function readFile(f){const buf=await f.arrayBuffer();let t=new TextDecoder("utf-8").decode(buf);if(t.includes("\uFFFD"))t=new TextDecoder("windows-1252").decode(buf);return t;}
+// diário com outra escala (ex.: dólar 5,43 x 5.430): ajusta por potência de 10; senão mostra os dois preços
+function bdFit(r){if(!B.length||!r.bars.length)return null;const ref=B.find(b=>b.t>=r.bars[r.bars.length-1].t)||B[0],db=r.bars.find(b=>dayKey(b.t)>=dayKey(ref.t))||r.bars[r.bars.length-1],q=db.c/ref.c;if(q>0.6&&q<1.6)return null;
+  for(let k=-4;k<=4;k++){if(!k)continue;const m=Math.pow(10,k);if(q*m>0.8&&q*m<1.25){r.bars.forEach(b=>{b.o*=m;b.h*=m;b.l*=m;b.c*=m;});return null;}}
+  const nm=(AL.find(a=>a.id===curA)||{}).nome||"este ativo",d=new Date(ref.t).toLocaleDateString("pt-BR",{timeZone:"UTC"});
+  return `Esse diário não parece de ${nm}. Em ${d} o diário fecha em ${db.c.toLocaleString("pt-BR",{maximumFractionDigits:2})} e o 5 min está em ${ref.c.toLocaleString("pt-BR",{maximumFractionDigits:2})}. Confira se o ativo selecionado é o certo.`;}
 async function loadMain(txt,nome,colado){const r=parseCSV(txt);const bi=interval(r.bars);
   const typed=$("sim-anome").value.trim(),name=(typed||r.ativo||(colado?"":nome)||"").toUpperCase();
   if(bi>=1440){// diário: junta ao ativo escolhido
     const id=name?aId(name):curA;if(!id)return toastF("Escreva o nome do ativo antes de colar o diário.");
     if(id!==curA){if(!AL.some(a=>a.id===id))return toastF("Carregue primeiro os candles de 5 minutos desse ativo.");await openAsset(id);}
-    if(B.length&&r.bars.length){const ref=B.find(b=>b.t>=r.bars[r.bars.length-1].t)||B[0],q=(r.bars.find(b=>dayKey(b.t)>=dayKey(ref.t))||r.bars[r.bars.length-1]).c/ref.c;if(!(q>0.6&&q<1.6))return toastF(`Esse diário não parece de ${(AL.find(a=>a.id===curA)||{}).nome||"este ativo"}: os preços são muito diferentes dos candles de 5 min.`);}
+    {const e=bdFit(r);if(e)return toastF(e);}
     BD=r.bars;await saveData();info();refresh();toastF(BD.length+" dias carregados.",true);return;}
   // sem nome: atualiza o ativo que está aberto
   const nm=name||(curA?(AL.find(a=>a.id===curA)||{}).nome:"");
@@ -3325,7 +3330,7 @@ async function carregaArqs(fs){if(!fs.length)return;if($("sim-anome").hidden)$("
     if(fs.length>1)$("sim-anome").value="";}
   if(fs.length>1)toastF(res.join(" · "),true);}
 $("sim-fd").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  try{if(!curA)return toastF("Carregue primeiro os candles de 5 minutos.");const r=parseCSV(await readFile(f));if(B.length&&r.bars.length){const ref=B.find(b=>b.t>=r.bars[r.bars.length-1].t)||B[0],q=(r.bars.find(b=>dayKey(b.t)>=dayKey(ref.t))||r.bars[r.bars.length-1]).c/ref.c;if(!(q>0.6&&q<1.6))return toastF("Esse diário não parece deste ativo: os preços são muito diferentes dos candles de 5 min.");}BD=r.bars;await saveData();info();refresh();toastF(BD.length+" dias carregados.",true);}catch(x){toastF(x.message||"Não consegui ler esse arquivo.");}});
+  try{if(!curA)return toastF("Carregue primeiro os candles de 5 minutos.");const r=parseCSV(await readFile(f));{const e=bdFit(r);if(e)return toastF(e);}BD=r.bars;await saveData();info();refresh();toastF(BD.length+" dias carregados.",true);}catch(x){toastF(x.message||"Não consegui ler esse arquivo.");}});
 $("sim-go").onclick=begin;$("sim-back").onclick=()=>{stop();back();};$("sim-play").onclick=()=>{if(SALA&&SALA.arena&&!SALA.host)return arCmd();play();};$("sim-next").onclick=()=>{stop();if(cur<0)return begin();step();};
 $("sim-speed").onchange=()=>{if(SALA&&SALA.arena&&!SALA.host)return arCmd(+$("sim-speed").value);if(timer){stop();play();}else salaPush(true);};
 document.querySelectorAll(".ptf").forEach(el=>el.addEventListener("click",e=>{const b=e.target.closest("[data-tf]");if(!b)return;const P=el.dataset.p==="a"?PA:PB;P.tf=b.dataset.tf;P.view.follow=true;P.view.po=0;P.view.vz=1;build(P);draw(P);ui();save();}));
