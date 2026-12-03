@@ -1811,7 +1811,9 @@ const QM={};QZ.forEach(q=>QM[q.id]=q);
 let K={},D={casos:[]},X={r:{},prat:[]},R={lista:[]},NM="",nmEdit=false;
 // KM = parte pessoal dos conceitos (cada pessoa tem a sua): prints de exemplo, status e, para quem não é a dona, os textos editados
 let KM={f:{},st:{},tx:{}},isOwn=true;
-const kmNorm=x=>({f:(x&&x.f)||{},st:(x&&x.st)||{},tx:(x&&x.tx)||{},mig:x&&x.mig});
+const kmNorm=x=>({f:(x&&x.f)||{},st:(x&&x.st)||{},tx:(x&&x.tx)||{},my:Array.isArray(x&&x.my)?x.my:[],mig:x&&x.mig});
+// conceitos próprios de cada participante (mine:1): ficam no kmeu dela, não no caderno comum
+const ed=c=>isOwn||!!(c&&c.mine);
 const saveKM=(d=300)=>write("kmeu",()=>KM,d);
 function kView(c){if(!c)return c;const v=JSON.parse(JSON.stringify(c)),T=KM.tx,F=KM.f;v.st=KM.st[c.id]||0;
   const ov=(o,pre,fs)=>{if(!isOwn)fs.forEach(f=>{const t=T[pre+f];if(t!=null)o[f]=t;});};
@@ -1830,6 +1832,7 @@ function migrateK(old){
 function novaCx(nome){return {id:"c"+uid(),nome:nome||"",oque:"",ver:"",erro:"",fotos:[]};}
 function kList(){
   if(!K||!Array.isArray(K.itens))K=migrateK(K);
+  {const my=KM.my||[],ids=new Set(my.map(c=>c.id));K.itens=K.itens.filter(c=>!c.mine||ids.has(c.id));const has=new Set(K.itens.map(c=>c.id));my.forEach(c=>{if(!has.has(c.id))K.itens.push(c);});}
   const o=K.itens.find(x=>x.id==="k-origem");
   if(o&&!Array.isArray(o.cx))o.cx=Array.from({length:7},(_,i)=>novaCx("Origem "+(i+1)));
   return K.itens;
@@ -1845,12 +1848,12 @@ const kName=id=>((kd(id)||{}).nome)||((CM[id]||{}).nome)||"";
 // lido e editado por todas as pessoas com quem a página foi compartilhada.
 let shCol=null,kT=null;const kLast={},kDirty={};
 const kSorted=()=>{K.itens.sort((a,b)=>(a.o||0)-(b.o||0));};
-function saveK(d=300){lsSave();if(!shCol)return;clearTimeout(kT);kT=setTimeout(flushK,d);}
+function saveK(d=300){lsSave();if(K&&Array.isArray(K.itens)){const my=kList().filter(c=>c.mine);if(my.length||(KM.my||[]).length){KM.my=my;saveKM(d);}}if(!shCol)return;clearTimeout(kT);kT=setTimeout(flushK,d);}
 function flushK(){
   clearTimeout(kT);if(!shCol||!K||!Array.isArray(K.itens))return;
   const ids=new Set();
   K.itens.forEach((c,i)=>{
-    if(c.o==null)c.o=Date.now()+i;
+    if(c.mine)return;if(c.o==null)c.o=Date.now()+i;
     ids.add(c.id);const j=JSON.stringify(c);if(kLast[c.id]===j)return;kLast[c.id]=j;
     const g=kDirty[c.id]=(kDirty[c.id]||0)+1;
     shCol.doc(c.id).set(JSON.parse(j)).then(()=>setStatus("ok","Salvo no caderno comum"))
@@ -1902,7 +1905,7 @@ function renderConcTabs(){
   const ks=kList();
   $("k-tabs").innerHTML=ks.map(c0=>{const c=kView(c0),nf=cxFotos(c);return `<button class="ktab ${c.id===kSel?"sel":""}" data-k="${c.id}" aria-current="${c.id===kSel}"><i class="dot s${c.st||0}" title="${ST[c.st||0]}"></i><span>${esc(c.nome||"Sem nome")}</span>${nf?`<small>${nf}</small>`:""}</button>`;}).join("")+
     (kAdd?`<span class="knew"><input id="k-new" placeholder="Nome do novo conceito" aria-label="Nome do novo conceito" value="${esc(kAddVal)}" autocomplete="off"><button class="btn pri sm" data-kaddgo>Criar</button><button class="btn ghost sm" data-kaddx aria-label="Cancelar">×</button></span>`
-      :isOwn?`<button class="ktab add" data-kadd title="Novo conceito" aria-label="Novo conceito">+</button>`:"");
+      :mode==="db"||isOwn?`<button class="ktab add" data-kadd title="Novo conceito" aria-label="Novo conceito">+</button>`:"");
 }
 function renderConc(force){
   const ks=kList();
@@ -1911,11 +1914,11 @@ function renderConc(force){
   if(!force&&busy()&&$("k-det").dataset.id===(kSel||""))return;
   const c=kView(kd(kSel));$("k-det").dataset.id=kSel||"";
   const showG=c&&((c.fotos||[]).length||[c.oque,c.ver,c.erro].some(t=>(t||"").trim()));
-  if(!c){$("k-det").innerHTML=`<div class="empty">${isOwn?"Toque em <b>+</b> para criar seu primeiro conceito.":"Os conceitos ainda estão sendo preparados."}</div>`;return;}
+  if(!c){$("k-det").innerHTML=`<div class="empty">Toque em <b>+</b> para criar seu primeiro conceito.</div>`;return;}
   $("k-det").innerHTML=`<header class="kh"><input id="k-nome" class="kname" data-kf="nome" value="${esc(c.nome)}" placeholder="Nome do conceito" aria-label="Nome do conceito">
       <input id="k-res" class="kres" data-kf="res" value="${esc(c.res)}" placeholder="Resumo em uma frase" aria-label="Resumo em uma frase"></header>
     ${(c.cx||[]).length&&!(c.tp||[]).some(t=>(t.nome||"").trim()||(t.txt||"").trim()||(t.fotos||[]).length)?"":tpsHTML(c)}
-    ${(c.cx||[]).length?`<div class="cxs">${c.cx.map((b,i)=>cxHTML(c,b,i)).join("")}${isOwn?`<button class="btn" data-cxadd style="justify-self:start">+ Nova caixa</button>`:""}</div>`:""}
+    ${(c.cx||[]).length?`<div class="cxs">${c.cx.map((b,i)=>cxHTML(c,b,i)).join("")}${ed(c)?`<button class="btn" data-cxadd style="justify-self:start">+ Nova caixa</button>`:""}</div>`:""}
     ${showG?`
     <div class="myw kgal"><h4>${(c.cx||[]).length?"Prints gerais":"Prints"} <span>${(c.fotos||[]).length} · arraste vários ou cole com Ctrl+V</span></h4>${galHTML("k",c.id,c.fotos||[],"Adicionar prints")}</div>
     <div class="kfields">
@@ -1925,8 +1928,8 @@ function renderConc(force){
     </div>
     `:""}
     <div class="kfoot"><div class="seg" role="group" aria-label="Como estou neste conceito">${ST.map((s,i)=>`<button data-kst="${i}" class="${(c.st||0)===i?"on":""}" aria-pressed="${(c.st||0)===i}">${s}</button>`).join("")}</div>
-      ${(c.cx||[]).length||!isOwn?"":`<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-tpadd>+ Adicionar tópico</button>${(c.tp||[]).length&&assets?`<button class="btn" data-tpmore>+ Adicionar mais prints</button>`:""}</span>`}
-      ${isOwn?"":"<span></span>"}<span style="display:flex;gap:8px;flex-wrap:wrap" ${isOwn?"":"hidden"}>${(c.cx||[]).length?"":`<button class="btn sm" data-cxadd>+ Dividir em caixas</button>`}<button class="btn ghost sm ${armed==="k"+c.id?"arm":""}" data-kdel>${armed==="k"+c.id?"Confirmar: excluir conceito e prints":"Excluir conceito"}</button></span></div>`;
+      ${(c.cx||[]).length||!ed(c)?"":`<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-tpadd>+ Adicionar tópico</button>${(c.tp||[]).length&&assets?`<button class="btn" data-tpmore>+ Adicionar mais prints</button>`:""}</span>`}
+      ${ed(c)?"":"<span></span>"}<span style="display:flex;gap:8px;flex-wrap:wrap" ${ed(c)?"":"hidden"}>${(c.cx||[]).length?"":`<button class="btn sm" data-cxadd>+ Dividir em caixas</button>`}<button class="btn ghost sm ${armed==="k"+c.id?"arm":""}" data-kdel>${armed==="k"+c.id?"Confirmar: excluir conceito e prints":"Excluir conceito"}</button></span></div>`;
   document.querySelectorAll("#k-det .leg").forEach(autosize);
 }
 function tpsHTML(c){
@@ -1938,7 +1941,7 @@ function tpsHTML(c){
 }
 function tpHTML(c,b,i){
   const del=armed==="tp"+b.id;
-  return `<article class="tp" id="tp-${b.id}"><header class="cxh"><span class="cxn">${i+1}</span><input id="tpn-${b.id}" class="cxt" data-tpf="nome" data-tp="${b.id}" value="${esc(b.nome)}" placeholder="Título do tópico" aria-label="Título do tópico ${i+1}"><button class="x ${del?"arm":""}" ${isOwn?"":"hidden"} data-tpdel="${b.id}" aria-label="Excluir tópico">${del?"apagar tópico?":"×"}</button></header>
+  return `<article class="tp" id="tp-${b.id}"><header class="cxh"><span class="cxn">${i+1}</span><input id="tpn-${b.id}" class="cxt" data-tpf="nome" data-tp="${b.id}" value="${esc(b.nome)}" placeholder="Título do tópico" aria-label="Título do tópico ${i+1}"><button class="x ${del?"arm":""}" ${ed(c)?"":"hidden"} data-tpdel="${b.id}" aria-label="Excluir tópico">${del?"apagar tópico?":"×"}</button></header>
     <div class="tpb">
       <textarea class="fta" data-tpf="txt" data-tp="${b.id}" aria-label="Explicação do tópico ${i+1}" placeholder="O que é, como funciona, e aqueles detalhes que a gente acaba esquecendo.">${esc(b.txt)}</textarea>
       <div class="tpg" data-tdrop="t|${c.id}_${b.id}">${galHTML("t",c.id+"_"+b.id,b.fotos||[],"Prints")}</div>
@@ -1946,7 +1949,7 @@ function tpHTML(c,b,i){
 }
 function cxHTML(c,b,i){
   const del=armed==="cx"+b.id;
-  return `<section class="cx" id="cx-${b.id}"><header class="cxh"><span class="cxn">${i+1}</span><input id="cxn-${b.id}" class="cxt" data-cxf="nome" data-cx="${b.id}" value="${esc(b.nome)}" placeholder="Nome deste tipo" aria-label="Nome da caixa ${i+1}"><button class="x ${del?"arm":""}" ${isOwn?"":"hidden"} data-cxdel="${b.id}" aria-label="Excluir caixa">${del?"apagar caixa?":"×"}</button></header>
+  return `<section class="cx" id="cx-${b.id}"><header class="cxh"><span class="cxn">${i+1}</span><input id="cxn-${b.id}" class="cxt" data-cxf="nome" data-cx="${b.id}" value="${esc(b.nome)}" placeholder="Nome deste tipo" aria-label="Nome da caixa ${i+1}"><button class="x ${del?"arm":""}" ${ed(c)?"":"hidden"} data-cxdel="${b.id}" aria-label="Excluir caixa">${del?"apagar caixa?":"×"}</button></header>
     <div class="cxtop">
       ${capaHTML(c.id+"_"+b.id,b)}
       <div class="cxtxt">
@@ -1958,11 +1961,11 @@ function cxHTML(c,b,i){
 }
 const capaUp={};
 function capaHTML(key,b){
-  const bid=key.split("_")[1],del=armed==="capa"+bid;
+  const bid=key.split("_")[1],del=armed==="capa"+bid,me=ed(kd(key.split("_")[0]));
   if(capaUp[key])return `<div class="capa" id="capa-${bid}"><div class="addph">enviando…</div></div>`;
   if(b.capa&&b.capa.id)return `<div class="capa" id="capa-${bid}"><button class="z" data-capaz="${key}" aria-label="Ampliar imagem principal"><img src="${blob(b.capa.id)}" alt="Imagem principal de ${esc(b.nome||"origem")}"></button>
-    <span class="capab" ${isOwn?"":"hidden"}><button data-capa="${key}">Trocar</button><button class="${del?"arm":""}" data-capadel="${key}">${del?"remover?":"×"}</button></span></div>`;
-  if(!isOwn)return `<div class="capa" id="capa-${bid}"><div class="addph"><span>Sem imagem principal</span></div></div>`;
+    <span class="capab" ${me?"":"hidden"}><button data-capa="${key}">Trocar</button><button class="${del?"arm":""}" data-capadel="${key}">${del?"remover?":"×"}</button></span></div>`;
+  if(!me)return `<div class="capa" id="capa-${bid}"><div class="addph"><span>Sem imagem principal</span></div></div>`;
   return `<div class="capa" id="capa-${bid}">${assets?`<button class="addph" data-capa="${key}"><span><b>+</b>Imagem principal<br><small>a que resume este tipo de origem</small></span></button>`:`<div class="addph"><span>A imagem fica disponível com o painel aberto no Claude, na sua conta.</span></div>`}</div>`;
 }
 function cxOf(key){const [cid,bid]=key.split("_"),c=kd(cid);return c&&(c.cx||[]).find(y=>y.id===bid);}
@@ -1985,13 +1988,13 @@ function exHTML(key,fotos){
 function kCriar(){
   const v=((($("k-new")||{}).value)||kAddVal).trim();
   if(!v){const i=$("k-new");if(i)i.focus();toast("Digite o nome do conceito.");return;}
-  const c=novoK(v);kList().push(c);kSel=c.id;kAdd=false;kAddVal="";saveK(0);renderConc(true);badges();
+  const c=novoK(v);if(!isOwn){c.mine=1;(KM.my=KM.my||[]).push(c);kList();}else kList().push(c);kSel=c.id;kAdd=false;kAddVal="";saveK(0);renderConc(true);badges();
   const r=$("k-res");if(r)r.focus();
 }
 $("v-conceitos").addEventListener("click",e=>{
   const x=e.target;
   const b=x.closest("[data-k]");if(b){kSel=b.dataset.k;armed=null;renderConc(true);return;}
-  if(!isOwn&&x.closest("[data-kadd],[data-kaddgo],[data-tpadd],[data-tpdel],[data-cxadd],[data-capa],[data-capadel],[data-cxdel],[data-kdel]"))return;
+  if(!ed(kd(kSel))&&x.closest("[data-tpadd],[data-tpdel],[data-cxadd],[data-capa],[data-capadel],[data-cxdel],[data-kdel]"))return;
   if(x.closest("[data-kadd]")){kAdd=true;kAddVal="";renderConcTabs();const i=$("k-new");if(i)i.focus();return;}
   if(x.closest("[data-kaddgo]")){kCriar();return;}
   if(x.closest("[data-kaddx]")){kAdd=false;renderConcTabs();return;}
@@ -2009,13 +2012,13 @@ $("v-conceitos").addEventListener("click",e=>{
   const cd=x.closest("[data-cxdel]");if(cd){const id=cd.dataset.cxdel;if(armed!=="cx"+id){armed="cx"+id;renderConc(true);return;}armed=null;
     const b=(c.cx||[]).find(y=>y.id===id);c.cx=(c.cx||[]).filter(y=>y.id!==id);if(b){(b.fotos||[]).forEach(f=>assets&&assets.delete(f.id).catch(()=>{}));if(b.capa&&assets)assets.delete(b.capa.id).catch(()=>{});}saveK(0);renderConc(true);return;}
   if(x.closest("[data-kdel]")){if(armed!=="k"+c.id){armed="k"+c.id;renderConc(true);return;}armed=null;
-    K.itens=kList().filter(y=>y.id!==c.id);[...(c.fotos||[]),...(c.tp||[]).flatMap(b=>b.fotos||[])].forEach(f=>assets&&assets.delete(f.id).catch(()=>{}));kSel=null;saveK(0);renderConc(true);badges();toast("Conceito excluído.",true);return;}
+    if(c.mine)KM.my=(KM.my||[]).filter(y=>y.id!==c.id);K.itens=kList().filter(y=>y.id!==c.id);[...(c.fotos||[]),...(c.tp||[]).flatMap(b=>b.fotos||[])].forEach(f=>assets&&assets.delete(f.id).catch(()=>{}));kSel=null;saveK(0);renderConc(true);badges();toast("Conceito excluído.",true);return;}
   if(armed&&(armed.startsWith("k")||armed.startsWith("cx")||armed.startsWith("tp"))&&!x.closest("input,textarea")){armed=null;renderConc(true);}
 });
 $("v-conceitos").addEventListener("input",e=>{
   const x=e.target;
   if(x.id==="k-new"){kAddVal=x.value;return;}
-  if(!isOwn&&x.dataset&&(x.dataset.tpf||x.dataset.cxf||x.dataset.kf)&&kSel){
+  if(!ed(kd(kSel))&&x.dataset&&(x.dataset.tpf||x.dataset.cxf||x.dataset.kf)&&kSel){
     const k=x.dataset.tpf?"t:"+kSel+":"+x.dataset.tp+":"+x.dataset.tpf:x.dataset.cxf?"c:"+kSel+":"+x.dataset.cx+":"+x.dataset.cxf:"k:"+kSel+":"+x.dataset.kf;
     KM.tx[k]=x.value;saveKM(800);if(x.dataset.kf==="nome")renderConcTabs();return;}
   if(x.dataset&&x.dataset.tpf){const c=kd(kSel),b=c&&(c.tp||[]).find(y=>y.id===x.dataset.tp);if(b){b[x.dataset.tpf]=x.value;saveK(800);}return;}
@@ -2357,7 +2360,7 @@ function applyDoc(base,x){
   if(base==="estado"&&x.feito){S={...defEstado(),...x};syncExtra();aplicaSync();}
   else if(base.startsWith("ap_"))A[base.slice(3)]={fotos:x.fotos||[],conc:x.conc||[]};
   else if(base==="conceitos"){if(!shCol)K=x;}
-  else if(base==="kmeu")KM=kmNorm(x);
+  else if(base==="kmeu"){KM=kmNorm(x);if(K&&Array.isArray(K.itens))K.itens=K.itens.filter(c=>!c.mine);}
   else if(base==="nome"){NM=String(x.n||"");if(pf===""&&NM)try{localStorage.setItem("cs-nome",NM);}catch(_){}}
   else if(base==="duvidas")D={casos:x.casos||[]};
   else if(base==="exerc")X={r:x.r||{},prat:x.prat||[]};
