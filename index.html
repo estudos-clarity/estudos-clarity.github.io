@@ -2814,7 +2814,7 @@ function hOff(){const k=mkOf(meta.ativo);return k==="win"||k==="wdo"?(meta.off==
 function build(P){
   if(cur<0){P.bars=[];return;}
   if(!tfOk().some(t=>t[0]===P.tf))P.tf="m5";
-  const vis=visB();const T=TFS.find(x=>x[0]===P.tf);let bars;
+  const T=TFS.find(x=>x[0]===P.tf),v0=visB(),vis=T[2]&&T[2]<60?v0.filter(b=>!b.g):v0;let bars;
   if(T[2]){const m=T[2];if(m<=base)bars=vis.map(b=>Object.assign({},b));else bars=agg(vis,t=>dayKey(t)*10000+Math.floor((m>=60?minOfDay(t)-hOff():minOfDay(t))/m));}
   else if(P.tf==="d")bars=daily();
   else if(P.tf==="s")bars=agg(daily(),wkKey);
@@ -3161,8 +3161,13 @@ function liveStop(){if(!LV)return;const x=LV;LV=null;clearInterval(x.tk);try{x.w
 async function liveStart(id){const L=LIVES[id];if(!L)return;if(curA)save();
   toastF("Conectando "+L.nome+" ao vivo…",true);const API="https://data-api.binance.vision/api/v3/klines?symbol="+L.sym;
   let bars=[],bd=[];LVD=srvDelta();
-  try{let end=Date.now();for(let k=0;k<3;k++){const r=await fetch(API+"&interval=1m&limit=1000&endTime="+end);if(!r.ok)throw new Error("http "+r.status);const a=(await r.json()).map(kl);if(!a.length)break;bars=a.concat(bars);end=a[0].t-1;}
-    const r2=await fetch(API+"&interval=1h&limit=1000");if(r2.ok){const m=new Map();(await r2.json()).map(kl).forEach(b=>{const k=dayKey(b.t-3600000),x=m.get(k);if(!x)m.set(k,{t:new Date(new Date(b.t-3600000).setHours(0,0,0,0)).getTime(),o:b.o,h:b.h,l:b.l,c:b.c,v:b.v});else{x.h=Math.max(x.h,b.h);x.l=Math.min(x.l,b.l);x.c=b.c;x.v+=b.v;}});bd=[...m.values()];}}
+  try{let end=Date.now();for(let k=0;k<8;k++){const r=await fetch(API+"&interval=1m&limit=1000&endTime="+end);if(!r.ok)throw new Error("http "+r.status);const a=(await r.json()).map(kl);if(!a.length)break;bars=a.concat(bars);end=a[0].t-1;}
+    // mais história: velas de 1 hora antes do 1 minuto (só aparecem do H1 para cima) e diário de ~3 anos
+    const [r2,r3]=await Promise.all([fetch(API+"&interval=1h&limit=1000"),fetch(API+"&interval=1d&limit=1000")]);
+    if(r2.ok){const hs=(await r2.json()).map(kl),t0=bars.length?bars[0].t:Infinity,m=new Map();
+      const old=hs.filter(b=>b.t+3600000<=t0).map(b=>({...b,g:60}));bars=old.concat(bars);
+      hs.forEach(b=>{const k=dayKey(b.t-3600000),x=m.get(k);if(!x)m.set(k,{t:new Date(new Date(b.t-3600000).setHours(0,0,0,0)).getTime(),o:b.o,h:b.h,l:b.l,c:b.c,v:b.v});else{x.h=Math.max(x.h,b.h);x.l=Math.min(x.l,b.l);x.c=b.c;x.v+=b.v;}});bd=[...m.values()];
+      if(r3.ok&&bd.length){const k0=dayKey(bd[0].t),ds=(await r3.json()).map(kl).map(b=>({...b,t:new Date(new Date(b.t).setHours(0,0,0,0)).getTime()})).filter(b=>dayKey(b.t)<k0);bd=ds.concat(bd);}}}
   catch(e){console.error("[ao vivo]",e);toastF("Não consegui conectar ao vivo. Isso funciona no site do GitHub, com internet.");renderAtivos();return;}
   const seen=new Set();bars=bars.filter(b=>!seen.has(b.t)&&seen.add(b.t));if(bars.length<3){toastF("A Binance não mandou candles agora. Tente de novo.");return;}
   curA=id;B=bars;BD=bd.slice(0,-1);base=1;meta={ativo:L.ativo,dec:2,tick:0.01,off:0,dayOff:60};   // o dia começa na abertura (01h do servidor = 20h de Brasília); a hora antes é do dia anterior
