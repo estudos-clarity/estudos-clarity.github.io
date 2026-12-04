@@ -874,6 +874,10 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .otse{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}
 .otsbox h2{margin:0;font-family:var(--f-display);font-size:34px;line-height:1.1}
 .otsbox p{margin:0;color:var(--muted);font-size:15px;max-width:60ch;line-height:1.6}
+.otsx{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;z-index:5;background:#0b0a0a}
+.otsx[hidden]{display:none}
+body.otsx-on{overflow:hidden}
+body.otsx-on .capa-top,body.otsx-on #v-ots{display:none}
 .otsbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .btn.otsb{font-size:16px;padding:13px 22px;text-decoration:none;color:var(--fg)}
 .btn.pri.otsb{color:var(--bg)}
@@ -1338,7 +1342,7 @@ function setTab(t){
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",(sub?a.dataset.tab===sub:(a.dataset.tab===t||(t==="replays"&&a.dataset.tab==="treino")))?"page":"false"));
   if(window.arUI)window.arUI();
   TABS.forEach(x=>$("v-"+x).hidden=x!==t);
-  render();
+  render();if(window.otsSync)otsSync(t);
 }
 addEventListener("hashchange",()=>setTab(location.hash.slice(1)));
 
@@ -2013,7 +2017,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.htab){location.hash="#"+t.dataset.htab;return;}
   const m=t.dataset.bmodo;try{localStorage.setItem("est-modo",m);}catch(_){}
   if(window.__FB){const fr=document.querySelector("iframe.ots-frame");try{if(fr&&fr.src)fr.contentWindow.postMessage({modo:m},location.origin);}catch(_){}location.hash="#ots";}
-  else window.open(OTS_URL+"#"+m,"_blank","noopener");});
+  else{const fr=document.querySelector("iframe.otsx");try{if(fr&&fr.contentWindow)fr.contentWindow.postMessage({modo:m},"*");}catch(_){}location.hash="#ots";}});
 function renderHome(){const h=$("home-h"),f=$("home-nm");
   if(h){h.innerHTML=NM?`Olá, ${esc(NM)}. Por onde começaremos hoje?<button class="nmed" data-nmed title="Trocar o nome" aria-label="Trocar o nome">✎</button>`:"Por onde começaremos hoje?";
     const show=!NM||nmEdit||!!window.__nmAuto;f.hidden=!show;if(show&&document.activeElement!==$("home-nmi"))$("home-nmi").value=NM;}
@@ -4061,5 +4065,24 @@ addEventListener("atv-del",async e=>{const id=e.detail,F=window.__FB;if(!id||/^S
 function atvTurma(nomes,err){let el=document.getElementById("atv-turma");const dp=document.getElementById("sim-dpanel");if(!dp)return;
   if(!el){el=document.createElement("p");el.id="atv-turma";el.className="simhelp";dp.appendChild(el);}
   el.innerHTML=err?"<b>Gráficos da turma:</b> não consegui ler ("+sEsc((err&&err.code)||"erro")+").":nomes&&nomes.length?"<b>Gráficos guardados para a turma:</b> "+nomes.map(sEsc).join(", "):"<b>Gráficos guardados para a turma:</b> nenhum ainda."+(window.__FB&&window.__FB.dona?" Arraste os arquivos aqui para enviar.":"");}
+})();
+</script>
+
+<script>
+// Backtests no Claude: o Estudo de OTs abre aqui dentro, abaixo do Início (dados em data/users/<id>/ot/docs)
+(function(){
+  let fr=null,cur="";
+  function cria(){const el=document.getElementById("ots-src");if(!el)return null;
+    fr=document.createElement("iframe");fr.className="otsx";fr.title="Estudo de OT, OPB, Origens e Lotes";document.body.appendChild(fr);
+    let html="";try{const bin=atob(el.textContent.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);html=new TextDecoder().decode(u);}catch(_){}
+    const d=fr.contentDocument;d.open();d.write(html);d.close();return fr;}
+  window.otsSync=function(t){if(t!==undefined)cur=t;
+    if(window.__FB)return;const on=cur==="ots";document.body.classList.toggle("otsx-on",on);
+    if(!on){if(fr)fr.hidden=true;return;}
+    if(!fr&&!cria())return;fr.hidden=false;
+    const tb=document.querySelector(".tabbar"),r=tb.getBoundingClientRect(),top=Math.round(r.bottom+8);
+    fr.style.top=top+"px";fr.style.height=Math.max(300,innerHeight-top)+"px";};
+  addEventListener("resize",()=>{if(cur==="ots")otsSync();});
+  if(location.hash==="#ots")otsSync("ots");
 })();
 </script>
