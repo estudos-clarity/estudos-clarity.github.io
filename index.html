@@ -395,6 +395,19 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .orc .orb button{border:0;border-radius:8px;background:rgba(0,0,0,.45);color:var(--muted);font:inherit;font-size:12px;padding:4px 8px;cursor:pointer}
 .orc .orb button:hover,.orc .orb button.arm{color:#fff;background:#b8452f}
 .orbar{display:flex;justify-content:flex-end;gap:8px}
+.orrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,3fr);gap:16px;align-items:start;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.orrow:last-of-type{border-bottom:0}
+.orrule{display:grid;grid-template-rows:auto 1fr;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-height:100%}
+.orrule:focus-within{border-color:var(--accent)}
+.orrule header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#22170d,#141009)}
+.orrule header span{color:var(--accent);font-family:var(--f-display);font-size:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.orrule header button{border:0;border-radius:8px;background:rgba(0,0,0,.35);color:var(--muted);font:inherit;font-size:12px;padding:4px 8px;cursor:pointer}
+.orrule header button:hover,.orrule header button.arm{color:#fff;background:#b8452f}
+.orrule textarea,.orrule .ro{border:0;background:transparent;color:var(--fg);font:inherit;font-size:19px;line-height:1.55;padding:16px 18px;resize:none;min-height:260px;width:100%;box-sizing:border-box;white-space:pre-wrap}
+.orrule textarea:focus{outline:none}
+.orrule .ro.vz{color:var(--muted);font-size:15px}
+.orrc{display:grid;gap:8px;min-width:0}
+@media (max-width:900px){.orrow{grid-template-columns:1fr}}
 @media (max-width:800px){.orcs{grid-auto-columns:85%}}
 .kcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .kcrumb button{background:none;border:0;padding:4px 2px;color:var(--muted);font:inherit;letter-spacing:inherit;cursor:pointer}
@@ -1610,7 +1623,7 @@ ap.addEventListener("change",e=>{const x=e.target;if(x.dataset.nt){const n=S.not
 ap.addEventListener("dragover",e=>{const z=e.target.closest("[data-up]");if(z){e.preventDefault();z.classList.add("over");}});
 ap.addEventListener("dragleave",e=>{const z=e.target.closest("[data-up]");if(z)z.classList.remove("over");});
 ap.addEventListener("drop",e=>{const z=e.target.closest("[data-up]");if(!z)return;e.preventDefault();upFiles(z.dataset.up,[...e.dataTransfer.files]);});
-$("file").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(uploadFor==="@anot")anUp(fs);else if(uploadFor==="@dnew")dropNew(fs);else if(uploadFor&&uploadFor.startsWith("@or:"))orUpload(+uploadFor.slice(4),fs);else if(uploadFor&&uploadFor.startsWith("@capa:"))capaUpload(uploadFor.slice(6),fs);else if(uploadFor&&uploadFor.startsWith("@g:"))gUpload(uploadFor.slice(3),fs);else if(uploadFor)upFiles(uploadFor,fs);});
+$("file").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(uploadFor==="@anot")anUp(fs);else if(uploadFor==="@dnew")dropNew(fs);else if(uploadFor&&uploadFor.startsWith("@or:")){const [g,n]=uploadFor.slice(4).split("#");orUpload(g,+n,fs);}else if(uploadFor&&uploadFor.startsWith("@capa:"))capaUpload(uploadFor.slice(6),fs);else if(uploadFor&&uploadFor.startsWith("@g:"))gUpload(uploadFor.slice(3),fs);else if(uploadFor)upFiles(uploadFor,fs);});
 // colar print (Ctrl+V): vai para o tema em que você está escrevendo, ou o último que abriu
 document.addEventListener("paste",e=>{
   if(tab==="replays"){
@@ -1624,8 +1637,7 @@ document.addEventListener("paste",e=>{
   if(["conceitos","exercicios","duvidas"].includes(tab)){
     const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==="file").map(i=>i.getAsFile()).filter(Boolean);
     if(!fs.length)return;e.preventDefault();
-    if(tab==="conceitos"&&orCur()){const ac=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".orc");let i=ac?+ac.dataset.orc:orCards(orCur(),kSec).findIndex(c=>!c.img);
-      if(i<0){const a=orCards(orCur(),kSec,true);i=a.length;a.push({},{},{});orRe(true);}return orUpload(i,fs);}
+    if(tab==="conceitos"&&orCur())return orPaste(fs);
     if(tab==="conceitos"&&kNav!=="cad")return toast("Os prints entram nos cards das origens.");
     const bx=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".cx");
     const tb=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".tp");
@@ -1996,39 +2008,56 @@ function renderConcTabs(){
     (kAdd?`<span class="knew"><input id="k-new" placeholder="Nome do novo conceito" aria-label="Nome do novo conceito" value="${esc(kAddVal)}" autocomplete="off"><button class="btn pri sm" data-kaddgo>Criar</button><button class="btn ghost sm" data-kaddx aria-label="Cancelar">×</button></span>`
       :mode==="db"||isOwn?`<button class="ktab add" data-kadd title="Novo conceito" aria-label="Novo conceito">+</button>`:"");
 }
-// Origens: layout por aba. Conceito da OPB = caixa de texto grande (da dona, todas veem) + cards de prints (tipo, print, comentário) de cada pessoa
-const ORL={};["ORI","ORL","O2P","OPB","RE","OT","OC"].forEach(o=>ORL[o+"|0"]=1);
+// Origens: layout por aba. Texto (da dona, todas veem, no doc compartilhado or-<origem>) + cards de prints (título/tipo, print, comentário) de cada pessoa (kmeu.or[grupo]).
+// Conceito: 1 caixa grande + 1 grupo "O|0". Regras: linhas "Regra N" (texto à esquerda) com um grupo de prints cada, "O|1|<id da regra>".
+const ORL={};["ORI","ORL","O2P","OPB","RE","OT","OC"].forEach(o=>{ORL[o+"|0"]=1;ORL[o+"|1"]=1;});
 const orItem=(o,mk)=>{const id="or-"+o;let it=(K.itens||[]).find(c=>c.id===id);if(!it&&mk&&isOwn){it={id,sys:1,nome:"_origem_"+o,sec:{},o:9e12};kList().push(it);}return it;};
-const orKey=(o,sec)=>o+"|"+sec;
-function orCards(o,sec,mk){KM.or=KM.or||{};const k=orKey(o,sec);let a=KM.or[k];if(!Array.isArray(a)){a=[{},{},{}];if(mk)KM.or[k]=a;}return a;}
+function orCards(g,mk){KM.or=KM.or||{};let a=KM.or[g];if(!Array.isArray(a)){a=[{},{},{}];if(mk)KM.or[g]=a;}return a;}
+function orRules(o,mk){const it=orItem(o,mk);let r=it&&it.sec&&it.sec[1]&&it.sec[1].rules;if(Array.isArray(r))return r;r=[{id:"r1",txt:""},{id:"r2",txt:""}];if(mk&&it){it.sec=it.sec||{};it.sec[1]={...(it.sec[1]||{}),rules:r};}return r;}
 const orUp={};
-function orCardHTML(c,i){const del=armed==="orc"+i,o=orCur()||"origem";
-  return `<article class="orc" data-orc="${i}"><input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="Tipo da ${esc(o)}" aria-label="Tipo da ${esc(o)} ${i+1}">
-    <button class="orp" data-orp="${i}" aria-label="${c.img?"Ampliar print":"Adicionar print"}">${orUp[i]?"enviando…":c.img?`<img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy">`:`<span><b>+</b>Print<br><small>clique, arraste ou cole (Ctrl+V)</small></span>`}</button>
+function orCardHTML(g,c,i){const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph=g.split("|")[1]==="0"?"Tipo da "+o:"Título";
+  return `<article class="orc" data-orc="${i}"><input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)} ${i+1}">
+    <button class="orp" data-orp="${i}" aria-label="${c.img?"Ampliar print":"Adicionar print"}">${orUp[g+"#"+i]?"enviando…":c.img?`<img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy">`:`<span><b>+</b>Print<br><small>clique, arraste ou cole (Ctrl+V)</small></span>`}</button>
     <textarea class="orcm" data-orcm="${i}" rows="4" placeholder="Comentário" aria-label="Comentário do print ${i+1}">${esc(c.c||"")}</textarea>
     <span class="orb">${c.img?`<button data-orsw="${i}" title="Trocar o print">Trocar</button>`:""}<button class="${del?"arm":""}" data-ordel="${i}" title="Apagar este card">${del?"apagar?":"×"}</button></span></article>`;}
-function orHTML(o,sec){const it=orItem(o),t=((it&&it.sec&&it.sec[sec])||{}).txt||"",cs=orCards(o,sec);
+const orGrp=g=>`<div class="orcs" data-org="${esc(g)}">${orCards(g).map((c,i)=>orCardHTML(g,c,i)).join("")}</div>`;
+function orHTML(o,sec){
+  if(sec===1){const rs=orRules(o);
+    return rs.map((r,n)=>{const g=o+"|1|"+r.id,del=armed==="orr"+r.id;return `<section class="orrow"><div class="orrule"><header><span>Regra ${n+1}</span>${isOwn&&rs.length>1?`<button class="${del?"arm":""}" data-orrdel="${esc(r.id)}" title="Apagar esta regra">${del?"apagar regra?":"×"}</button>`:""}</header>
+        ${isOwn?`<textarea data-orrule="${esc(r.id)}" placeholder="Escreva a regra ${n+1}…" aria-label="Regra ${n+1}">${esc(r.txt||"")}</textarea>`:`<div class="ro${(r.txt||"").trim()?"":" vz"}">${(r.txt||"").trim()?esc(r.txt):"A regra ainda vai ser escrita."}</div>`}</div>
+        <div class="orrc">${orGrp(g)}<div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div></div></section>`;}).join("")+(isOwn?`<div class="orbar" style="justify-content:flex-start"><button class="btn pri" data-orradd>+ Nova regra</button></div>`:"");}
+  const it=orItem(o),t=((it&&it.sec&&it.sec[sec])||{}).txt||"";
   return `<div class="ortx">${isOwn?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea>`:`<div class="ro${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</div>`}</div>
-    <div class="orcs" id="orcs">${cs.map(orCardHTML).join("")}</div>
+    ${orGrp(o+"|"+sec)}
     <div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div>`;}
 function orCur(){const [a,o]=kNav.split(":");return a==="orig"&&o&&ORL[o+"|"+kSec]?o:null;}
-function orRe(scrollEnd){const o=orCur(),el=$("orcs");if(!o||!el)return;const sl=el.scrollLeft;el.innerHTML=orCards(o,kSec).map(orCardHTML).join("");el.querySelectorAll(".orcm").forEach(autosize);el.scrollLeft=scrollEnd?el.scrollWidth:sl;}
-async function orUpload(i,files){const o=orCur();const f=(files||[]).find(x=>x&&x.size>0&&/^image\//.test(x.type||"image/"));if(!o||!f)return;
+const orEl=g=>[...document.querySelectorAll("#k-hub .orcs")].find(e=>e.dataset.org===g);
+function orRe(g,scrollEnd){const el=orEl(g);if(!el)return;const sl=el.scrollLeft;el.innerHTML=orCards(g).map((c,i)=>orCardHTML(g,c,i)).join("");el.querySelectorAll(".orcm").forEach(autosize);el.scrollLeft=scrollEnd?el.scrollWidth:sl;}
+async function orUpload(g,i,files){const f=(files||[]).find(x=>x&&x.size>0&&/^image\//.test(x.type||"image/"));if(!orCur()||!f)return;
   if(!assets){toast("Os prints só podem ser enviados com a sua conta aberta.");return;}
-  const a=orCards(o,kSec,true);if(!a[i])return;orUp[i]=true;orRe();
+  const a=orCards(g,true);if(!a[i])return;orUp[g+"#"+i]=true;orRe(g);
   try{const p=await prep(f);const r=await assets.upload(p.blob,{type:p.type});const old=a[i].img;a[i].img=r.id;saveKM(0);if(old)assets.delete(old).catch(()=>{});}
   catch(x){console.error("[origem] print",x);toast(x&&x.code?"Não foi possível enviar o print ("+x.code+").":"Esse arquivo não parece ser uma imagem.");}
-  delete orUp[i];orRe();}
+  delete orUp[g+"#"+i];orRe(g);}
+// colar com Ctrl+V: vai para o card em foco, senão para o primeiro card vazio do primeiro grupo
+function orPaste(fs){const ac=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".orc");let el=ac&&ac.closest(".orcs");if(!el)el=document.querySelector("#k-hub .orcs");if(!el)return;
+  const g=el.dataset.org;let i=ac?+ac.dataset.orc:orCards(g).findIndex(c=>!c.img);if(i<0){const a=orCards(g,true);i=a.length;a.push({},{},{});orRe(g,true);}orUpload(g,i,fs);}
+const orG=x=>{const e=x.closest&&x.closest(".orcs");return e&&e.dataset.org;};
 $("v-conceitos").addEventListener("input",e=>{const x=e.target,o=orCur();if(!o)return;
   if(x.hasAttribute("data-ortxt")){const it=orItem(o,true);if(!it)return;it.sec=it.sec||{};it.sec[kSec]={...(it.sec[kSec]||{}),txt:x.value};saveK(800);return;}
-  const a=x.dataset.ort!=null?"t":x.dataset.orcm!=null?"c":null;if(!a)return;const i=+(x.dataset.ort??x.dataset.orcm),cs=orCards(o,kSec,true);if(!cs[i])return;cs[i][a]=x.value;saveKM(800);if(a==="c")autosize(x);});
+  if(x.dataset.orrule!=null){const r=orRules(o,true).find(y=>y.id===x.dataset.orrule);if(r){r.txt=x.value;saveK(800);}return;}
+  const a=x.dataset.ort!=null?"t":x.dataset.orcm!=null?"c":null,g=orG(x);if(!a||!g)return;const i=+(x.dataset.ort??x.dataset.orcm),cs=orCards(g,true);if(!cs[i])return;cs[i][a]=x.value;saveKM(800);if(a==="c")autosize(x);});
 $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const x=e.target;
-  if(x.closest("[data-oradd]")){const a=orCards(o,kSec,true);a.push({},{},{});saveKM(0);orRe(true);return;}
-  const sw=x.closest("[data-orsw]");if(sw){uploadFor="@or:"+sw.dataset.orsw;$("file").click();return;}
-  const d=x.closest("[data-ordel]");if(d){const i=+d.dataset.ordel;if(armed!=="orc"+i){armed="orc"+i;orRe();return;}armed=null;const a=orCards(o,kSec,true),c=a[i];
-    if(c&&c.img&&assets)assets.delete(c.img).catch(()=>{});a.splice(i,1);while(a.length<3)a.push({});saveKM(0);orRe();return;}
-  const p=x.closest("[data-orp]");if(p){const i=+p.dataset.orp,c=orCards(o,kSec)[i]||{};if(c.img)openList([{src:blob(c.img),cap:c.t||""}],0);else{uploadFor="@or:"+i;$("file").click();}return;}
-  if(armed&&armed.startsWith("orc")){armed=null;orRe();}});
+  if(x.closest("[data-orradd]")){const rs=orRules(o,true);rs.push({id:"r"+uid(),txt:""});saveK(0);kHub();const t=[...document.querySelectorAll("[data-orrule]")].pop();if(t){t.focus();t.scrollIntoView({block:"center"});}return;}
+  const rd=x.closest("[data-orrdel]");if(rd){const id=rd.dataset.orrdel;if(armed!=="orr"+id){armed="orr"+id;kHub();return;}armed=null;const rs=orRules(o,true),k=rs.findIndex(y=>y.id===id);if(k>=0)rs.splice(k,1);saveK(0);kHub();return;}
+  const ad=x.closest("[data-oradd]");if(ad){const el=ad.closest(".orrc")?ad.closest(".orrc").querySelector(".orcs"):document.querySelector("#k-hub .orcs"),g=el&&el.dataset.org;if(!g)return;orCards(g,true).push({},{},{});saveKM(0);orRe(g,true);return;}
+  const g=orG(x);
+  const sw=x.closest("[data-orsw]");if(sw&&g){uploadFor="@or:"+g+"#"+sw.dataset.orsw;$("file").click();return;}
+  const d=x.closest("[data-ordel]");if(d&&g){const i=+d.dataset.ordel,ak="orc"+g+"#"+i;if(armed!==ak){armed=ak;orRe(g);return;}armed=null;const a=orCards(g,true),c=a[i];
+    if(c&&c.img&&assets)assets.delete(c.img).catch(()=>{});a.splice(i,1);while(a.length<3)a.push({});saveKM(0);orRe(g);return;}
+  const p=x.closest("[data-orp]");if(p&&g){const i=+p.dataset.orp,c=orCards(g)[i]||{};if(c.img)openList([{src:blob(c.img),cap:c.t||""}],0);else{uploadFor="@or:"+g+"#"+i;$("file").click();}return;}
+  if(armed&&armed.startsWith("orc")){const ag=armed.slice(3).split("#")[0];armed=null;orRe(ag);}
+  else if(armed&&armed.startsWith("orr")&&!x.closest("textarea")){armed=null;kHub();}});
 // Conceitos: primeiro os cards (Origens, Obrigações, Projeções, Meu caderno); o caderno antigo fica em "Meu caderno"
 const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"]];// "Meu caderno" (caderno antigo com os prints) fica guardado: os dados continuam salvos, só o card saiu (04/12, pedido dela). Para voltar: ["cad","Meu caderno","..."]
 const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção"];
@@ -2216,7 +2245,7 @@ document.addEventListener("input",e=>{const x=e.target;if(!x.dataset||!x.dataset
 const DZ="[data-gup],[data-gdrop],[data-tdrop],.capa .addph[data-capa],[data-orp]";
 document.addEventListener("dragover",e=>{const z=e.target.closest&&e.target.closest(DZ);if(z){e.preventDefault();z.classList.add("over");}});
 document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(DZ);if(z&&!z.contains(e.relatedTarget))z.classList.remove("over");});
-document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(DZ);if(!z)return;e.preventDefault();z.classList.remove("over");const fs=[...e.dataTransfer.files];if(z.dataset.orp!=null){orUpload(+z.dataset.orp,fs);return;}if(z.dataset.capa)capaUpload(z.dataset.capa,fs);else if(z.dataset.tdrop)gUpload(z.dataset.tdrop,fs);else if(z.dataset.gup)gUpload(z.dataset.gup,fs);else dropNew(fs);});
+document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(DZ);if(!z)return;e.preventDefault();z.classList.remove("over");const fs=[...e.dataTransfer.files];if(z.dataset.orp!=null){const g=orG(z);if(g)orUpload(g,+z.dataset.orp,fs);return;}if(z.dataset.capa)capaUpload(z.dataset.capa,fs);else if(z.dataset.tdrop)gUpload(z.dataset.tdrop,fs);else if(z.dataset.gup)gUpload(z.dataset.gup,fs);else dropNew(fs);});
 
 // ---------- Perguntar ao Claude ----------
 let sampleFn=null,imgMax=0;const iaBusy={},iaCtl={};
