@@ -405,9 +405,9 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .orc div.ort{padding:14px 20px}
 div.orti{padding:12px 14px}
 .orc .orb{position:absolute;top:8px;right:8px;display:flex;gap:4px}
-.orc .orex{position:absolute;top:9px;left:10px;z-index:1;border:2px solid var(--accent);border-radius:6px;background:rgba(0,0,0,.35);color:var(--accent);font:inherit;font-size:13px;font-weight:700;letter-spacing:.02em;padding:4px 7px;cursor:pointer;line-height:1}
-.orc .orex:hover{background:var(--accent);color:#140f0d}
-.orc.hx .ort{padding-left:70px;padding-right:44px;font-size:clamp(14px,1.15vw,19px)}
+.orc .orex{position:absolute;top:8px;left:8px;z-index:1;border:0;border-radius:8px;background:rgba(0,0,0,.45);color:var(--muted);font:inherit;font-size:12px;padding:4px 8px;cursor:pointer}
+.orc .orex:hover{color:#fff;background:var(--accent)}
+.orc.hx .ort{height:58px;padding-left:100px;padding-right:90px;font-size:clamp(12px,.9vw,17px);letter-spacing:.03em}
 .orxh{display:flex;align-items:center;gap:16px;margin:0 0 16px}
 .orxh .btn{flex:0 0 auto}
 .orxt{flex:1;text-align:center;font-family:var(--f-display);font-size:30px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#1c1209;padding:14px 20px;border-radius:12px;background:linear-gradient(135deg,#f3dc9f 0%,#e0b46e 38%,#c99a4f 70%,#a87b3a 100%);border:1px solid #f1d58e;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -2065,7 +2065,7 @@ const orIsX=g=>g.includes("~");// grupo de exemplos de um card: <grupo>~<id do c
 let orExv=null;
 const orXg=(g,c)=>c&&c.xid?g+"~"+c.xid:null;
 const orXn=(g,c)=>{const xg=orXg(g,c);return xg?orCards(xg).filter(orHas).length:0;};
-const orXbtn=(g,c,i)=>orIsX(g)||orFix(g)?"":isOwn||orXn(g,c)?`<button class="orex" data-orex="${i}" title="Mais exemplos${orXn(g,c)?" ("+orXn(g,c)+")":""}">+ EX</button>`:"";// regras: 3 prints fixos, sem título
+const orXbtn=(g,c,i)=>orIsX(g)||orFix(g)?"":isOwn||orXn(g,c)?`<button class="orex" data-orex="${i}" title="Mais exemplos${orXn(g,c)?" ("+orXn(g,c)+")":""}">+ Exemplos</button>`:"";// regras: 3 prints fixos, sem título
 function orCardRO(g,c,i){const p5=g.split("|")[1]==="5";
   const xb=orXbtn(g,c,i);return (p5?`<div class="orw">${(c.h||"").trim()?`<div class="orti">${esc(c.h)}</div>`:""}`:"")+`<article class="orc${xb?" hx":""}" data-orc="${i}">${xb}${!orFix(g)&&!orIsX(g)&&(c.t||"").trim()?`<div class="ort">${esc(c.t)}</div>`:""}
     ${c.img?`<button class="orp" data-orp="${i}" aria-label="Ampliar print"><img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy"></button>`:""}
@@ -2105,6 +2105,11 @@ async function orUpload(g,i,files){if(!isOwn)return;const f=(files||[]).find(x=>
 function orPaste(fs){if(!isOwn)return;const ac=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".orc");let el=ac&&ac.closest(".orcs");if(!el)el=document.querySelector("#k-hub .orcs");if(!el)return;
   const g=el.dataset.org;let i=ac?+ac.dataset.orc:orList(g).findIndex(c=>!c.img);if(i<0&&orFix(g))return toast("Os 3 prints desta regra já estão cheios. Use Trocar.");if(i<0){const a=orCards(g,true);i=a.length;a.push({},{},{});orRe(g,true);}orUpload(g,i,fs);}
 const orG=x=>{const e=x.closest&&x.closest(".orcs");return e&&e.dataset.org;};
+// título do card com "+ Exemplos": a letra diminui até caber inteiro
+function orFit(el){let f=17;el.style.fontSize=f+"px";while(el.scrollWidth>el.clientWidth+1&&f>11){f-=.5;el.style.fontSize=f+"px";}}
+let orFitQ=0;const orFitAll=()=>{if(orFitQ)return;orFitQ=requestAnimationFrame(()=>{orFitQ=0;document.querySelectorAll(".orc.hx input.ort").forEach(orFit);});};
+new MutationObserver(orFitAll).observe($("v-conceitos"),{childList:true,subtree:true});addEventListener("resize",orFitAll);
+$("v-conceitos").addEventListener("input",e=>{if(e.target.matches&&e.target.matches(".orc.hx input.ort"))orFit(e.target);});
 $("v-conceitos").addEventListener("input",e=>{const x=e.target,o=orCur();if(!o)return;
   if(x.hasAttribute("data-ortxt")){const it=orItem(o,true);if(!it)return;it.sec=it.sec||{};it.sec[kSec]={...(it.sec[kSec]||{}),txt:x.value};saveK(800);return;}
   if(x.dataset.orrnome!=null){const r=orRules(o,true).find(y=>y.id===x.dataset.orrnome);if(r){r.nome=x.value;saveK(800);}return;}
