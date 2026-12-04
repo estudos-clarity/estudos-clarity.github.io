@@ -1997,13 +1997,13 @@ function renderConcTabs(){
       :mode==="db"||isOwn?`<button class="ktab add" data-kadd title="Novo conceito" aria-label="Novo conceito">+</button>`:"");
 }
 // Origens: layout por aba. Conceito da OPB = caixa de texto grande (da dona, todas veem) + cards de prints (tipo, print, comentário) de cada pessoa
-const ORL={"OPB|0":1};
+const ORL={};["ORI","ORL","O2P","OPB","RE","OT","OC"].forEach(o=>ORL[o+"|0"]=1);
 const orItem=(o,mk)=>{const id="or-"+o;let it=(K.itens||[]).find(c=>c.id===id);if(!it&&mk&&isOwn){it={id,sys:1,nome:"_origem_"+o,sec:{},o:9e12};kList().push(it);}return it;};
 const orKey=(o,sec)=>o+"|"+sec;
 function orCards(o,sec,mk){KM.or=KM.or||{};const k=orKey(o,sec);let a=KM.or[k];if(!Array.isArray(a)){a=[{},{},{}];if(mk)KM.or[k]=a;}return a;}
 const orUp={};
-function orCardHTML(c,i){const del=armed==="orc"+i;
-  return `<article class="orc" data-orc="${i}"><input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="Tipo da OPB" aria-label="Tipo da OPB ${i+1}">
+function orCardHTML(c,i){const del=armed==="orc"+i,o=orCur()||"origem";
+  return `<article class="orc" data-orc="${i}"><input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="Tipo da ${esc(o)}" aria-label="Tipo da ${esc(o)} ${i+1}">
     <button class="orp" data-orp="${i}" aria-label="${c.img?"Ampliar print":"Adicionar print"}">${orUp[i]?"enviando…":c.img?`<img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy">`:`<span><b>+</b>Print<br><small>clique, arraste ou cole (Ctrl+V)</small></span>`}</button>
     <textarea class="orcm" data-orcm="${i}" rows="4" placeholder="Comentário" aria-label="Comentário do print ${i+1}">${esc(c.c||"")}</textarea>
     <span class="orb">${c.img?`<button data-orsw="${i}" title="Trocar o print">Trocar</button>`:""}<button class="${del?"arm":""}" data-ordel="${i}" title="Apagar este card">${del?"apagar?":"×"}</button></span></article>`;}
