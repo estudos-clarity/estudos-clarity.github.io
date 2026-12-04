@@ -2080,10 +2080,10 @@ const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Fa
 let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}if(kNav==="cad")kNav="";
 function kGo(n){kNav=n||"";kSec=0;armed=null;try{localStorage.setItem("cs-knav",kNav);}catch(_){}renderConc(true);window.scrollTo({top:0});}
 function kHub(){
-  const [a,o]=kNav.split(":"),h=KH.find(x=>x[0]===a),cr=$("k-crumb"),hub=$("k-hub"),cad=$("k-cad");
+  const [a,o]=kNav.split(":"),h=a==="cad"?["cad","Meu caderno (guardado)"]:KH.find(x=>x[0]===a),cr=$("k-crumb"),hub=$("k-hub"),cad=$("k-cad");
   cr.innerHTML=!kNav?"":`<button data-kgo="">Conceitos</button><i>›</i>`+(o?`<button data-kgo="${a}">${esc(h?h[1]:a)}</button><i>›</i><b>${esc(o)}</b>`:`<b>${esc(h?h[1]:a)}</b>`);
   cad.hidden=a!=="cad";if(a==="cad"){hub.innerHTML="";return true;}
-  if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc" data-kgo="${id}" title="${esc(d)}"><div class="kart">${hArt(id)}</div><b>${esc(n)}</b></button>`).join("")}</div>`;
+  if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc" data-kgo="${id}" title="${esc(d)}"><div class="kart">${hArt(id)}</div><b>${esc(n)}</b></button>`).join("")}</div>`+(isOwn?`<div class="orbar" style="justify-content:flex-start;margin-top:8px"><button class="btn sm ghost" data-kgo="cad">Abrir Meu caderno (guardado)</button></div>`:"");
   else if(a==="orig"&&!o)hub.innerHTML=`<div class="khg og">${KOR.map((n,i)=>`<button class="khc" data-kgo="orig:${n}" title="Origem ${n}"><div class="kart">${hArt("o"+i)}</div><b>${n}</b></button>`).join("")}</div>`;
   else if(a==="orig"){    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${KSEC.map((t,i)=>KHIDE.includes(i)?"":`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
       ${ORL[o+"|"+kSec]?orHTML(o,kSec):`<div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.</div>`}</article>`;autosize&&document.querySelectorAll("#k-hub .orcm").forEach(autosize);}
