@@ -409,6 +409,10 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .orrule textarea:focus{outline:none}
 .orrule .ro.vz{color:var(--muted);font-size:15px}
 .orrc{display:grid;min-width:0}
+.orw{display:grid;gap:10px;min-width:0}
+.orti{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--fg);font-family:var(--f-display);font-size:20px;font-weight:600;letter-spacing:.06em;text-align:center;padding:12px 14px}
+.orti::placeholder{color:var(--muted);opacity:.6;font-weight:400}
+.orti:focus{outline:none;border-color:var(--accent)}
 .orrow{align-items:stretch}
 .orrc .orcs{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:0;height:100%}
 .orrc .orc{grid-template-rows:1fr auto}
@@ -2019,17 +2023,17 @@ function renderConcTabs(){
 }
 // Origens: layout por aba. Texto (da dona, todas veem, no doc compartilhado or-<origem>) + cards de prints (título/tipo, print, comentário) de cada pessoa (kmeu.or[grupo]).
 // Conceito: 1 caixa grande + 1 grupo "O|0". Regras: linhas "Regra N" (texto à esquerda) com um grupo de prints cada, "O|1|<id da regra>".
-const ORL={};["ORI","ORL","O2P","OPB","RE","OT","OC"].forEach(o=>{ORL[o+"|0"]=1;ORL[o+"|1"]=1;ORL[o+"|2"]=1;});// 2 = Falhas: só os cards de prints (sem caixa de texto)
+const ORL={};["ORI","ORL","O2P","OPB","RE","OT","OC"].forEach(o=>{ORL[o+"|0"]=1;ORL[o+"|1"]=1;ORL[o+"|2"]=1;ORL[o+"|5"]=1;});// 5 = Projeção: título em cima de cada card + cards de prints// 2 = Falhas: só os cards de prints (sem caixa de texto)
 const orItem=(o,mk)=>{const id="or-"+o;let it=(K.itens||[]).find(c=>c.id===id);if(!it&&mk&&isOwn){it={id,sys:1,nome:"_origem_"+o,sec:{},o:9e12};kList().push(it);}return it;};
 function orCards(g,mk){KM.or=KM.or||{};let a=KM.or[g];if(!Array.isArray(a)){a=[{},{},{}];if(mk)KM.or[g]=a;}return a;}
 function orRules(o,mk){const it=orItem(o,mk);let r=it&&it.sec&&it.sec[1]&&it.sec[1].rules;if(Array.isArray(r))return r;r=[{id:"r1",txt:""},{id:"r2",txt:""}];if(mk&&it){it.sec=it.sec||{};it.sec[1]={...(it.sec[1]||{}),rules:r};}return r;}
 const orUp={};
 const orFix=g=>g.split("|")[1]==="1";// regras: 3 prints fixos, sem título
 function orCardHTML(g,c,i){const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph=g.split("|")[1]==="2"?"Tipo da falha":"Tipo da "+o;
-  return `<article class="orc" data-orc="${i}">${orFix(g)?"":`<input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)} ${i+1}">`}
+  return (g.split("|")[1]==="5"?`<div class="orw"><input class="orti" data-orti="${i}" value="${esc(c.h||"")}" placeholder="Título" aria-label="Título ${i+1}">`:"")+`<article class="orc" data-orc="${i}">${orFix(g)?"":`<input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)} ${i+1}">`}
     <button class="orp" data-orp="${i}" aria-label="${c.img?"Ampliar print":"Adicionar print"}">${orUp[g+"#"+i]?"enviando…":c.img?`<img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy">`:`<span><b>+</b>Print<br><small>clique, arraste ou cole (Ctrl+V)</small></span>`}</button>
     <textarea class="orcm" data-orcm="${i}" rows="${orFix(g)?2:4}" placeholder="Comentário" aria-label="Comentário do print ${i+1}">${esc(c.c||"")}</textarea>
-    <span class="orb">${c.img?`<button data-orsw="${i}" title="Trocar o print">Trocar</button>`:""}<button class="${del?"arm":""}" data-ordel="${i}" title="Apagar este card">${del?"apagar?":"×"}</button></span></article>`;}
+    <span class="orb">${c.img?`<button data-orsw="${i}" title="Trocar o print">Trocar</button>`:""}<button class="${del?"arm":""}" data-ordel="${i}" title="Apagar este card">${del?"apagar?":"×"}</button></span></article>`+(g.split("|")[1]==="5"?"</div>":"");}
 const orList=g=>orFix(g)?orCards(g).slice(0,3):orCards(g);
 const orGrp=g=>`<div class="orcs" data-org="${esc(g)}">${orList(g).map((c,i)=>orCardHTML(g,c,i)).join("")}</div>`;
 function orHTML(o,sec){
@@ -2038,7 +2042,7 @@ function orHTML(o,sec){
         ${isOwn?`<textarea data-orrule="${esc(r.id)}" placeholder="Escreva a regra ${n+1}…" aria-label="Regra ${n+1}">${esc(r.txt||"")}</textarea>`:`<div class="ro${(r.txt||"").trim()?"":" vz"}">${(r.txt||"").trim()?esc(r.txt):"A regra ainda vai ser escrita."}</div>`}</div>
         <div class="orrc">${orGrp(g)}</div></section>`;}).join("")+(isOwn?`<div class="orbar" style="justify-content:flex-start"><button class="btn pri" data-orradd>+ Nova regra</button></div>`:"");}
   const it=orItem(o),t=((it&&it.sec&&it.sec[sec])||{}).txt||"";
-  return `${sec===2?"":`<div class="ortx">${isOwn?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea>`:`<div class="ro${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</div>`}</div>`}
+  return `${sec===2||sec===5?"":`<div class="ortx">${isOwn?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea>`:`<div class="ro${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</div>`}</div>`}
     ${orGrp(o+"|"+sec)}
     <div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div>`;}
 function orCur(){const [a,o]=kNav.split(":");return a==="orig"&&o&&ORL[o+"|"+kSec]?o:null;}
@@ -2058,7 +2062,7 @@ $("v-conceitos").addEventListener("input",e=>{const x=e.target,o=orCur();if(!o)r
   if(x.hasAttribute("data-ortxt")){const it=orItem(o,true);if(!it)return;it.sec=it.sec||{};it.sec[kSec]={...(it.sec[kSec]||{}),txt:x.value};saveK(800);return;}
   if(x.dataset.orrnome!=null){const r=orRules(o,true).find(y=>y.id===x.dataset.orrnome);if(r){r.nome=x.value;saveK(800);}return;}
   if(x.dataset.orrule!=null){const r=orRules(o,true).find(y=>y.id===x.dataset.orrule);if(r){r.txt=x.value;saveK(800);}return;}
-  const a=x.dataset.ort!=null?"t":x.dataset.orcm!=null?"c":null,g=orG(x);if(!a||!g)return;const i=+(x.dataset.ort??x.dataset.orcm),cs=orCards(g,true);if(!cs[i])return;cs[i][a]=x.value;saveKM(800);if(a==="c")autosize(x);});
+  const a=x.dataset.ort!=null?"t":x.dataset.orcm!=null?"c":x.dataset.orti!=null?"h":null,g=orG(x);if(!a||!g)return;const i=+(x.dataset.ort??x.dataset.orcm??x.dataset.orti),cs=orCards(g,true);if(!cs[i])return;cs[i][a]=x.value;saveKM(800);if(a==="c")autosize(x);});
 $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const x=e.target;
   if(x.closest("[data-orradd]")){const rs=orRules(o,true);rs.push({id:"r"+uid(),txt:""});saveK(0);kHub();const t=[...document.querySelectorAll("[data-orrule]")].pop();if(t){t.focus();t.scrollIntoView({block:"center"});}return;}
   const rd=x.closest("[data-orrdel]");if(rd){const id=rd.dataset.orrdel;if(armed!=="orr"+id){armed="orr"+id;kHub();return;}armed=null;const rs=orRules(o,true),k=rs.findIndex(y=>y.id===id);if(k>=0)rs.splice(k,1);saveK(0);kHub();return;}
