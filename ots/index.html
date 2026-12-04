@@ -1655,6 +1655,7 @@ function conectar(uidAlvo){
 var PEND_VER=null;
 if(window.parent!==window){document.body.classList.add("emb");fbStyle.textContent+=`body.emb .who{display:none!important}`;}
 window.addEventListener("message",e=>{
+  if(e.origin===location.origin&&e.data&&e.data.modo){try{setModo(e.data.modo);}catch(x){console.error("[modo]",x);}return;}
   if(e.origin!==location.origin||!e.data||!e.data.ver)return;
   if(ME){if(e.data.ver!==VIEW)conectar(e.data.ver);}else PEND_VER=e.data.ver;
 });
