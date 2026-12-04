@@ -412,6 +412,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .orrc .orc{grid-template-rows:1fr auto}
 .orrc .orp{aspect-ratio:auto;min-height:230px;height:100%}
 .orrc .orb{z-index:1}
+.orrc .orcm{min-height:46px;padding:8px 14px}
 @media (max-width:700px){.orrc .orcs{grid-template-columns:1fr}}
 @media (max-width:900px){.orrow{grid-template-columns:1fr}}
 @media (max-width:800px){.orcs{grid-auto-columns:85%}}
@@ -2025,7 +2026,7 @@ const orFix=g=>g.split("|")[1]==="1";// regras: 3 prints fixos, sem título
 function orCardHTML(g,c,i){const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph="Tipo da "+o;
   return `<article class="orc" data-orc="${i}">${orFix(g)?"":`<input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)} ${i+1}">`}
     <button class="orp" data-orp="${i}" aria-label="${c.img?"Ampliar print":"Adicionar print"}">${orUp[g+"#"+i]?"enviando…":c.img?`<img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy">`:`<span><b>+</b>Print<br><small>clique, arraste ou cole (Ctrl+V)</small></span>`}</button>
-    <textarea class="orcm" data-orcm="${i}" rows="4" placeholder="Comentário" aria-label="Comentário do print ${i+1}">${esc(c.c||"")}</textarea>
+    <textarea class="orcm" data-orcm="${i}" rows="${orFix(g)?2:4}" placeholder="Comentário" aria-label="Comentário do print ${i+1}">${esc(c.c||"")}</textarea>
     <span class="orb">${c.img?`<button data-orsw="${i}" title="Trocar o print">Trocar</button>`:""}<button class="${del?"arm":""}" data-ordel="${i}" title="Apagar este card">${del?"apagar?":"×"}</button></span></article>`;}
 const orList=g=>orFix(g)?orCards(g).slice(0,3):orCards(g);
 const orGrp=g=>`<div class="orcs" data-org="${esc(g)}">${orList(g).map((c,i)=>orCardHTML(g,c,i)).join("")}</div>`;
