@@ -2815,9 +2815,26 @@ function renderWho(){
 }
 
 // ---------- importar o arquivo gerado a partir do Clarity do Claude ----------
+// conceitos das origens (textos, cards, exemplos e prints) que a dona escreveu no Claude: vão para a turma
+async function importaConceitos(j){
+  if(!isOwn){toast("Só a dona pode importar os conceitos da turma.");return;}
+  const ids=Object.keys(j.imgs||{}),docs=Object.keys(j.conceitos||{});
+  if(!confirm(`Levar para a turma ${docs.length} conceito${docs.length===1?"":"s"} (${docs.join(", ")}) com ${ids.length} prints?\n\nO que estiver nesses conceitos aqui no site será trocado pelo que está no Claude.`))return;
+  $("fb-imp").disabled=true;
+  try{
+    for(let i=0;i<ids.length;i++){setStatus("warn",`Enviando prints ${i+1} de ${ids.length}…`);
+      if((await fdb.doc("imgs/"+ids[i]).get()).exists)continue;
+      let d=j.imgs[ids[i]];if(d.length>=900000)d=await smallDataURL(await (await fetch(d)).blob());
+      await fdb.doc("imgs/"+ids[i]).set({d,by:ME});IMG.set(ids[i],d);}
+    for(const id of docs){setStatus("warn","Enviando conceitos…");await fdb.collection("conceitos").doc(id).set(j.conceitos[id]);}
+    setStatus("ok","Salvo na nuvem");toast(`Pronto: ${docs.length} conceito${docs.length===1?"":"s"} e ${ids.length} prints já estão na turma.`,true);
+  }catch(e){console.error(e);setStatus("warn","A importação parou no meio");toast("A importação parou no meio. Tente de novo: o que já foi não duplica.");}
+  finally{$("fb-imp").disabled=false;}
+}
 async function importar(file){
   if(!ME||VIEW!==ME){toast("Volte para Meus estudos antes de importar.");return;}
   let j;try{j=JSON.parse(await file.text());}catch(_){toast("Esse arquivo não é um arquivo de estudos.");return;}
+  if(j&&j.formato==="clarity-conceitos")return importaConceitos(j);
   if(!j||j.formato!=="clarity-school-export"||!j.docs){toast("Esse arquivo não é um arquivo de estudos do Clarity.");return;}
   const ids=Object.keys(j.imgs||{}),docs=Object.keys(j.docs);
   if(!confirm(`Importar os estudos de "${j.perfil||"?"}" para a conta de ${MYNAME}?\n\n${docs.length} registros e ${ids.length} imagens. O que já estiver no seu Clarity aqui no site será substituído.`))return;
