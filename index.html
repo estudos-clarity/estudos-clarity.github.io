@@ -372,6 +372,32 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .calc input{font-family:var(--f-num)}
 .calcr{grid-column:1/-1;background:var(--e1t);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5}
 .calcr b{font-family:var(--f-num);font-size:20px;color:var(--accent)}
+.kcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kcrumb button{background:none;border:0;padding:4px 2px;color:var(--muted);font:inherit;letter-spacing:inherit;cursor:pointer}
+.kcrumb button:hover{color:var(--accent)}
+.kcrumb b{color:var(--fg);font-weight:600}
+.kcrumb i{font-style:normal;opacity:.5}
+.khg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.khg.og{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.khc{display:grid;align-content:start;gap:8px;text-align:left;padding:26px 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;color:var(--fg);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s;min-height:150px}
+.khc:hover{border-color:var(--accent);transform:translateY(-2px)}
+.khc:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.khc small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.khc b{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.1;letter-spacing:.02em}
+.khc span{color:var(--muted);font-size:14px;line-height:1.5}
+.khg.og .khc{min-height:0;padding:22px 20px;text-align:center;justify-items:center}
+.khg.og .khc b{font-size:34px}
+.khc.alt{background:var(--panel2)}
+.kor{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:18px;min-width:0}
+.kor h2{font-family:var(--f-display);font-size:34px;margin:0;line-height:1.1;letter-spacing:.02em}
+.korsec{display:flex;flex-wrap:wrap;gap:8px}
+.korsec button{border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:10px;padding:9px 16px;font:inherit;font-size:13px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.korsec button:hover{border-color:var(--accent)}
+.korsec button.on{border-color:var(--accent);color:var(--accent);background:transparent}
+.korp{border:1px dashed var(--line);border-radius:14px;padding:34px 22px;text-align:center;color:var(--muted);font-size:15px;line-height:1.6}
+.korp b{display:block;color:var(--fg);font-family:var(--f-display);font-size:22px;font-weight:600;margin-bottom:6px;letter-spacing:.04em}
+@media (max-width:900px){.khg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.khg{grid-template-columns:1fr}}
 .ktabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ktab{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer;max-width:100%}
 .ktab>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1101,8 +1127,12 @@ body{font-size:15px;font-weight:400}
 
   <section id="v-conceitos" hidden>
     <div style="display:grid;gap:14px">
+      <nav class="kcrumb" id="k-crumb" aria-label="Onde estou em Conceitos"></nav>
+      <div id="k-hub"></div>
+      <div id="k-cad" style="display:grid;gap:14px" hidden>
       <nav class="ktabs" id="k-tabs" aria-label="Meus conceitos"></nav>
       <article class="kd" id="k-det"></article>
+      </div>
     </div>
   </section>
 
@@ -1572,6 +1602,7 @@ document.addEventListener("paste",e=>{
   if(["conceitos","exercicios","duvidas"].includes(tab)){
     const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==="file").map(i=>i.getAsFile()).filter(Boolean);
     if(!fs.length)return;e.preventDefault();
+    if(tab==="conceitos"&&kNav!=="cad")return toast("Para colar prints, abra Meu caderno.");
     const bx=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".cx");
     const tb=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".tp");
     if(tab==="conceitos"&&tb&&kd(kSel)){gUpload("t|"+kSel+"_"+tb.id.slice(3),fs);}
@@ -1899,7 +1930,7 @@ $("home-nm").addEventListener("submit",e=>{e.preventDefault();const v=$("home-nm
   const sn=document.getElementById("sala-nick");if(sn){sn.value=NM.split(" ")[0];sn.hidden=true;}if(window.__salaBate)window.__salaBate();renderHome();toast("Nome salvo.",true);});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-nmed]")){nmEdit=true;renderHome();const i=$("home-nmi");i.focus();i.select();return;}
   const a=e.target.closest&&e.target.closest("[data-hk],[data-hperf]");if(!a)return;
-  if(a.dataset.hk){kSel=a.dataset.hk;armed=null;}
+  if(a.dataset.hk){kSel=a.dataset.hk;armed=null;kNav="cad";try{localStorage.setItem("cs-knav","cad");}catch(_){}}
   if(a.hasAttribute("data-hperf"))setTimeout(()=>{const pf=$("sim-perf"),b=$("sim-perfbtn");if(pf&&pf.hidden&&b)b.click();},250);});
 function renderConcTabs(){
   const ks=kList();
@@ -1907,7 +1938,27 @@ function renderConcTabs(){
     (kAdd?`<span class="knew"><input id="k-new" placeholder="Nome do novo conceito" aria-label="Nome do novo conceito" value="${esc(kAddVal)}" autocomplete="off"><button class="btn pri sm" data-kaddgo>Criar</button><button class="btn ghost sm" data-kaddx aria-label="Cancelar">×</button></span>`
       :mode==="db"||isOwn?`<button class="ktab add" data-kadd title="Novo conceito" aria-label="Novo conceito">+</button>`:"");
 }
+// Conceitos: primeiro os cards (Origens, Obrigações, Projeções, Meu caderno); o caderno antigo fica em "Meu caderno"
+const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"],["cad","Meu caderno","Os conceitos e prints que você já guardou"]];
+const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção"];
+let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}
+function kGo(n){kNav=n||"";kSec=0;armed=null;try{localStorage.setItem("cs-knav",kNav);}catch(_){}renderConc(true);window.scrollTo({top:0});}
+function kHub(){
+  const [a,o]=kNav.split(":"),h=KH.find(x=>x[0]===a),cr=$("k-crumb"),hub=$("k-hub"),cad=$("k-cad");
+  cr.innerHTML=!kNav?"":`<button data-kgo="">Conceitos</button><i>›</i>`+(o?`<button data-kgo="${a}">${esc(h?h[1]:a)}</button><i>›</i><b>${esc(o)}</b>`:`<b>${esc(h?h[1]:a)}</b>`);
+  cad.hidden=a!=="cad";if(a==="cad"){hub.innerHTML="";return true;}
+  if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc${id==="cad"?" alt":""}" data-kgo="${id}"><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join("")}</div>`;
+  else if(a==="orig"&&!o)hub.innerHTML=`<div class="khg og">${KOR.map(n=>`<button class="khc" data-kgo="orig:${n}"><small>Origem</small><b>${n}</b></button>`).join("")}</div>`;
+  else if(a==="orig"){const old=kList().find(c=>(kView(c).nome||"").trim().toUpperCase()===o);
+    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${KSEC.map((t,i)=>`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
+      <div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.${old?`<br><br><button class="btn sm" data-kold="${esc(old.id)}">Ver ${esc(o)} no Meu caderno</button>`:""}</div></article>`;}
+  else hub.innerHTML=`<article class="kor"><h2>${esc(h?h[1]:a)}</h2><div class="korp"><b>Em breve</b>Esta parte vem a seguir.</div></article>`;
+  return false;}
+$("v-conceitos").addEventListener("click",e=>{const g=e.target.closest("[data-kgo]");if(g){kGo(g.dataset.kgo);return;}
+  const s=e.target.closest("[data-ksec]");if(s){kSec=+s.dataset.ksec;kHub();return;}
+  const o=e.target.closest("[data-kold]");if(o){kSel=o.dataset.kold;kGo("cad");}});
 function renderConc(force){
+  if(!kHub())return;
   const ks=kList();
   if(!kSel||!kd(kSel))kSel=ks[0]?ks[0].id:null;
   renderConcTabs();
