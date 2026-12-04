@@ -406,7 +406,13 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .orrule textarea,.orrule .ro{border:0;background:transparent;color:var(--fg);font:inherit;font-size:19px;line-height:1.55;padding:16px 18px;resize:none;min-height:260px;width:100%;box-sizing:border-box;white-space:pre-wrap}
 .orrule textarea:focus{outline:none}
 .orrule .ro.vz{color:var(--muted);font-size:15px}
-.orrc{display:grid;gap:8px;min-width:0}
+.orrc{display:grid;min-width:0}
+.orrow{align-items:stretch}
+.orrc .orcs{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:0;height:100%}
+.orrc .orc{grid-template-rows:1fr auto}
+.orrc .orp{aspect-ratio:auto;min-height:230px;height:100%}
+.orrc .orb{z-index:1}
+@media (max-width:700px){.orrc .orcs{grid-template-columns:1fr}}
 @media (max-width:900px){.orrow{grid-template-columns:1fr}}
 @media (max-width:800px){.orcs{grid-auto-columns:85%}}
 .kcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -2015,24 +2021,26 @@ const orItem=(o,mk)=>{const id="or-"+o;let it=(K.itens||[]).find(c=>c.id===id);i
 function orCards(g,mk){KM.or=KM.or||{};let a=KM.or[g];if(!Array.isArray(a)){a=[{},{},{}];if(mk)KM.or[g]=a;}return a;}
 function orRules(o,mk){const it=orItem(o,mk);let r=it&&it.sec&&it.sec[1]&&it.sec[1].rules;if(Array.isArray(r))return r;r=[{id:"r1",txt:""},{id:"r2",txt:""}];if(mk&&it){it.sec=it.sec||{};it.sec[1]={...(it.sec[1]||{}),rules:r};}return r;}
 const orUp={};
-function orCardHTML(g,c,i){const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph=g.split("|")[1]==="0"?"Tipo da "+o:"Título";
-  return `<article class="orc" data-orc="${i}"><input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)} ${i+1}">
+const orFix=g=>g.split("|")[1]==="1";// regras: 3 prints fixos, sem título
+function orCardHTML(g,c,i){const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph="Tipo da "+o;
+  return `<article class="orc" data-orc="${i}">${orFix(g)?"":`<input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)} ${i+1}">`}
     <button class="orp" data-orp="${i}" aria-label="${c.img?"Ampliar print":"Adicionar print"}">${orUp[g+"#"+i]?"enviando…":c.img?`<img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy">`:`<span><b>+</b>Print<br><small>clique, arraste ou cole (Ctrl+V)</small></span>`}</button>
     <textarea class="orcm" data-orcm="${i}" rows="4" placeholder="Comentário" aria-label="Comentário do print ${i+1}">${esc(c.c||"")}</textarea>
     <span class="orb">${c.img?`<button data-orsw="${i}" title="Trocar o print">Trocar</button>`:""}<button class="${del?"arm":""}" data-ordel="${i}" title="Apagar este card">${del?"apagar?":"×"}</button></span></article>`;}
-const orGrp=g=>`<div class="orcs" data-org="${esc(g)}">${orCards(g).map((c,i)=>orCardHTML(g,c,i)).join("")}</div>`;
+const orList=g=>orFix(g)?orCards(g).slice(0,3):orCards(g);
+const orGrp=g=>`<div class="orcs" data-org="${esc(g)}">${orList(g).map((c,i)=>orCardHTML(g,c,i)).join("")}</div>`;
 function orHTML(o,sec){
   if(sec===1){const rs=orRules(o);
     return rs.map((r,n)=>{const g=o+"|1|"+r.id,del=armed==="orr"+r.id;return `<section class="orrow"><div class="orrule"><header><span>Regra ${n+1}</span>${isOwn&&rs.length>1?`<button class="${del?"arm":""}" data-orrdel="${esc(r.id)}" title="Apagar esta regra">${del?"apagar regra?":"×"}</button>`:""}</header>
         ${isOwn?`<textarea data-orrule="${esc(r.id)}" placeholder="Escreva a regra ${n+1}…" aria-label="Regra ${n+1}">${esc(r.txt||"")}</textarea>`:`<div class="ro${(r.txt||"").trim()?"":" vz"}">${(r.txt||"").trim()?esc(r.txt):"A regra ainda vai ser escrita."}</div>`}</div>
-        <div class="orrc">${orGrp(g)}<div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div></div></section>`;}).join("")+(isOwn?`<div class="orbar" style="justify-content:flex-start"><button class="btn pri" data-orradd>+ Nova regra</button></div>`:"");}
+        <div class="orrc">${orGrp(g)}</div></section>`;}).join("")+(isOwn?`<div class="orbar" style="justify-content:flex-start"><button class="btn pri" data-orradd>+ Nova regra</button></div>`:"");}
   const it=orItem(o),t=((it&&it.sec&&it.sec[sec])||{}).txt||"";
   return `<div class="ortx">${isOwn?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea>`:`<div class="ro${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</div>`}</div>
     ${orGrp(o+"|"+sec)}
     <div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div>`;}
 function orCur(){const [a,o]=kNav.split(":");return a==="orig"&&o&&ORL[o+"|"+kSec]?o:null;}
 const orEl=g=>[...document.querySelectorAll("#k-hub .orcs")].find(e=>e.dataset.org===g);
-function orRe(g,scrollEnd){const el=orEl(g);if(!el)return;const sl=el.scrollLeft;el.innerHTML=orCards(g).map((c,i)=>orCardHTML(g,c,i)).join("");el.querySelectorAll(".orcm").forEach(autosize);el.scrollLeft=scrollEnd?el.scrollWidth:sl;}
+function orRe(g,scrollEnd){const el=orEl(g);if(!el)return;const sl=el.scrollLeft;el.innerHTML=orList(g).map((c,i)=>orCardHTML(g,c,i)).join("");el.querySelectorAll(".orcm").forEach(autosize);el.scrollLeft=scrollEnd?el.scrollWidth:sl;}
 async function orUpload(g,i,files){const f=(files||[]).find(x=>x&&x.size>0&&/^image\//.test(x.type||"image/"));if(!orCur()||!f)return;
   if(!assets){toast("Os prints só podem ser enviados com a sua conta aberta.");return;}
   const a=orCards(g,true);if(!a[i])return;orUp[g+"#"+i]=true;orRe(g);
@@ -2041,7 +2049,7 @@ async function orUpload(g,i,files){const f=(files||[]).find(x=>x&&x.size>0&&/^im
   delete orUp[g+"#"+i];orRe(g);}
 // colar com Ctrl+V: vai para o card em foco, senão para o primeiro card vazio do primeiro grupo
 function orPaste(fs){const ac=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".orc");let el=ac&&ac.closest(".orcs");if(!el)el=document.querySelector("#k-hub .orcs");if(!el)return;
-  const g=el.dataset.org;let i=ac?+ac.dataset.orc:orCards(g).findIndex(c=>!c.img);if(i<0){const a=orCards(g,true);i=a.length;a.push({},{},{});orRe(g,true);}orUpload(g,i,fs);}
+  const g=el.dataset.org;let i=ac?+ac.dataset.orc:orList(g).findIndex(c=>!c.img);if(i<0&&orFix(g))return toast("Os 3 prints desta regra já estão cheios. Use Trocar.");if(i<0){const a=orCards(g,true);i=a.length;a.push({},{},{});orRe(g,true);}orUpload(g,i,fs);}
 const orG=x=>{const e=x.closest&&x.closest(".orcs");return e&&e.dataset.org;};
 $("v-conceitos").addEventListener("input",e=>{const x=e.target,o=orCur();if(!o)return;
   if(x.hasAttribute("data-ortxt")){const it=orItem(o,true);if(!it)return;it.sec=it.sec||{};it.sec[kSec]={...(it.sec[kSec]||{}),txt:x.value};saveK(800);return;}
