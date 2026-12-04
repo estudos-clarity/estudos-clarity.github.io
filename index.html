@@ -374,24 +374,24 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .calcr b{font-family:var(--f-num);font-size:20px;color:var(--accent)}
 .tabbar a[data-tab]:not([data-tab="inicio"]){display:none!important}
 .home-c>b{padding-top:6px}
-.khg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.khg.c3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 #home-sub{display:grid;gap:14px}#home-sub[hidden]{display:none}
 .kcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .kcrumb button{background:none;border:0;padding:4px 2px;color:var(--muted);font:inherit;letter-spacing:inherit;cursor:pointer}
 .kcrumb button:hover{color:var(--accent)}
 .kcrumb b{color:var(--fg);font-weight:600}
 .kcrumb i{font-style:normal;opacity:.5}
-.khg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.khg.og{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.khc{display:grid;align-content:start;gap:8px;text-align:left;padding:26px 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;color:var(--fg);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s;min-height:150px}
+.khg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.khg.og{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.khc{position:relative;display:grid;align-content:start;gap:0;text-align:left;padding:0 0 20px;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:16px;color:var(--fg);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
 .khc:hover{border-color:var(--accent);transform:translateY(-2px)}
 .khc:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.khc small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
-.khc b{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.1;letter-spacing:.02em}
-.khc span{color:var(--muted);font-size:14px;line-height:1.5}
-.khg.og .khc{min-height:0;padding:22px 20px;text-align:center;justify-items:center}
-.khg.og .khc b{font-size:34px}
-.khc.alt{background:var(--panel2)}
+.khc .kart{aspect-ratio:400/130;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.khc .kart svg{display:block;width:100%;height:100%}
+.khc b{margin-inline:24px;font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.1;padding-top:6px}
+.khg.og .khc .kart{margin-bottom:12px}
+.khg.og .khc{padding-bottom:16px}
+.khg.og .khc b{font-size:30px;margin-inline:20px;letter-spacing:.04em}
 .kor{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:18px;min-width:0}
 .kor h2{font-family:var(--f-display);font-size:34px;margin:0;line-height:1.1;letter-spacing:.02em}
 .korsec{display:flex;flex-wrap:wrap;gap:8px}
@@ -1922,10 +1922,29 @@ function calcRun(){
 }
 function quizStats(cid){const qs=QZ.filter(q=>!cid||q.c===cid),d=qs.filter(q=>X.r[q.id]);return {t:qs.length,n:d.length,ok:d.filter(q=>X.r[q.id].ok).length};}
 let kAdd=false,kAddVal="";
+// arte dos cards (mesmo estilo dos cards do Início): fundo dourado, velinhas ao fundo e um desenho por opção
+function hArt(k){
+  let sd=[...String(k)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);const rnd=()=>(sd=(sd*1103515245+12345)>>>0)/4294967296;
+  const G="#e0b46e",W="#f1e3c8",R="#b8452f",id="ha"+String(k).replace(/\W/g,"");
+  let bg=`<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22170d"/><stop offset="1" stop-color="#0d0b09"/></linearGradient><radialGradient id="${id}r" cx="${.3+rnd()*.45}" cy=".55" r=".6"><stop offset="0" stop-color="${G}" stop-opacity=".38"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="130" fill="url(#${id}g)"/><rect width="400" height="130" fill="url(#${id}r)"/>`;
+  [26,52,78,104].forEach(y=>bg+=`<line x1="0" x2="400" y1="${y}" y2="${y}" stroke="${G}" stroke-opacity=".07"/>`);
+  const cs=(x0,x1,y,op,amp=3.2,dx=12)=>{let o="";for(let x=x0;x<x1;x+=dx){const a=y,c=y+(rnd()-.5)*amp*2;y=c;const up=c<a,col=up?W:R,t=Math.min(a,c),h=Math.max(1.5,Math.abs(c-a));o+=`<line x1="${x}" x2="${x}" y1="${(t-2-rnd()*4).toFixed(1)}" y2="${(t+h+2+rnd()*4).toFixed(1)}" stroke="${col}" opacity="${op}"/><rect x="${x-3}" y="${t.toFixed(1)}" width="6" height="${h.toFixed(1)}" fill="${col}" opacity="${op}"/>`;}return o;};
+  const L=(d,w=1.6,o=1)=>`<path d="${d}" fill="none" stroke="${G}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
+  let ic="";
+  if(k==="orig"||/^o\d/.test(k)){const zy=72+(rnd()-.5)*16;ic=`<rect x="120" y="${zy}" width="230" height="16" fill="${G}" opacity=".16"/><line x1="120" x2="350" y1="${zy}" y2="${zy}" stroke="${G}" stroke-opacity=".6"/><line x1="120" x2="350" y1="${zy+16}" y2="${zy+16}" stroke="${G}" stroke-opacity=".6"/>`+cs(40,140,zy+8,.9,5)+L(`M150 ${zy-6} C180 ${zy-50} 220 ${zy-40} 250 ${zy-4} M262 ${zy-2} l14 -30`,1.6,.9)+`<circle cx="250" cy="${zy}" r="4" fill="${G}"/>`;}
+  else if(k==="obr"){ic=cs(30,200,86,.9,4)+`<line x1="40" x2="380" y1="34" y2="34" stroke="${G}" stroke-dasharray="6 5" stroke-opacity=".8"/>`+L("M210 84 C250 80 280 60 316 40")+L("M302 36 l16 2 -6 15")+`<circle cx="330" cy="34" r="6" fill="none" stroke="${G}" stroke-width="1.6"/>`;}
+  else if(k==="proj"){[28,50,68,86,108].forEach((y,i)=>bg+=`<line x1="150" x2="390" y1="${y}" y2="${y}" stroke="${G}" stroke-opacity="${[.7,.45,.6,.45,.7][i]}"/><text x="384" y="${y-3}" fill="${G}" fill-opacity=".6" font-size="8" text-anchor="end">${["161,8","100","61,8","50","0"][i]}</text>`);ic=cs(20,150,108,.9,5)+L("M150 108 L250 40 L300 70 L360 22",1.8)+L("M348 22 h13 v12");}
+  else if(k==="cad"){ic=cs(10,390,70,.22)+`<g fill="#1d150d" stroke="${G}" stroke-width="1.6" stroke-linejoin="round"><path d="M200 112 C178 100 150 100 128 106 V40 C150 34 178 34 200 46 Z"/><path d="M200 112 C222 100 250 100 272 106 V40 C250 34 222 34 200 46 Z"/></g>`+L("M140 56 h46 M140 68 h46 M140 80 h38 M214 56 h46 M214 68 h46 M214 80 h30",1,.6)+L("M286 30 l-34 70",3,.9)+L("M252 100 l-3 8 6 -5",1.4);}
+  else if(k==="graf"){ic=cs(40,370,90,.9,4.5,11)+`<line x1="0" x2="400" y1="58" y2="58" stroke="${W}" stroke-opacity=".35" stroke-dasharray="3 4"/><line x1="236" x2="236" y1="0" y2="130" stroke="${W}" stroke-opacity=".35" stroke-dasharray="3 4"/>`+L("M60 104 L330 40",1.4,.8);}
+  else if(k==="arena"){ic=cs(10,190,80,.9,4)+cs(214,392,60,.9,4)+`<line x1="200" x2="200" y1="14" y2="116" stroke="${G}" stroke-opacity=".5"/><circle cx="200" cy="65" r="24" fill="#0d0b09" stroke="${G}" stroke-width="1.6"/><text x="200" y="72" fill="${G}" font-size="20" font-weight="700" text-anchor="middle" font-family="Georgia,serif">VS</text>`;}
+  else if(k==="play"){ic=cs(20,280,100,.9,4.5,13)+`<circle cx="320" cy="62" r="26" fill="#0d0b09" stroke="${G}" stroke-width="1.6"/><circle cx="320" cy="62" r="33" fill="none" stroke="${G}" stroke-opacity=".25"/><path d="M312 50 L333 62 L312 74 Z" fill="${G}"/>`;}
+  else if(/^bt\d/.test(k)){let x=24,h=18+rnd()*10,o="",pts=[];for(let i=0;i<11;i++){h=Math.min(92,Math.max(12,h+(rnd()-.35)*16));o+=`<rect x="${x}" y="${118-h}" width="16" height="${h}" rx="2" fill="${G}" opacity="${(.25+i*.06).toFixed(2)}"/>`;pts.push(`${x+8} ${(110-h).toFixed(0)}`);x+=26;}
+    const pc=Math.round(55+rnd()*35),da=(176*pc/100).toFixed(0);ic=o+`<path d="M${pts.join(" L")}" fill="none" stroke="${W}" stroke-width="1.6"/><circle cx="345" cy="62" r="28" fill="none" stroke="#3a2d27" stroke-width="7"/><circle cx="345" cy="62" r="28" fill="none" stroke="${G}" stroke-width="6" stroke-dasharray="${da} 176" transform="rotate(-90 345 62)" stroke-linecap="round"/><text x="345" y="68" fill="${W}" font-size="15" text-anchor="middle" font-family="Georgia,serif">${pc}%</text>`;}
+  return `<svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg}${ic}</svg>`;}
 // Início é o menu: Conceitos, Gráficos (Gráficos, Arena, Replays) e Backtests (OT, OPB, Origens, Rev. Lotes)
 let homeNav="";
-const HSUB={graf:{t:"Gráficos",c:[['data-htab="grafico"',"Gráficos","Estudo livre e backtest no gráfico"],['data-htab="arena"',"Arena","Duelo de replay com outra pessoa"],['data-htab="treino"',"Replays","Treino candle a candle, com boleta"]]},
-  bt:{t:"Backtests",c:[['data-bmodo="ot"',"OT","Origem de Trava"],['data-bmodo="opb"',"OPB","Origem Pós Breakout"],['data-bmodo="orig"',"Origens","ORL, ORI e O2P"],['data-bmodo="lote"',"Rev. Lotes","Reversão de lotes"]]}};
+const HSUB={graf:{t:"Gráficos",c:[['data-htab="grafico"',"Gráficos","Estudo livre e backtest no gráfico","graf"],['data-htab="arena"',"Arena","Duelo de replay com outra pessoa","arena"],['data-htab="treino"',"Replays","Treino candle a candle, com boleta","play"]]},
+  bt:{t:"Backtests",c:[['data-bmodo="ot"',"OT","Origem de Trava","bt0"],['data-bmodo="opb"',"OPB","Origem Pós Breakout","bt1"],['data-bmodo="orig"',"Origens","ORL, ORI e O2P","bt2"],['data-bmodo="lote"',"Rev. Lotes","Reversão de lotes","bt3"]]}};
 const OTS_URL="ots/";
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-hgo],[data-htab],[data-bmodo],[data-kroot],a[data-tab=inicio]");if(!t)return;
   if(t.matches("a[data-tab=inicio]")){homeNav="";if(tab==="inicio")renderHome();return;}
@@ -1939,7 +1958,7 @@ function renderHome(){const h=$("home-h"),f=$("home-nm");
   if(h){h.innerHTML=NM?`Olá, ${esc(NM)}. Por onde começaremos hoje?<button class="nmed" data-nmed title="Trocar o nome" aria-label="Trocar o nome">✎</button>`:"Por onde começaremos hoje?";
     const show=!NM||nmEdit||!!window.__nmAuto;f.hidden=!show;if(show&&document.activeElement!==$("home-nmi"))$("home-nmi").value=NM;}
   {const g=document.querySelector(".home-g"),sb=$("home-sub"),H=HSUB[homeNav];if(g&&sb){g.hidden=!!H;sb.hidden=!H;
-    sb.innerHTML=H?`<nav class="kcrumb"><button data-hgo="">Início</button><i>›</i><b>${H.t}</b></nav><div class="khg${H.c.length===3?" c3":""}">${H.c.map(c=>`<button class="khc" ${c[0]}><b>${c[1]}</b><span>${c[2]}</span></button>`).join("")}</div>`:"";}}
+    sb.innerHTML=H?`<nav class="kcrumb"><button data-hgo="">Início</button><i>›</i><b>${H.t}</b></nav><div class="khg${H.c.length===3?" c3":""}">${H.c.map(c=>`<button class="khc" ${c[0]} title="${c[2]}"><div class="kart">${hArt(c[3])}</div><b>${c[1]}</b></button>`).join("")}</div>`:"";}}
   const el=$("home-k");if(!el)return;
   el.innerHTML=kList().filter(c=>(c.nome||"").trim()).map(c=>`<a href="#conceitos" data-hk="${esc(c.id)}">${esc(kView(c).nome)}</a>`).join("");}
 $("home-nm").addEventListener("submit",e=>{e.preventDefault();const v=$("home-nmi").value.trim().slice(0,40);if(!v){$("home-nmi").focus();return;}
@@ -1964,8 +1983,8 @@ function kHub(){
   const [a,o]=kNav.split(":"),h=KH.find(x=>x[0]===a),cr=$("k-crumb"),hub=$("k-hub"),cad=$("k-cad");
   cr.innerHTML=!kNav?"":`<button data-kgo="">Conceitos</button><i>›</i>`+(o?`<button data-kgo="${a}">${esc(h?h[1]:a)}</button><i>›</i><b>${esc(o)}</b>`:`<b>${esc(h?h[1]:a)}</b>`);
   cad.hidden=a!=="cad";if(a==="cad"){hub.innerHTML="";return true;}
-  if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc${id==="cad"?" alt":""}" data-kgo="${id}"><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join("")}</div>`;
-  else if(a==="orig"&&!o)hub.innerHTML=`<div class="khg og">${KOR.map(n=>`<button class="khc" data-kgo="orig:${n}"><small>Origem</small><b>${n}</b></button>`).join("")}</div>`;
+  if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc" data-kgo="${id}" title="${esc(d)}"><div class="kart">${hArt(id)}</div><b>${esc(n)}</b></button>`).join("")}</div>`;
+  else if(a==="orig"&&!o)hub.innerHTML=`<div class="khg og">${KOR.map((n,i)=>`<button class="khc" data-kgo="orig:${n}" title="Origem ${n}"><div class="kart">${hArt("o"+i)}</div><b>${n}</b></button>`).join("")}</div>`;
   else if(a==="orig"){const old=kList().find(c=>(kView(c).nome||"").trim().toUpperCase()===o);
     hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${KSEC.map((t,i)=>`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
       <div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.${old?`<br><br><button class="btn sm" data-kold="${esc(old.id)}">Ver ${esc(o)} no Meu caderno</button>`:""}</div></article>`;}
