@@ -401,6 +401,9 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .orc .orp b{display:block;font-size:30px;font-weight:400;color:var(--accent);margin-bottom:4px}
 .orc .orcm{border:0;background:transparent;color:var(--fg);font:inherit;font-size:15px;line-height:1.5;padding:12px 16px;resize:none;min-height:92px}
 .orc .orcm:focus{outline:none}
+.orc .orcm.ro{white-space:pre-wrap;min-height:0}
+.orc div.ort{padding:14px 20px}
+div.orti{padding:12px 14px}
 .orc .orb{position:absolute;top:8px;right:8px;display:flex;gap:4px}
 .orc .orb button{border:0;border-radius:8px;background:rgba(0,0,0,.45);color:var(--muted);font:inherit;font-size:12px;padding:4px 8px;cursor:pointer}
 .orc .orb button:hover,.orc .orb button.arm{color:#fff;background:#b8452f}
@@ -2035,21 +2038,31 @@ function renderConcTabs(){
 // Conceito: 1 caixa grande + 1 grupo "O|0". Regras: linhas "Regra N" (texto à esquerda) com um grupo de prints cada, "O|1|<id da regra>".
 const ORL={};["ORI","ORL","O2P","OPB","RE","OT","OC"].forEach(o=>{ORL[o+"|0"]=1;ORL[o+"|1"]=1;ORL[o+"|2"]=1;ORL[o+"|5"]=1;});// 5 = Projeção: título em cima de cada card + cards de prints// 2 = Falhas: só os cards de prints (sem caixa de texto)
 const orItem=(o,mk)=>{const id="or-"+o;let it=(K.itens||[]).find(c=>c.id===id);if(!it&&mk&&isOwn){it={id,sys:1,nome:"_origem_"+o,sec:{},o:9e12};kList().push(it);}return it;};
-function orCards(g,mk){KM.or=KM.or||{};let a=KM.or[g];if(!Array.isArray(a)){a=[{},{},{}];if(mk)KM.or[g]=a;}return a;}
+// 04/12: os cards da dona vão para o doc compartilhado (it.cards[g]) e a turma vê; os antigos do kmeu.or migram na primeira vez
+function orCards(g,mk){const o=g.split("|")[0],it=orItem(o,mk&&isOwn);let a=it&&it.cards&&it.cards[g];
+  if(!isOwn)return Array.isArray(a)?a:[];
+  if(!Array.isArray(a)){const old=KM.or&&KM.or[g];a=Array.isArray(old)?JSON.parse(JSON.stringify(old)):[{},{},{}];if(mk&&it){it.cards=it.cards||{};it.cards[g]=a;}}return a;}
+const orSave=d=>{if(isOwn)saveK(d);};
+const orHas=c=>c&&(c.img||(c.t||"").trim()||(c.c||"").trim()||(c.h||"").trim());
 function orRules(o,mk){const it=orItem(o,mk);let r=it&&it.sec&&it.sec[1]&&it.sec[1].rules;if(Array.isArray(r))return r;r=[{id:"r1",txt:""},{id:"r2",txt:""}];if(mk&&it){it.sec=it.sec||{};it.sec[1]={...(it.sec[1]||{}),rules:r};}return r;}
 const orUp={};let orEd=false;
 // velinhas marrons discretas nos cantos da caixa dourada
 function orVelas(){const v=(w,h,n,seed)=>{let x=8,y=h*.55,o="",r=seed;const rn=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<n;i++){const a=y,c=Math.max(8,Math.min(h-8,y+(rn()-.45)*14));y=c;const t=Math.min(a,c),hh=Math.max(2,Math.abs(c-a)),col=c<a?"#6b4320":"#8a5a2b";o+=`<line x1="${x}" x2="${x}" y1="${(t-3-rn()*5).toFixed(1)}" y2="${(t+hh+3+rn()*5).toFixed(1)}" stroke="${col}" stroke-width="1.2"/><rect x="${x-3.5}" y="${t.toFixed(1)}" width="7" height="${hh.toFixed(1)}" fill="${c<a?"none":col}" stroke="${col}" stroke-width="1.2"/>`;x+=w/n;}return o;};
   return `<svg class="orvl a" viewBox="0 0 190 70" aria-hidden="true">${v(190,70,13,7)}</svg><svg class="orvl b" viewBox="0 0 150 56" aria-hidden="true">${v(150,56,10,3)}</svg>`;}
 const orFix=g=>g.split("|")[1]==="1";// regras: 3 prints fixos, sem título
-function orCardHTML(g,c,i){const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph=g.split("|")[1]==="2"?"Tipo da falha":"Tipo da "+o;
+function orCardRO(g,c,i){const p5=g.split("|")[1]==="5";
+  return (p5?`<div class="orw">${(c.h||"").trim()?`<div class="orti">${esc(c.h)}</div>`:""}`:"")+`<article class="orc" data-orc="${i}">${!orFix(g)&&(c.t||"").trim()?`<div class="ort">${esc(c.t)}</div>`:""}
+    ${c.img?`<button class="orp" data-orp="${i}" aria-label="Ampliar print"><img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy"></button>`:""}
+    ${(c.c||"").trim()?`<div class="orcm ro">${esc(c.c)}</div>`:""}</article>`+(p5?"</div>":"");}
+function orCardHTML(g,c,i){if(!isOwn)return orCardRO(g,c,i);const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph=g.split("|")[1]==="2"?"Tipo da falha":"Tipo da "+o;
   return (g.split("|")[1]==="5"?`<div class="orw"><input class="orti" data-orti="${i}" value="${esc(c.h||"")}" placeholder="Título" aria-label="Título ${i+1}">`:"")+`<article class="orc" data-orc="${i}">${orFix(g)?"":`<input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)} ${i+1}">`}
     <button class="orp" data-orp="${i}" aria-label="${c.img?"Ampliar print":"Adicionar print"}">${orUp[g+"#"+i]?"enviando…":c.img?`<img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy">`:`<span><b>+</b>Print<br><small>clique, arraste ou cole (Ctrl+V)</small></span>`}</button>
     <textarea class="orcm" data-orcm="${i}" rows="${orFix(g)?2:4}" placeholder="Comentário" aria-label="Comentário do print ${i+1}">${esc(c.c||"")}</textarea>
     <span class="orb">${c.img?`<button data-orsw="${i}" title="Trocar o print">Trocar</button>`:""}<button class="${del?"arm":""}" data-ordel="${i}" title="Apagar este card">${del?"apagar?":"×"}</button></span></article>`+(g.split("|")[1]==="5"?"</div>":"");}
-const orList=g=>orFix(g)?orCards(g).slice(0,3):orCards(g);
+const orList=g=>{let a=orFix(g)?orCards(g).slice(0,3):orCards(g);if(isOwn&&!(orItem(g.split("|")[0])&&(orItem(g.split("|")[0]).cards||{})[g])&&KM.or&&Array.isArray(KM.or[g])){a=orCards(g,true);if(orFix(g))a=a.slice(0,3);setTimeout(()=>saveK(0),0);}return isOwn?a:a.filter(orHas);};
 const orGrp=g=>`<div class="orcs" data-org="${esc(g)}">${orList(g).map((c,i)=>orCardHTML(g,c,i)).join("")}</div>`;
-function orHTML(o,sec){
+function orMigAll(){if(!isOwn||!KM.or)return;let ch=false;for(const g in KM.or){const o=g.split("|")[0];if(!Array.isArray(KM.or[g])||!KM.or[g].some(orHas))continue;const it=orItem(o,true);if(!it)continue;it.cards=it.cards||{};if(!Array.isArray(it.cards[g])){it.cards[g]=JSON.parse(JSON.stringify(KM.or[g]));ch=true;}}if(ch)setTimeout(()=>saveK(0),0);}
+function orHTML(o,sec){orMigAll();
   if(sec===1){const rs=orRules(o);
     return rs.map((r,n)=>{const g=o+"|1|"+r.id,del=armed==="orr"+r.id;return `<section class="orrow"><div class="orrule"><header>${isOwn?`<input class="orrn" data-orrnome="${esc(r.id)}" value="${esc(r.nome==null?"Regra "+(n+1):r.nome)}" placeholder="Regra ${n+1}" aria-label="Nome da regra ${n+1}">`:`<span>${esc(r.nome||"Regra "+(n+1))}</span>`}${isOwn&&rs.length>1?`<button class="${del?"arm":""}" data-orrdel="${esc(r.id)}" title="Apagar esta regra">${del?"apagar regra?":"×"}</button>`:""}</header>
         ${isOwn?`<textarea data-orrule="${esc(r.id)}" placeholder="Escreva a regra ${n+1}…" aria-label="Regra ${n+1}">${esc(r.txt||"")}</textarea>`:`<div class="ro${(r.txt||"").trim()?"":" vz"}">${(r.txt||"").trim()?esc(r.txt):"A regra ainda vai ser escrita."}</div>`}</div>
@@ -2058,35 +2071,35 @@ function orHTML(o,sec){
   const ed=isOwn&&(orEd||!t.trim());
   return `${sec===2||sec===5?"":`<div class="ortx">${orVelas()}${ed?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea><button class="ored" data-ored>Pronto</button>`:`<p class="orq${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</p>${isOwn?`<button class="ored" data-ored>✎ Editar</button>`:""}`}</div>`}
     ${orGrp(o+"|"+sec)}
-    <div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div>`;}
+    ${isOwn?`<div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div>`:""}`;}
 function orCur(){const [a,o]=kNav.split(":");return a==="orig"&&o&&ORL[o+"|"+kSec]?o:null;}
 const orEl=g=>[...document.querySelectorAll("#k-hub .orcs")].find(e=>e.dataset.org===g);
 function orRe(g,scrollEnd){const el=orEl(g);if(!el)return;const sl=el.scrollLeft;el.innerHTML=orList(g).map((c,i)=>orCardHTML(g,c,i)).join("");el.querySelectorAll(".orcm").forEach(autosize);if(scrollEnd){const c=el.children[el.children.length-3]||el.lastElementChild;if(c)c.scrollIntoView({behavior:"smooth",block:"start"});}}
-async function orUpload(g,i,files){const f=(files||[]).find(x=>x&&x.size>0&&/^image\//.test(x.type||"image/"));if(!orCur()||!f)return;
+async function orUpload(g,i,files){if(!isOwn)return;const f=(files||[]).find(x=>x&&x.size>0&&/^image\//.test(x.type||"image/"));if(!orCur()||!f)return;
   if(!assets){toast("Os prints só podem ser enviados com a sua conta aberta.");return;}
   const a=orCards(g,true);if(!a[i])return;orUp[g+"#"+i]=true;orRe(g);
-  try{const p=await prep(f);const r=await assets.upload(p.blob,{type:p.type});const old=a[i].img;a[i].img=r.id;saveKM(0);if(old)assets.delete(old).catch(()=>{});}
+  try{const p=await prep(f);const r=await assets.upload(p.blob,{type:p.type});const old=a[i].img;a[i].img=r.id;orSave(0);if(old)assets.delete(old).catch(()=>{});}
   catch(x){console.error("[origem] print",x);toast(x&&x.code?"Não foi possível enviar o print ("+x.code+").":"Esse arquivo não parece ser uma imagem.");}
   delete orUp[g+"#"+i];orRe(g);}
 // colar com Ctrl+V: vai para o card em foco, senão para o primeiro card vazio do primeiro grupo
-function orPaste(fs){const ac=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".orc");let el=ac&&ac.closest(".orcs");if(!el)el=document.querySelector("#k-hub .orcs");if(!el)return;
+function orPaste(fs){if(!isOwn)return;const ac=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".orc");let el=ac&&ac.closest(".orcs");if(!el)el=document.querySelector("#k-hub .orcs");if(!el)return;
   const g=el.dataset.org;let i=ac?+ac.dataset.orc:orList(g).findIndex(c=>!c.img);if(i<0&&orFix(g))return toast("Os 3 prints desta regra já estão cheios. Use Trocar.");if(i<0){const a=orCards(g,true);i=a.length;a.push({},{},{});orRe(g,true);}orUpload(g,i,fs);}
 const orG=x=>{const e=x.closest&&x.closest(".orcs");return e&&e.dataset.org;};
 $("v-conceitos").addEventListener("input",e=>{const x=e.target,o=orCur();if(!o)return;
   if(x.hasAttribute("data-ortxt")){const it=orItem(o,true);if(!it)return;it.sec=it.sec||{};it.sec[kSec]={...(it.sec[kSec]||{}),txt:x.value};saveK(800);return;}
   if(x.dataset.orrnome!=null){const r=orRules(o,true).find(y=>y.id===x.dataset.orrnome);if(r){r.nome=x.value;saveK(800);}return;}
   if(x.dataset.orrule!=null){const r=orRules(o,true).find(y=>y.id===x.dataset.orrule);if(r){r.txt=x.value;saveK(800);}return;}
-  const a=x.dataset.ort!=null?"t":x.dataset.orcm!=null?"c":x.dataset.orti!=null?"h":null,g=orG(x);if(!a||!g)return;const i=+(x.dataset.ort??x.dataset.orcm??x.dataset.orti),cs=orCards(g,true);if(!cs[i])return;cs[i][a]=x.value;saveKM(800);if(a==="c")autosize(x);});
+  const a=x.dataset.ort!=null?"t":x.dataset.orcm!=null?"c":x.dataset.orti!=null?"h":null,g=orG(x);if(!a||!g)return;const i=+(x.dataset.ort??x.dataset.orcm??x.dataset.orti),cs=orCards(g,true);if(!cs[i])return;cs[i][a]=x.value;orSave(800);if(a==="c")autosize(x);});
 $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const x=e.target;
   if(x.closest("[data-ored]")){orEd=!x.closest(".ortx").querySelector("[data-ortxt]");if(!orEd)flushK();kHub();if(orEd){const t=document.querySelector("[data-ortxt]");if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length);}}return;}
   if(x.closest("[data-orradd]")){const rs=orRules(o,true);rs.push({id:"r"+uid(),txt:""});saveK(0);kHub();const t=[...document.querySelectorAll("[data-orrule]")].pop();if(t){t.focus();t.scrollIntoView({block:"center"});}return;}
   const rd=x.closest("[data-orrdel]");if(rd){const id=rd.dataset.orrdel;if(armed!=="orr"+id){armed="orr"+id;kHub();return;}armed=null;const rs=orRules(o,true),k=rs.findIndex(y=>y.id===id);if(k>=0)rs.splice(k,1);saveK(0);kHub();return;}
-  const ad=x.closest("[data-oradd]");if(ad){const el=ad.closest(".orrc")?ad.closest(".orrc").querySelector(".orcs"):document.querySelector("#k-hub .orcs"),g=el&&el.dataset.org;if(!g)return;orCards(g,true).push({},{},{});saveKM(0);orRe(g,true);return;}
+  const ad=x.closest("[data-oradd]");if(ad){const el=ad.closest(".orrc")?ad.closest(".orrc").querySelector(".orcs"):document.querySelector("#k-hub .orcs"),g=el&&el.dataset.org;if(!g)return;orCards(g,true).push({},{},{});orSave(0);orRe(g,true);return;}
   const g=orG(x);
   const sw=x.closest("[data-orsw]");if(sw&&g){uploadFor="@or:"+g+"#"+sw.dataset.orsw;$("file").click();return;}
   const d=x.closest("[data-ordel]");if(d&&g){const i=+d.dataset.ordel,ak="orc"+g+"#"+i;if(armed!==ak){armed=ak;orRe(g);return;}armed=null;const a=orCards(g,true),c=a[i];
-    if(c&&c.img&&assets)assets.delete(c.img).catch(()=>{});a.splice(i,1);while(a.length<3)a.push({});saveKM(0);orRe(g);return;}
-  const p=x.closest("[data-orp]");if(p&&g){const i=+p.dataset.orp,c=orCards(g)[i]||{};if(c.img)openList([{src:blob(c.img),cap:c.t||""}],0);else{uploadFor="@or:"+g+"#"+i;$("file").click();}return;}
+    if(c&&c.img&&assets)assets.delete(c.img).catch(()=>{});a.splice(i,1);while(a.length<3)a.push({});orSave(0);orRe(g);return;}
+  const p=x.closest("[data-orp]");if(p&&g){const i=+p.dataset.orp,c=orList(g)[i]||{};if(!isOwn&&!c.img)return;if(c.img)openList([{src:blob(c.img),cap:c.t||""}],0);else{uploadFor="@or:"+g+"#"+i;$("file").click();}return;}
   if(armed&&armed.startsWith("orc")){const ag=armed.slice(3).split("#")[0];armed=null;orRe(ag);}
   else if(armed&&armed.startsWith("orr")&&!x.closest("textarea")){armed=null;kHub();}});
 // Conceitos: primeiro os cards (Origens, Obrigações, Projeções, Meu caderno); o caderno antigo fica em "Meu caderno"
