@@ -400,6 +400,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .orrule{display:grid;grid-template-rows:auto 1fr;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-height:100%}
 .orrule:focus-within{border-color:var(--accent)}
 .orrule header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#22170d,#141009)}
+.orrule header .orrn{flex:1;min-width:0;border:0;background:transparent;padding:0;color:var(--accent);font-family:var(--f-display);font-size:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.orrule header .orrn:focus{outline:none;border-bottom:1px solid var(--accent)}
 .orrule header span{color:var(--accent);font-family:var(--f-display);font-size:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .orrule header button{border:0;border-radius:8px;background:rgba(0,0,0,.35);color:var(--muted);font:inherit;font-size:12px;padding:4px 8px;cursor:pointer}
 .orrule header button:hover,.orrule header button.arm{color:#fff;background:#b8452f}
@@ -2032,7 +2034,7 @@ const orList=g=>orFix(g)?orCards(g).slice(0,3):orCards(g);
 const orGrp=g=>`<div class="orcs" data-org="${esc(g)}">${orList(g).map((c,i)=>orCardHTML(g,c,i)).join("")}</div>`;
 function orHTML(o,sec){
   if(sec===1){const rs=orRules(o);
-    return rs.map((r,n)=>{const g=o+"|1|"+r.id,del=armed==="orr"+r.id;return `<section class="orrow"><div class="orrule"><header><span>Regra ${n+1}</span>${isOwn&&rs.length>1?`<button class="${del?"arm":""}" data-orrdel="${esc(r.id)}" title="Apagar esta regra">${del?"apagar regra?":"×"}</button>`:""}</header>
+    return rs.map((r,n)=>{const g=o+"|1|"+r.id,del=armed==="orr"+r.id;return `<section class="orrow"><div class="orrule"><header>${isOwn?`<input class="orrn" data-orrnome="${esc(r.id)}" value="${esc(r.nome==null?"Regra "+(n+1):r.nome)}" placeholder="Regra ${n+1}" aria-label="Nome da regra ${n+1}">`:`<span>${esc(r.nome||"Regra "+(n+1))}</span>`}${isOwn&&rs.length>1?`<button class="${del?"arm":""}" data-orrdel="${esc(r.id)}" title="Apagar esta regra">${del?"apagar regra?":"×"}</button>`:""}</header>
         ${isOwn?`<textarea data-orrule="${esc(r.id)}" placeholder="Escreva a regra ${n+1}…" aria-label="Regra ${n+1}">${esc(r.txt||"")}</textarea>`:`<div class="ro${(r.txt||"").trim()?"":" vz"}">${(r.txt||"").trim()?esc(r.txt):"A regra ainda vai ser escrita."}</div>`}</div>
         <div class="orrc">${orGrp(g)}</div></section>`;}).join("")+(isOwn?`<div class="orbar" style="justify-content:flex-start"><button class="btn pri" data-orradd>+ Nova regra</button></div>`:"");}
   const it=orItem(o),t=((it&&it.sec&&it.sec[sec])||{}).txt||"";
@@ -2054,6 +2056,7 @@ function orPaste(fs){const ac=document.activeElement&&document.activeElement.clo
 const orG=x=>{const e=x.closest&&x.closest(".orcs");return e&&e.dataset.org;};
 $("v-conceitos").addEventListener("input",e=>{const x=e.target,o=orCur();if(!o)return;
   if(x.hasAttribute("data-ortxt")){const it=orItem(o,true);if(!it)return;it.sec=it.sec||{};it.sec[kSec]={...(it.sec[kSec]||{}),txt:x.value};saveK(800);return;}
+  if(x.dataset.orrnome!=null){const r=orRules(o,true).find(y=>y.id===x.dataset.orrnome);if(r){r.nome=x.value;saveK(800);}return;}
   if(x.dataset.orrule!=null){const r=orRules(o,true).find(y=>y.id===x.dataset.orrule);if(r){r.txt=x.value;saveK(800);}return;}
   const a=x.dataset.ort!=null?"t":x.dataset.orcm!=null?"c":null,g=orG(x);if(!a||!g)return;const i=+(x.dataset.ort??x.dataset.orcm),cs=orCards(g,true);if(!cs[i])return;cs[i][a]=x.value;saveKM(800);if(a==="c")autosize(x);});
 $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const x=e.target;
