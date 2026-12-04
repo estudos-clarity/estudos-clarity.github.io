@@ -2019,13 +2019,13 @@ function renderConcTabs(){
 }
 // Origens: layout por aba. Texto (da dona, todas veem, no doc compartilhado or-<origem>) + cards de prints (título/tipo, print, comentário) de cada pessoa (kmeu.or[grupo]).
 // Conceito: 1 caixa grande + 1 grupo "O|0". Regras: linhas "Regra N" (texto à esquerda) com um grupo de prints cada, "O|1|<id da regra>".
-const ORL={};["ORI","ORL","O2P","OPB","RE","OT","OC"].forEach(o=>{ORL[o+"|0"]=1;ORL[o+"|1"]=1;});
+const ORL={};["ORI","ORL","O2P","OPB","RE","OT","OC"].forEach(o=>{ORL[o+"|0"]=1;ORL[o+"|1"]=1;ORL[o+"|2"]=1;});// 2 = Falhas: só os cards de prints (sem caixa de texto)
 const orItem=(o,mk)=>{const id="or-"+o;let it=(K.itens||[]).find(c=>c.id===id);if(!it&&mk&&isOwn){it={id,sys:1,nome:"_origem_"+o,sec:{},o:9e12};kList().push(it);}return it;};
 function orCards(g,mk){KM.or=KM.or||{};let a=KM.or[g];if(!Array.isArray(a)){a=[{},{},{}];if(mk)KM.or[g]=a;}return a;}
 function orRules(o,mk){const it=orItem(o,mk);let r=it&&it.sec&&it.sec[1]&&it.sec[1].rules;if(Array.isArray(r))return r;r=[{id:"r1",txt:""},{id:"r2",txt:""}];if(mk&&it){it.sec=it.sec||{};it.sec[1]={...(it.sec[1]||{}),rules:r};}return r;}
 const orUp={};
 const orFix=g=>g.split("|")[1]==="1";// regras: 3 prints fixos, sem título
-function orCardHTML(g,c,i){const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph="Tipo da "+o;
+function orCardHTML(g,c,i){const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph=g.split("|")[1]==="2"?"Tipo da falha":"Tipo da "+o;
   return `<article class="orc" data-orc="${i}">${orFix(g)?"":`<input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)} ${i+1}">`}
     <button class="orp" data-orp="${i}" aria-label="${c.img?"Ampliar print":"Adicionar print"}">${orUp[g+"#"+i]?"enviando…":c.img?`<img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy">`:`<span><b>+</b>Print<br><small>clique, arraste ou cole (Ctrl+V)</small></span>`}</button>
     <textarea class="orcm" data-orcm="${i}" rows="${orFix(g)?2:4}" placeholder="Comentário" aria-label="Comentário do print ${i+1}">${esc(c.c||"")}</textarea>
@@ -2038,7 +2038,7 @@ function orHTML(o,sec){
         ${isOwn?`<textarea data-orrule="${esc(r.id)}" placeholder="Escreva a regra ${n+1}…" aria-label="Regra ${n+1}">${esc(r.txt||"")}</textarea>`:`<div class="ro${(r.txt||"").trim()?"":" vz"}">${(r.txt||"").trim()?esc(r.txt):"A regra ainda vai ser escrita."}</div>`}</div>
         <div class="orrc">${orGrp(g)}</div></section>`;}).join("")+(isOwn?`<div class="orbar" style="justify-content:flex-start"><button class="btn pri" data-orradd>+ Nova regra</button></div>`:"");}
   const it=orItem(o),t=((it&&it.sec&&it.sec[sec])||{}).txt||"";
-  return `<div class="ortx">${isOwn?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea>`:`<div class="ro${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</div>`}</div>
+  return `${sec===2?"":`<div class="ortx">${isOwn?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea>`:`<div class="ro${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</div>`}</div>`}
     ${orGrp(o+"|"+sec)}
     <div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div>`;}
 function orCur(){const [a,o]=kNav.split(":");return a==="orig"&&o&&ORL[o+"|"+kSec]?o:null;}
@@ -2072,7 +2072,7 @@ $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const
   else if(armed&&armed.startsWith("orr")&&!x.closest("textarea")){armed=null;kHub();}});
 // Conceitos: primeiro os cards (Origens, Obrigações, Projeções, Meu caderno); o caderno antigo fica em "Meu caderno"
 const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"]];// "Meu caderno" (caderno antigo com os prints) fica guardado: os dados continuam salvos, só o card saiu (04/12, pedido dela). Para voltar: ["cad","Meu caderno","..."]
-const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção"];
+const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção"];const KHIDE=[3,4];// Aceite e Alvo saíram (04/12, pedido dela); Projeção continua com o índice 5
 let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}if(kNav==="cad")kNav="";
 function kGo(n){kNav=n||"";kSec=0;armed=null;try{localStorage.setItem("cs-knav",kNav);}catch(_){}renderConc(true);window.scrollTo({top:0});}
 function kHub(){
@@ -2081,7 +2081,7 @@ function kHub(){
   cad.hidden=a!=="cad";if(a==="cad"){hub.innerHTML="";return true;}
   if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc" data-kgo="${id}" title="${esc(d)}"><div class="kart">${hArt(id)}</div><b>${esc(n)}</b></button>`).join("")}</div>`;
   else if(a==="orig"&&!o)hub.innerHTML=`<div class="khg og">${KOR.map((n,i)=>`<button class="khc" data-kgo="orig:${n}" title="Origem ${n}"><div class="kart">${hArt("o"+i)}</div><b>${n}</b></button>`).join("")}</div>`;
-  else if(a==="orig"){    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${KSEC.map((t,i)=>`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
+  else if(a==="orig"){    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${KSEC.map((t,i)=>KHIDE.includes(i)?"":`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
       ${ORL[o+"|"+kSec]?orHTML(o,kSec):`<div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.</div>`}</article>`;autosize&&document.querySelectorAll("#k-hub .orcm").forEach(autosize);}
   else hub.innerHTML=`<article class="kor"><h2>${esc(h?h[1]:a)}</h2><div class="korp"><b>Em breve</b>Esta parte vem a seguir.</div></article>`;
   return false;}
