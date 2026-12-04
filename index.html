@@ -376,6 +376,26 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .home-c>b{padding-top:6px}
 .khg.c3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 #home-sub{display:grid;gap:14px}#home-sub[hidden]{display:none}
+.ortx textarea,.ortx .ro{width:100%;box-sizing:border-box;min-height:170px;resize:vertical;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px 22px;color:var(--fg);font:inherit;font-size:21px;line-height:1.55;white-space:pre-wrap}
+.ortx textarea:focus{outline:none;border-color:var(--accent)}
+.ortx .ro.vz{color:var(--muted);font-size:16px}
+.orcs{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/3);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.orc{position:relative;scroll-snap-align:start;display:grid;grid-template-rows:auto auto auto;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.orc:focus-within{border-color:var(--accent)}
+.orc .ort{border:0;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#22170d,#141009);color:var(--accent);font-family:var(--f-display);font-size:19px;font-weight:600;letter-spacing:.06em;text-align:center;padding:14px 40px;width:100%;box-sizing:border-box}
+.orc .ort::placeholder{color:var(--muted);opacity:.6;font-weight:400}
+.orc .ort:focus{outline:none;background:#2a1d10}
+.orc .orp{aspect-ratio:16/10;display:grid;place-items:center;background:#0d0b09;border:0;border-bottom:1px solid var(--line);color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:0;width:100%;overflow:hidden}
+.orc .orp.over,.orc .orp:hover{color:var(--accent)}
+.orc .orp img{width:100%;height:100%;object-fit:contain;display:block}
+.orc .orp b{display:block;font-size:30px;font-weight:400;color:var(--accent);margin-bottom:4px}
+.orc .orcm{border:0;background:transparent;color:var(--fg);font:inherit;font-size:15px;line-height:1.5;padding:12px 16px;resize:none;min-height:92px}
+.orc .orcm:focus{outline:none}
+.orc .orb{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+.orc .orb button{border:0;border-radius:8px;background:rgba(0,0,0,.45);color:var(--muted);font:inherit;font-size:12px;padding:4px 8px;cursor:pointer}
+.orc .orb button:hover,.orc .orb button.arm{color:#fff;background:#b8452f}
+.orbar{display:flex;justify-content:flex-end;gap:8px}
+@media (max-width:800px){.orcs{grid-auto-columns:85%}}
 .kcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .kcrumb button{background:none;border:0;padding:4px 2px;color:var(--muted);font:inherit;letter-spacing:inherit;cursor:pointer}
 .kcrumb button:hover{color:var(--accent)}
@@ -1590,7 +1610,7 @@ ap.addEventListener("change",e=>{const x=e.target;if(x.dataset.nt){const n=S.not
 ap.addEventListener("dragover",e=>{const z=e.target.closest("[data-up]");if(z){e.preventDefault();z.classList.add("over");}});
 ap.addEventListener("dragleave",e=>{const z=e.target.closest("[data-up]");if(z)z.classList.remove("over");});
 ap.addEventListener("drop",e=>{const z=e.target.closest("[data-up]");if(!z)return;e.preventDefault();upFiles(z.dataset.up,[...e.dataTransfer.files]);});
-$("file").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(uploadFor==="@anot")anUp(fs);else if(uploadFor==="@dnew")dropNew(fs);else if(uploadFor&&uploadFor.startsWith("@capa:"))capaUpload(uploadFor.slice(6),fs);else if(uploadFor&&uploadFor.startsWith("@g:"))gUpload(uploadFor.slice(3),fs);else if(uploadFor)upFiles(uploadFor,fs);});
+$("file").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(uploadFor==="@anot")anUp(fs);else if(uploadFor==="@dnew")dropNew(fs);else if(uploadFor&&uploadFor.startsWith("@or:"))orUpload(+uploadFor.slice(4),fs);else if(uploadFor&&uploadFor.startsWith("@capa:"))capaUpload(uploadFor.slice(6),fs);else if(uploadFor&&uploadFor.startsWith("@g:"))gUpload(uploadFor.slice(3),fs);else if(uploadFor)upFiles(uploadFor,fs);});
 // colar print (Ctrl+V): vai para o tema em que você está escrevendo, ou o último que abriu
 document.addEventListener("paste",e=>{
   if(tab==="replays"){
@@ -1604,7 +1624,9 @@ document.addEventListener("paste",e=>{
   if(["conceitos","exercicios","duvidas"].includes(tab)){
     const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==="file").map(i=>i.getAsFile()).filter(Boolean);
     if(!fs.length)return;e.preventDefault();
-    if(tab==="conceitos"&&kNav!=="cad")return toast("Para colar prints, abra Meu caderno.");
+    if(tab==="conceitos"&&orCur()){const ac=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".orc");let i=ac?+ac.dataset.orc:orCards(orCur(),kSec).findIndex(c=>!c.img);
+      if(i<0){const a=orCards(orCur(),kSec,true);i=a.length;a.push({},{},{});orRe(true);}return orUpload(i,fs);}
+    if(tab==="conceitos"&&kNav!=="cad")return toast("Os prints entram nos cards das origens.");
     const bx=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".cx");
     const tb=document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".tp");
     if(tab==="conceitos"&&tb&&kd(kSel)){gUpload("t|"+kSel+"_"+tb.id.slice(3),fs);}
@@ -1844,7 +1866,7 @@ const QM={};QZ.forEach(q=>QM[q.id]=q);
 let K={},D={casos:[]},X={r:{},prat:[]},R={lista:[]},NM="",nmEdit=false;
 // KM = parte pessoal dos conceitos (cada pessoa tem a sua): prints de exemplo, status e, para quem não é a dona, os textos editados
 let KM={f:{},st:{},tx:{}},isOwn=true;
-const kmNorm=x=>({f:(x&&x.f)||{},st:(x&&x.st)||{},tx:(x&&x.tx)||{},my:Array.isArray(x&&x.my)?x.my:[],mig:x&&x.mig});
+const kmNorm=x=>({f:(x&&x.f)||{},st:(x&&x.st)||{},tx:(x&&x.tx)||{},my:Array.isArray(x&&x.my)?x.my:[],or:(x&&x.or)||{},mig:x&&x.mig});
 // conceitos próprios de cada participante (mine:1): ficam no kmeu dela, não no caderno comum
 const ed=c=>isOwn||!!(c&&c.mine);
 const saveKM=(d=300)=>write("kmeu",()=>KM,d);
@@ -1969,11 +1991,44 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[da
   if(a.dataset.hk){kSel=a.dataset.hk;armed=null;kNav="cad";try{localStorage.setItem("cs-knav","cad");}catch(_){}}
   if(a.hasAttribute("data-hperf"))setTimeout(()=>{const pf=$("sim-perf"),b=$("sim-perfbtn");if(pf&&pf.hidden&&b)b.click();},250);});
 function renderConcTabs(){
-  const ks=kList();
+  const ks=kList().filter(c=>!c.sys);
   $("k-tabs").innerHTML=ks.map(c0=>{const c=kView(c0),nf=cxFotos(c);return `<button class="ktab ${c.id===kSel?"sel":""}" data-k="${c.id}" aria-current="${c.id===kSel}"><i class="dot s${c.st||0}" title="${ST[c.st||0]}"></i><span>${esc(c.nome||"Sem nome")}</span>${nf?`<small>${nf}</small>`:""}</button>`;}).join("")+
     (kAdd?`<span class="knew"><input id="k-new" placeholder="Nome do novo conceito" aria-label="Nome do novo conceito" value="${esc(kAddVal)}" autocomplete="off"><button class="btn pri sm" data-kaddgo>Criar</button><button class="btn ghost sm" data-kaddx aria-label="Cancelar">×</button></span>`
       :mode==="db"||isOwn?`<button class="ktab add" data-kadd title="Novo conceito" aria-label="Novo conceito">+</button>`:"");
 }
+// Origens: layout por aba. Conceito da OPB = caixa de texto grande (da dona, todas veem) + cards de prints (tipo, print, comentário) de cada pessoa
+const ORL={"OPB|0":1};
+const orItem=(o,mk)=>{const id="or-"+o;let it=(K.itens||[]).find(c=>c.id===id);if(!it&&mk&&isOwn){it={id,sys:1,nome:"_origem_"+o,sec:{},o:9e12};kList().push(it);}return it;};
+const orKey=(o,sec)=>o+"|"+sec;
+function orCards(o,sec,mk){KM.or=KM.or||{};const k=orKey(o,sec);let a=KM.or[k];if(!Array.isArray(a)){a=[{},{},{}];if(mk)KM.or[k]=a;}return a;}
+const orUp={};
+function orCardHTML(c,i){const del=armed==="orc"+i;
+  return `<article class="orc" data-orc="${i}"><input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="Tipo da OPB" aria-label="Tipo da OPB ${i+1}">
+    <button class="orp" data-orp="${i}" aria-label="${c.img?"Ampliar print":"Adicionar print"}">${orUp[i]?"enviando…":c.img?`<img src="${blob(c.img)}" alt="${esc(c.t||"Print")}" loading="lazy">`:`<span><b>+</b>Print<br><small>clique, arraste ou cole (Ctrl+V)</small></span>`}</button>
+    <textarea class="orcm" data-orcm="${i}" rows="4" placeholder="Comentário" aria-label="Comentário do print ${i+1}">${esc(c.c||"")}</textarea>
+    <span class="orb">${c.img?`<button data-orsw="${i}" title="Trocar o print">Trocar</button>`:""}<button class="${del?"arm":""}" data-ordel="${i}" title="Apagar este card">${del?"apagar?":"×"}</button></span></article>`;}
+function orHTML(o,sec){const it=orItem(o),t=((it&&it.sec&&it.sec[sec])||{}).txt||"",cs=orCards(o,sec);
+  return `<div class="ortx">${isOwn?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea>`:`<div class="ro${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</div>`}</div>
+    <div class="orcs" id="orcs">${cs.map(orCardHTML).join("")}</div>
+    <div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div>`;}
+function orCur(){const [a,o]=kNav.split(":");return a==="orig"&&o&&ORL[o+"|"+kSec]?o:null;}
+function orRe(scrollEnd){const o=orCur(),el=$("orcs");if(!o||!el)return;const sl=el.scrollLeft;el.innerHTML=orCards(o,kSec).map(orCardHTML).join("");el.querySelectorAll(".orcm").forEach(autosize);el.scrollLeft=scrollEnd?el.scrollWidth:sl;}
+async function orUpload(i,files){const o=orCur();const f=(files||[]).find(x=>x&&x.size>0&&/^image\//.test(x.type||"image/"));if(!o||!f)return;
+  if(!assets){toast("Os prints só podem ser enviados com a sua conta aberta.");return;}
+  const a=orCards(o,kSec,true);if(!a[i])return;orUp[i]=true;orRe();
+  try{const p=await prep(f);const r=await assets.upload(p.blob,{type:p.type});const old=a[i].img;a[i].img=r.id;saveKM(0);if(old)assets.delete(old).catch(()=>{});}
+  catch(x){console.error("[origem] print",x);toast(x&&x.code?"Não foi possível enviar o print ("+x.code+").":"Esse arquivo não parece ser uma imagem.");}
+  delete orUp[i];orRe();}
+$("v-conceitos").addEventListener("input",e=>{const x=e.target,o=orCur();if(!o)return;
+  if(x.hasAttribute("data-ortxt")){const it=orItem(o,true);if(!it)return;it.sec=it.sec||{};it.sec[kSec]={...(it.sec[kSec]||{}),txt:x.value};saveK(800);return;}
+  const a=x.dataset.ort!=null?"t":x.dataset.orcm!=null?"c":null;if(!a)return;const i=+(x.dataset.ort??x.dataset.orcm),cs=orCards(o,kSec,true);if(!cs[i])return;cs[i][a]=x.value;saveKM(800);if(a==="c")autosize(x);});
+$("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const x=e.target;
+  if(x.closest("[data-oradd]")){const a=orCards(o,kSec,true);a.push({},{},{});saveKM(0);orRe(true);return;}
+  const sw=x.closest("[data-orsw]");if(sw){uploadFor="@or:"+sw.dataset.orsw;$("file").click();return;}
+  const d=x.closest("[data-ordel]");if(d){const i=+d.dataset.ordel;if(armed!=="orc"+i){armed="orc"+i;orRe();return;}armed=null;const a=orCards(o,kSec,true),c=a[i];
+    if(c&&c.img&&assets)assets.delete(c.img).catch(()=>{});a.splice(i,1);while(a.length<3)a.push({});saveKM(0);orRe();return;}
+  const p=x.closest("[data-orp]");if(p){const i=+p.dataset.orp,c=orCards(o,kSec)[i]||{};if(c.img)openList([{src:blob(c.img),cap:c.t||""}],0);else{uploadFor="@or:"+i;$("file").click();}return;}
+  if(armed&&armed.startsWith("orc")){armed=null;orRe();}});
 // Conceitos: primeiro os cards (Origens, Obrigações, Projeções, Meu caderno); o caderno antigo fica em "Meu caderno"
 const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"]];// "Meu caderno" (caderno antigo com os prints) fica guardado: os dados continuam salvos, só o card saiu (04/12, pedido dela). Para voltar: ["cad","Meu caderno","..."]
 const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção"];
@@ -1986,7 +2041,7 @@ function kHub(){
   if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc" data-kgo="${id}" title="${esc(d)}"><div class="kart">${hArt(id)}</div><b>${esc(n)}</b></button>`).join("")}</div>`;
   else if(a==="orig"&&!o)hub.innerHTML=`<div class="khg og">${KOR.map((n,i)=>`<button class="khc" data-kgo="orig:${n}" title="Origem ${n}"><div class="kart">${hArt("o"+i)}</div><b>${n}</b></button>`).join("")}</div>`;
   else if(a==="orig"){    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${KSEC.map((t,i)=>`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
-      <div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.</div></article>`;}
+      ${ORL[o+"|"+kSec]?orHTML(o,kSec):`<div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.</div>`}</article>`;autosize&&document.querySelectorAll("#k-hub .orcm").forEach(autosize);}
   else hub.innerHTML=`<article class="kor"><h2>${esc(h?h[1]:a)}</h2><div class="korp"><b>Em breve</b>Esta parte vem a seguir.</div></article>`;
   return false;}
 $("v-conceitos").addEventListener("click",e=>{const g=e.target.closest("[data-kgo]");if(g){kGo(g.dataset.kgo);return;}
@@ -1994,7 +2049,7 @@ $("v-conceitos").addEventListener("click",e=>{const g=e.target.closest("[data-kg
   const o=e.target.closest("[data-kold]");if(o){kSel=o.dataset.kold;kGo("cad");}});
 function renderConc(force){
   if(!kHub())return;
-  const ks=kList();
+  const ks=kList().filter(c=>!c.sys);
   if(!kSel||!kd(kSel))kSel=ks[0]?ks[0].id:null;
   renderConcTabs();
   if(!force&&busy()&&$("k-det").dataset.id===(kSel||""))return;
@@ -2158,10 +2213,10 @@ document.addEventListener("click",e=>{
   const ia=x.closest("[data-ia]");if(ia){const [k,id]=ia.dataset.ia.split("|");askIA(k,id);return;}
 });
 document.addEventListener("input",e=>{const x=e.target;if(!x.dataset||!x.dataset.gleg)return;const [k,id]=x.dataset.gleg.split("|"),g=galOf(k,id);if(!g)return;const f=g.f.find(f=>f.id===x.dataset.fid);if(f){f.leg=x.value;g.save(800);}autosize(x);});
-const DZ="[data-gup],[data-gdrop],[data-tdrop],.capa .addph[data-capa]";
+const DZ="[data-gup],[data-gdrop],[data-tdrop],.capa .addph[data-capa],[data-orp]";
 document.addEventListener("dragover",e=>{const z=e.target.closest&&e.target.closest(DZ);if(z){e.preventDefault();z.classList.add("over");}});
 document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(DZ);if(z&&!z.contains(e.relatedTarget))z.classList.remove("over");});
-document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(DZ);if(!z)return;e.preventDefault();z.classList.remove("over");const fs=[...e.dataTransfer.files];if(z.dataset.capa)capaUpload(z.dataset.capa,fs);else if(z.dataset.tdrop)gUpload(z.dataset.tdrop,fs);else if(z.dataset.gup)gUpload(z.dataset.gup,fs);else dropNew(fs);});
+document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(DZ);if(!z)return;e.preventDefault();z.classList.remove("over");const fs=[...e.dataTransfer.files];if(z.dataset.orp!=null){orUpload(+z.dataset.orp,fs);return;}if(z.dataset.capa)capaUpload(z.dataset.capa,fs);else if(z.dataset.tdrop)gUpload(z.dataset.tdrop,fs);else if(z.dataset.gup)gUpload(z.dataset.gup,fs);else dropNew(fs);});
 
 // ---------- Perguntar ao Claude ----------
 let sampleFn=null,imgMax=0;const iaBusy={},iaCtl={};
@@ -2428,7 +2483,7 @@ function rField(e){
 }
 $("v-replays").addEventListener("input",rField);$("v-replays").addEventListener("change",rField);
 function badges(){
-  const ks=kList(),dom=ks.filter(c=>KM.st[c.id]===2).length,st=quizStats(),ab=D.casos.filter(c=>c.st!=="re").length;
+  const ks=kList().filter(c=>!c.sys),dom=ks.filter(c=>KM.st[c.id]===2).length,st=quizStats(),ab=D.casos.filter(c=>c.st!=="re").length;
   $("tn-k").textContent=ks.length?dom+"/"+ks.length:"";
   $("tn-x").textContent=st.n?Math.round(st.ok/st.n*100)+"%":"";
   $("tn-d").textContent=ab||"";
