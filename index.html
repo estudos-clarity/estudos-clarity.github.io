@@ -1975,9 +1975,9 @@ function renderConcTabs(){
       :mode==="db"||isOwn?`<button class="ktab add" data-kadd title="Novo conceito" aria-label="Novo conceito">+</button>`:"");
 }
 // Conceitos: primeiro os cards (Origens, Obrigações, Projeções, Meu caderno); o caderno antigo fica em "Meu caderno"
-const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"],["cad","Meu caderno","Os conceitos e prints que você já guardou"]];
+const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"]];// "Meu caderno" (caderno antigo com os prints) fica guardado: os dados continuam salvos, só o card saiu (04/12, pedido dela). Para voltar: ["cad","Meu caderno","..."]
 const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção"];
-let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}
+let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}if(kNav==="cad")kNav="";
 function kGo(n){kNav=n||"";kSec=0;armed=null;try{localStorage.setItem("cs-knav",kNav);}catch(_){}renderConc(true);window.scrollTo({top:0});}
 function kHub(){
   const [a,o]=kNav.split(":"),h=KH.find(x=>x[0]===a),cr=$("k-crumb"),hub=$("k-hub"),cad=$("k-cad");
@@ -1985,9 +1985,8 @@ function kHub(){
   cad.hidden=a!=="cad";if(a==="cad"){hub.innerHTML="";return true;}
   if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc" data-kgo="${id}" title="${esc(d)}"><div class="kart">${hArt(id)}</div><b>${esc(n)}</b></button>`).join("")}</div>`;
   else if(a==="orig"&&!o)hub.innerHTML=`<div class="khg og">${KOR.map((n,i)=>`<button class="khc" data-kgo="orig:${n}" title="Origem ${n}"><div class="kart">${hArt("o"+i)}</div><b>${n}</b></button>`).join("")}</div>`;
-  else if(a==="orig"){const old=kList().find(c=>(kView(c).nome||"").trim().toUpperCase()===o);
-    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${KSEC.map((t,i)=>`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
-      <div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.${old?`<br><br><button class="btn sm" data-kold="${esc(old.id)}">Ver ${esc(o)} no Meu caderno</button>`:""}</div></article>`;}
+  else if(a==="orig"){    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${KSEC.map((t,i)=>`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
+      <div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.</div></article>`;}
   else hub.innerHTML=`<article class="kor"><h2>${esc(h?h[1]:a)}</h2><div class="korp"><b>Em breve</b>Esta parte vem a seguir.</div></article>`;
   return false;}
 $("v-conceitos").addEventListener("click",e=>{const g=e.target.closest("[data-kgo]");if(g){kGo(g.dataset.kgo);return;}
