@@ -376,8 +376,18 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .home-c>b{padding-top:6px}
 .khg.c3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 #home-sub{display:grid;gap:14px}#home-sub[hidden]{display:none}
-.ortx textarea,.ortx .ro{width:100%;box-sizing:border-box;min-height:170px;resize:vertical;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px 22px;color:var(--fg);font:inherit;font-size:21px;line-height:1.55;white-space:pre-wrap}
-.ortx textarea:focus{outline:none;border-color:var(--accent)}
+.ortx{position:relative;overflow:hidden;border-radius:16px;padding:34px 48px;background:linear-gradient(135deg,#f3dc9f 0%,#e0b46e 38%,#c99a4f 70%,#a87b3a 100%);border:1px solid #f1d58e;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -12px 30px rgba(90,55,20,.25),0 10px 30px rgba(0,0,0,.35)}
+.ortx::before{content:"";position:absolute;inset:6px;border:1px solid rgba(80,50,15,.35);border-radius:11px;pointer-events:none}
+.ortx .orvl{position:absolute;pointer-events:none;opacity:.55}
+.ortx .orvl.a{left:10px;bottom:6px;width:190px;height:70px}
+.ortx .orvl.b{right:10px;top:8px;width:150px;height:56px;transform:scaleX(-1)}
+.ortx .orq{position:relative;z-index:1;margin:0;color:#1a1007;font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.35;letter-spacing:.02em;text-align:center;white-space:pre-wrap;text-wrap:balance}
+.ortx .orq.vz{color:rgba(26,16,7,.55);font-weight:500;font-size:20px}
+.ortx .ored{position:absolute;z-index:2;right:12px;bottom:10px;border:1px solid rgba(60,35,10,.35);border-radius:8px;background:rgba(255,240,205,.45);color:#3a250e;font:inherit;font-size:12px;padding:4px 10px;cursor:pointer}
+.ortx .ored:hover{background:rgba(255,240,205,.8)}
+.ortx textarea{position:relative;z-index:1;width:100%;box-sizing:border-box;min-height:140px;resize:vertical;background:rgba(255,248,230,.35);border:1px dashed rgba(60,35,10,.45);border-radius:10px;padding:14px 16px;color:#1a1007;font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1.35;text-align:center}
+.ortx textarea:focus{outline:none;background:rgba(255,248,230,.5)}
+.ortx-old textarea,.ortx-old .ro{width:100%;box-sizing:border-box;min-height:170px;resize:vertical;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px 22px;color:var(--fg);font:inherit;font-size:21px;line-height:1.55;white-space:pre-wrap}
 .ortx .ro.vz{color:var(--muted);font-size:16px}
 .orcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .orc{position:relative;scroll-snap-align:start;display:grid;grid-template-rows:auto auto auto;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
@@ -2027,7 +2037,10 @@ const ORL={};["ORI","ORL","O2P","OPB","RE","OT","OC"].forEach(o=>{ORL[o+"|0"]=1;
 const orItem=(o,mk)=>{const id="or-"+o;let it=(K.itens||[]).find(c=>c.id===id);if(!it&&mk&&isOwn){it={id,sys:1,nome:"_origem_"+o,sec:{},o:9e12};kList().push(it);}return it;};
 function orCards(g,mk){KM.or=KM.or||{};let a=KM.or[g];if(!Array.isArray(a)){a=[{},{},{}];if(mk)KM.or[g]=a;}return a;}
 function orRules(o,mk){const it=orItem(o,mk);let r=it&&it.sec&&it.sec[1]&&it.sec[1].rules;if(Array.isArray(r))return r;r=[{id:"r1",txt:""},{id:"r2",txt:""}];if(mk&&it){it.sec=it.sec||{};it.sec[1]={...(it.sec[1]||{}),rules:r};}return r;}
-const orUp={};
+const orUp={};let orEd=false;
+// velinhas marrons discretas nos cantos da caixa dourada
+function orVelas(){const v=(w,h,n,seed)=>{let x=8,y=h*.55,o="",r=seed;const rn=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<n;i++){const a=y,c=Math.max(8,Math.min(h-8,y+(rn()-.45)*14));y=c;const t=Math.min(a,c),hh=Math.max(2,Math.abs(c-a)),col=c<a?"#6b4320":"#8a5a2b";o+=`<line x1="${x}" x2="${x}" y1="${(t-3-rn()*5).toFixed(1)}" y2="${(t+hh+3+rn()*5).toFixed(1)}" stroke="${col}" stroke-width="1.2"/><rect x="${x-3.5}" y="${t.toFixed(1)}" width="7" height="${hh.toFixed(1)}" fill="${c<a?"none":col}" stroke="${col}" stroke-width="1.2"/>`;x+=w/n;}return o;};
+  return `<svg class="orvl a" viewBox="0 0 190 70" aria-hidden="true">${v(190,70,13,7)}</svg><svg class="orvl b" viewBox="0 0 150 56" aria-hidden="true">${v(150,56,10,3)}</svg>`;}
 const orFix=g=>g.split("|")[1]==="1";// regras: 3 prints fixos, sem título
 function orCardHTML(g,c,i){const del=armed==="orc"+g+"#"+i,o=orCur()||"origem",ph=g.split("|")[1]==="2"?"Tipo da falha":"Tipo da "+o;
   return (g.split("|")[1]==="5"?`<div class="orw"><input class="orti" data-orti="${i}" value="${esc(c.h||"")}" placeholder="Título" aria-label="Título ${i+1}">`:"")+`<article class="orc" data-orc="${i}">${orFix(g)?"":`<input class="ort" data-ort="${i}" value="${esc(c.t||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)} ${i+1}">`}
@@ -2042,7 +2055,8 @@ function orHTML(o,sec){
         ${isOwn?`<textarea data-orrule="${esc(r.id)}" placeholder="Escreva a regra ${n+1}…" aria-label="Regra ${n+1}">${esc(r.txt||"")}</textarea>`:`<div class="ro${(r.txt||"").trim()?"":" vz"}">${(r.txt||"").trim()?esc(r.txt):"A regra ainda vai ser escrita."}</div>`}</div>
         <div class="orrc">${orGrp(g)}</div></section>`;}).join("")+(isOwn?`<div class="orbar" style="justify-content:flex-start"><button class="btn pri" data-orradd>+ Nova regra</button></div>`:"");}
   const it=orItem(o),t=((it&&it.sec&&it.sec[sec])||{}).txt||"";
-  return `${sec===2||sec===5?"":`<div class="ortx">${isOwn?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea>`:`<div class="ro${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</div>`}</div>`}
+  const ed=isOwn&&(orEd||!t.trim());
+  return `${sec===2||sec===5?"":`<div class="ortx">${orVelas()}${ed?`<textarea data-ortxt placeholder="Escreva aqui o conceito da ${esc(o)}…" aria-label="Conceito da ${esc(o)}">${esc(t)}</textarea><button class="ored" data-ored>Pronto</button>`:`<p class="orq${t.trim()?"":" vz"}">${t.trim()?esc(t):"O conceito ainda vai ser escrito."}</p>${isOwn?`<button class="ored" data-ored>✎ Editar</button>`:""}`}</div>`}
     ${orGrp(o+"|"+sec)}
     <div class="orbar"><button class="btn sm" data-oradd>+ Mais 3 prints</button></div>`;}
 function orCur(){const [a,o]=kNav.split(":");return a==="orig"&&o&&ORL[o+"|"+kSec]?o:null;}
@@ -2064,6 +2078,7 @@ $("v-conceitos").addEventListener("input",e=>{const x=e.target,o=orCur();if(!o)r
   if(x.dataset.orrule!=null){const r=orRules(o,true).find(y=>y.id===x.dataset.orrule);if(r){r.txt=x.value;saveK(800);}return;}
   const a=x.dataset.ort!=null?"t":x.dataset.orcm!=null?"c":x.dataset.orti!=null?"h":null,g=orG(x);if(!a||!g)return;const i=+(x.dataset.ort??x.dataset.orcm??x.dataset.orti),cs=orCards(g,true);if(!cs[i])return;cs[i][a]=x.value;saveKM(800);if(a==="c")autosize(x);});
 $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const x=e.target;
+  if(x.closest("[data-ored]")){orEd=!x.closest(".ortx").querySelector("[data-ortxt]");if(!orEd)flushK();kHub();if(orEd){const t=document.querySelector("[data-ortxt]");if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length);}}return;}
   if(x.closest("[data-orradd]")){const rs=orRules(o,true);rs.push({id:"r"+uid(),txt:""});saveK(0);kHub();const t=[...document.querySelectorAll("[data-orrule]")].pop();if(t){t.focus();t.scrollIntoView({block:"center"});}return;}
   const rd=x.closest("[data-orrdel]");if(rd){const id=rd.dataset.orrdel;if(armed!=="orr"+id){armed="orr"+id;kHub();return;}armed=null;const rs=orRules(o,true),k=rs.findIndex(y=>y.id===id);if(k>=0)rs.splice(k,1);saveK(0);kHub();return;}
   const ad=x.closest("[data-oradd]");if(ad){const el=ad.closest(".orrc")?ad.closest(".orrc").querySelector(".orcs"):document.querySelector("#k-hub .orcs"),g=el&&el.dataset.org;if(!g)return;orCards(g,true).push({},{},{});saveKM(0);orRe(g,true);return;}
@@ -2078,7 +2093,7 @@ $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const
 const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"]];// "Meu caderno" (caderno antigo com os prints) fica guardado: os dados continuam salvos, só o card saiu (04/12, pedido dela). Para voltar: ["cad","Meu caderno","..."]
 const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção"];const KHIDE=[3,4];// Aceite e Alvo saíram (04/12, pedido dela); Projeção continua com o índice 5
 let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}if(kNav==="cad")kNav="";
-function kGo(n){kNav=n||"";kSec=0;armed=null;try{localStorage.setItem("cs-knav",kNav);}catch(_){}renderConc(true);window.scrollTo({top:0});}
+function kGo(n){kNav=n||"";kSec=0;armed=null;orEd=false;try{localStorage.setItem("cs-knav",kNav);}catch(_){}renderConc(true);window.scrollTo({top:0});}
 function kHub(){
   const [a,o]=kNav.split(":"),h=a==="cad"?["cad","Meu caderno (guardado)"]:KH.find(x=>x[0]===a),cr=$("k-crumb"),hub=$("k-hub"),cad=$("k-cad");
   cr.innerHTML=!kNav?"":`<button data-kgo="">Conceitos</button><i>›</i>`+(o?`<button data-kgo="${a}">${esc(h?h[1]:a)}</button><i>›</i><b>${esc(o)}</b>`:`<b>${esc(h?h[1]:a)}</b>`);
