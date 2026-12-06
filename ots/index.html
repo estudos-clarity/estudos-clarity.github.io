@@ -665,6 +665,8 @@ body[data-modo="lote"] .toprow,body[data-modo="orig"] .toprow{grid-template-colu
 /* página inicial do painel: só carregar; filtros, meses e pontos ficam em "Ver meus resultados" */
 body:not(.resv) #filters>.fgrp,body:not(.resv) #filters>[data-fclear],body:not(.resv) .toprow{display:none!important}
 body.resv #carregar{display:none!important}
+#filters .modo,body:not(.resv) #filters #tot{display:none!important}
+body.resv #filters #tot{margin-left:auto}
 .rv-bar{display:flex;gap:10px;align-items:center}
 body:not(.resv) .rv-bar{margin-right:auto}
 .btn.res-v{border-color:var(--gold);color:var(--gold);letter-spacing:.06em}
