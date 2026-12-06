@@ -659,7 +659,10 @@ body[data-modo="lote"] .toprow,body[data-modo="orig"] .toprow{grid-template-colu
   .og-c{min-height:0}
   .og-p{aspect-ratio:auto;flex:1 1 auto;min-height:120px}
   .og-top{margin-bottom:8px}
-}</style>
+}.ca-w{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.at-sel{font-size:.95rem;padding:5px 9px;letter-spacing:0;text-transform:none}
+.at-tag{font-style:normal;font-size:.8rem;font-weight:600;letter-spacing:.06em;color:var(--gold);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -769,7 +772,19 @@ const DATA={ot:{},opb:{},orig:{},lote:{}};
 const PFX=()=>({ot:"ot_",opb:"opb_",orig:"org_",lote:"lot_"}[MODO]);
 const modoDe=b=>b.startsWith("ot_")?"ot":b.startsWith("opb_")?"opb":b.startsWith("org_")?"orig":b.startsWith("lot_")?"lote":null;
 function ingest(b,x){const m=modoDe(b);if(m&&x&&x.id)DATA[m][x.id]=x;return m;}
-const ATIVOS=[["WIN","Mini índice (WIN)"],["WDO","Mini dólar (WDO)"]];
+const ATIVOS=[["WIN","Mini índice (WIN)"],["WDO","Mini dólar (WDO)"],["XAU","Ouro (XAU)"]];
+// ativo das próximas fichas (escolhido no topo da caixa Carregar); outros ativos digitados ficam guardados neste navegador
+let CA="WIN",ATX=[];try{CA=localStorage.getItem("ot-ativo")||"WIN";ATX=JSON.parse(localStorage.getItem("ot-ativos-x")||"[]")||[];}catch(_){}
+const atList=()=>[...new Set([...ATIVOS.map(a=>a[0]),...ATX,...Object.values(DATA).flatMap(d=>Object.values(d).map(o=>o&&o.ativo)).filter(Boolean)])];
+const atSel=(id,cur,todos)=>`<select id="${id}" class="fsel at-sel" aria-label="Ativo">${todos?`<option value="all">Todos</option>`:""}${atList().map(a=>`<option value="${esc(a)}" ${a===cur?"selected":""}>${esc(a)}</option>`).join("")}<option value="__outro">+ Outro ativo…</option></select>`;
+function atNovo(sel,cb){const i=document.createElement("input");i.className="fsel at-sel";i.placeholder="Ex.: XAU, BTC, PETR4";i.style.width="140px";sel.replaceWith(i);i.focus();
+  const ok=()=>{const v=i.value.trim().toUpperCase();if(v&&!atList().includes(v)){ATX.push(v);try{localStorage.setItem("ot-ativos-x",JSON.stringify(ATX));}catch(_){}}cb(v||null);};
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();i.blur();}if(e.key==="Escape"){i.value="";i.blur();}});i.addEventListener("blur",ok,{once:true});}
+function renderCA(){const h=document.querySelector("#carregar .h2act");if(!h)return;let w=document.getElementById("ca-w");if(!w){w=document.createElement("label");w.id="ca-w";w.className="ca-w";h.insertBefore(w,h.firstChild);}
+  if(!atList().includes(CA))ATX.push(CA);w.innerHTML=`<span>Ativo</span>${atSel("ca-at",CA)}`;}
+document.addEventListener("change",e=>{const x=e.target;if(x.id!=="ca-at")return;
+  if(x.value==="__outro"){atNovo(x,v=>{if(v)CA=v;try{localStorage.setItem("ot-ativo",CA);}catch(_){}renderCA();});return;}
+  CA=x.value;try{localStorage.setItem("ot-ativo",CA);}catch(_){}});
 
 const num=v=>{if(v===""||v==null)return null;const n=parseFloat(String(v).replace(/\s/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));return isFinite(n)?n:null;};
 const fmtP=n=>(n>0?"+":"")+n.toLocaleString("pt-BR",{maximumFractionDigits:2});
@@ -785,7 +800,7 @@ let OTS=DATA[MODO];               // id -> OT do perfil atual
 const ALL={};             // todos os documentos vindos da conta
 let F={tf:"all",tipo:"all",sub:"all",per:"tudo",mes:"2025-01",de:"",ate:"",ativo:"all"};
 try{const f=JSON.parse(localStorage.getItem("ot-filtros")||"null");if(f)F={...F,...f};}catch(_){}
-normF();F.ativo="all"; // só WIN: o filtro de ativo saiu da tela
+normF();
 function normF(){if(F.tf!=="all"&&!TFM[F.tf])F.tf="all";if(F.tipo!=="all"&&!TYM[F.tipo]){F.tipo="all";F.sub="all";}if(!F.sub)F.sub="all";
   if(F.per==="2025"&&!ANOS.includes(2025))F.per="tudo";if(!F.mes||!ANOS.includes(+F.mes.slice(0,4)))F.mes=ANOS[0]+"-01";}
 let BASE="ot",REFD=iso(new Date());
@@ -794,7 +809,7 @@ let sel=null,armed=null,db=null,col=null,assets=null,mode="local";
 const saveF=()=>{try{localStorage.setItem("ot-filtros",JSON.stringify(F));localStorage.setItem("ot-base",BASE);}catch(_){}};
 
 function novaOT(){
-  const o={id:uid(),ts:Date.now(),upd:Date.now(),estudo:iso(new Date()),ativo:F.ativo!=="all"?F.ativo:"WIN",data:"",hora:"",tf:F.tf!=="all"?F.tf:"",tipo:F.tipo!=="all"?F.tipo:"",sub:"",dir:"",ctx:"",f1:[],
+  const o={id:uid(),ts:Date.now(),upd:Date.now(),estudo:iso(new Date()),ativo:CA,data:"",hora:"",tf:F.tf!=="all"?F.tf:"",tipo:F.tipo!=="all"?F.tipo:"",sub:"",dir:"",ctx:"",f1:[],
     dIni:"",dFim:"",pIni:"",pFim:"",dNota:"",f2:[],est:[],pts:"",licao:""};
   if(F.per==="mes")o.data=F.mes+"-01";
   return o;
@@ -827,7 +842,8 @@ function renderFiltros(){
     <div class="fgrp"><label for="f-per">Período</label><select id="f-per" class="fsel"><option value="tudo">Todo o histórico</option>${ANOS.includes(2025)?`<option value="2025">2025</option>`:""}<option value="2026">2026</option><option value="mes">Um mês…</option><option value="custom">Período escolhido…</option></select>
       ${F.per==="mes"?`<select id="f-mes" class="fsel" aria-label="Mês">${mesOpts}</select>`:""}
       ${F.per==="custom"?`<input type="date" id="f-de" class="fsel dt" value="${F.de}" aria-label="De"><span style="color:var(--muted);font-size:12px">até</span><input type="date" id="f-ate" class="fsel dt" value="${F.ate}" aria-label="Até">`:""}</div>
-    ${(F.tf!=="all"||F.tipo!=="all"||F.per!=="tudo")?`<button class="btn ghost sm" data-fclear>Limpar filtros</button>`:""}
+    <div class="fgrp"><label for="f-at">Ativo</label>${atSel("f-at",F.ativo,true)}</div>
+    ${(F.tf!=="all"||F.tipo!=="all"||F.per!=="tudo"||F.ativo!=="all")?`<button class="btn ghost sm" data-fclear>Limpar filtros</button>`:""}
     <div class="modo" role="group" aria-label="O que você está estudando"><button data-modo="ot" class="${MODO==="ot"?"on":""}" aria-pressed="${MODO==="ot"}" data-keep>OT</button><button data-modo="opb" class="${MODO==="opb"?"on":""}" aria-pressed="${MODO==="opb"}" data-keep>OPB</button><button data-modo="orig" class="${MODO==="orig"?"on":""}" aria-pressed="${MODO==="orig"}" data-keep>ORIGENS</button><button data-modo="lote" class="${MODO==="lote"?"on":""}" aria-pressed="${MODO==="lote"}" data-keep>REV. LOTES</button></div><span class="totp" id="tot" title="Soma de todas as OTs registradas, desde o começo"></span>`;
   $("f-per").value=F.per;if($("f-mes"))$("f-mes").value=F.mes;
 }
@@ -841,7 +857,7 @@ $("filters").addEventListener("click",e=>{
 $("filters").addEventListener("change",e=>{
   const x=e.target;
   if(x.id==="f-per"){F.per=x.value;if(F.per==="mes"&&!F.mes)F.mes=ANOS[0]+"-01";}
-  else if(x.id==="f-mes")F.mes=x.value;else if(x.id==="f-de")F.de=x.value;else if(x.id==="f-ate")F.ate=x.value;else if(x.id==="f-at")F.ativo=x.value;else return;
+  else if(x.id==="f-mes")F.mes=x.value;else if(x.id==="f-de")F.de=x.value;else if(x.id==="f-ate")F.ate=x.value;else if(x.id==="f-at"){if(x.value==="__outro"){atNovo(x,v=>{if(v)F.ativo=v;saveF();renderAll();});return;}F.ativo=x.value;}else return;
   saveF();renderAll();
 });
 
@@ -879,7 +895,7 @@ function rowHTML(o){if(isQ())return rowOrig(o);
   const th=(o.f1||[])[0]||(o.f2||[])[0];
   return `<button class="row ${t?"ty"+t.n:""}" data-open="${o.id}">
     ${th?`<img class="th" src="${blob(th.id)}" alt="" loading="lazy">`:`<span class="th"></span>`}
-    <span class="rd"><b>${o.data?fd(o.data):"sem data"}</b><span>${o.dir?(o.dir==="c"?"compra":"venda"):""}</span></span>
+    <span class="rd"><b>${o.data?fd(o.data):"sem data"}</b><span><em class="at-tag">${esc(o.ativo||"WIN")}</em> ${o.dir?(o.dir==="c"?"compra":"venda"):""}</span></span>
     <span class="rx"><span class="tag tg" data-keep>${t?esc(t.nome)+(o.sub&&SUBN[o.sub]?" · "+SUBN[o.sub]:"")+(o.desl?" · "+(o.desl==="falhou"?"Falhou":"Deslocou"):""):"sem classificação"}</span><p data-keep>${esc((o.ctx||"").slice(0,120))||"Sem contexto escrito"}</p></span>
     <span class="tf">${o.tf?`${o.tf}${TFM[o.tf]&&TFM[o.tf].ref?` <em>→ ${TFM[o.tf].ref}</em>`:""}`:`<em>sem tempo</em>`}</span>
     <span class="ops" title="Estruturas com e sem oportunidade"><span class="y">✓ ${y}</span><span class="n">✕ ${n}</span></span>
@@ -919,7 +935,12 @@ function galHTML(slot,fotos,label,small){
     ${up?`<div class="addph">enviando ${up}…</div>`:""}
     ${assets?`<button class="addph" data-gup="${slot}"><span><b>+</b>${label}<br><small>vários de uma vez, arraste ou cole com Ctrl+V</small></span></button>`:`<div class="addph"><span>Os prints ficam disponíveis com o painel aberto no Claude, na sua conta.</span></div>`}</div>`;
 }
-function renderFicha(){if(isQ()){renderFichaOrig();return;}
+function atFicha(){const o=OTS[sel];const h=document.getElementById("dr-h");if(!o||!h||o.virt)return;const a=h.querySelector(".acts");if(!a||h.querySelector("#o-at"))return;
+  if(o.ativo&&!atList().includes(o.ativo))ATX.push(o.ativo);a.insertAdjacentHTML("afterbegin",`<label class="ca-w"><span>Ativo</span>${atSel("o-at",o.ativo||"WIN")}</label>`);}
+document.addEventListener("change",e=>{const x=e.target;if(x.id!=="o-at")return;const o=OTS[sel];if(!o)return;
+  const set=v=>{if(v){o.ativo=v;o.upd=Date.now();saveOT(o.id,0);}renderAll(true);renderFicha();};
+  if(x.value==="__outro"){atNovo(x,set);return;}set(x.value);});
+function renderFicha(){setTimeout(atFicha,0);if(isQ()){renderFichaOrig();return;}
   const o=OTS[sel];if(!o){fechar();return;}
   const t=TYM[o.tipo],tf=TFM[o.tf],dp=deslPts(o),es=o.est||[],sumE=es.reduce((s,x)=>s+(num(x.pts)||0),0),ck=checklist(o);
   $("dr-h").innerHTML=`<h2>${o.data?"OT de "+fd(o.data):"Nova OT"}${o.tf?" · "+o.tf:""}</h2>
@@ -1043,7 +1064,7 @@ $("file").addEventListener("change",e=>{const fs=[...e.target.files];e.target.va
 let C={files:[],tf:"",tipo:"",sub:"",ctx:"",pts:"",data:"",candle:""};
 function cmpAdd(fs){if(usesCards()){oAdd(fs);return;}fs=(fs||[]).filter(f=>f&&f.size>0&&(/^image\//.test(f.type)||!f.type));if(!fs.length){toast("Escolha arquivos de imagem.");return;}
   if(CFG[MODO].um){C.files.forEach(x=>URL.revokeObjectURL(x.url));C.files=[];fs=fs.slice(0,1);}fs.forEach(f=>C.files.push({f,url:URL.createObjectURL(f)}));renderCmp();}
-function renderCmp(){if(!usesCards()&&$("og-clr"))$("og-clr").remove();if(usesCards()){renderCmpOrig();return;}
+function renderCmp(){setTimeout(renderCA,0);if(!usesCards()&&$("og-clr"))$("og-clr").remove();if(usesCards()){renderCmpOrig();return;}
   const opt=(v,l,c)=>`<option value="${esc(v)}" ${v===c?"selected":""}>${esc(l)}</option>`;
   $("cmp").innerHTML=`<div class="cmp-grid">
     <div class="shot ${C.files.length?"has":""}" ${C.files.length?"":`data-cpick role="button" tabindex="0" aria-label="Escolher o print da tela"`} data-cdrop>${C.files.length
@@ -1081,7 +1102,7 @@ $("cmp").addEventListener("drop",e=>{const z=e.target.closest("[data-cdrop]");if
 async function cmpSave(abrirDepois){
   if(!C.files.length&&!C.tf&&!C.tipo&&!C.ctx.trim()&&!C.pts.trim()){toast("Preencha pelo menos o print, o tempo ou o tipo da OT.");return;}
   if(C.files.length&&!assets){toast("Os prints só podem ser enviados com o painel aberto no Claude, entrando na sua conta.");return;}
-  const o=novaOT();Object.assign(o,{tf:C.tf,tipo:C.tipo,sub:C.sub,ctx:C.ctx,pts:C.pts,data:C.data,candle:(C.candle||"").trim(),ativo:"WIN"});
+  const o=novaOT();Object.assign(o,{tf:C.tf,tipo:C.tipo,sub:C.sub,ctx:C.ctx,pts:C.pts,data:C.data,candle:(C.candle||"").trim(),ativo:CA});
   OTS[o.id]=o;saveOT(o.id,0);
   const files=C.files.map(x=>x.f),urls=C.files.map(x=>x.url);
   // mantém tempo, data e ativo para agilizar a próxima OT da varredura
@@ -1339,7 +1360,7 @@ async function oSave(i){
   const lote=MODO==="lote"||MODO==="ot"||MODO==="opb"||MODO==="orig";
   // na OT, a pontuação da ficha é a soma das pernadas do resultado escolhido
   const ptsOT=somaPern(c);
-  const campos={data:lote?c.data:CD.data,tf:lote?c.tf:CD.tf,tipo:c.tipo,sub:c.sub||"",teste:c.teste,resp:c.resp,falha:c.falha,alvos:c.alvos,pavio:c.pavio,nivel:c.nivel,pts:MODO==="ot"?ptsOT:c.pts,ctx:c.ctx,desl:c.desl,p1:c.p1,p2:c.p2,p3:c.p3,ativo:"WIN"};
+  const campos={data:lote?c.data:CD.data,tf:lote?c.tf:CD.tf,tipo:c.tipo,sub:c.sub||"",teste:c.teste,resp:c.resp,falha:c.falha,alvos:c.alvos,pavio:c.pavio,nivel:c.nivel,pts:MODO==="ot"?ptsOT:c.pts,ctx:c.ctx,desl:c.desl,p1:c.p1,p2:c.p2,p3:c.p3,ativo:(c.sid&&OTS[c.sid]&&OTS[c.sid].ativo)||CA};
   // ficha já salva: corrige a mesma, sem criar outra
   const ja=c.sid&&OTS[c.sid];
   const o=ja||novaOT();Object.assign(o,campos);o.upd=Date.now();
@@ -1373,7 +1394,7 @@ function rowOrig(o){const t=TYM[o.tipo],th=(o.f1||[])[0];
   const res=(MODO==="lote"?["teste","falha","pavio","nivel"]:["teste","resp","falha","alvos"]).map(k=>o[k]&&OLBLS[MODO][k+"|"+o[k]]).filter(Boolean);
   if(num(o.pts)!=null)res.push(fmtP(num(o.pts))+" pts");
   return `<button class="row orow ${t?"ty"+t.n:""}" data-open="${o.id}">${th?`<img class="th" src="${blob(th.id)}" alt="" loading="lazy">`:`<span class="th"></span>`}
-    <span class="rd"><b>${o.data?fd(o.data):"sem data"}</b><span>${o.tf||"sem tempo"}</span></span>
+    <span class="rd"><b>${o.data?fd(o.data):"sem data"}</b><span><em class="at-tag">${esc(o.ativo||"WIN")}</em> ${o.tf||"sem tempo"}</span></span>
     <span class="rx"><span class="tag tg" data-keep>${t?t.nome:"sem tipo"}</span></span>
     <span class="ores" data-keep>${res.length?res.map(r=>`<i>${r}</i>`).join(""):"<i>sem opções marcadas</i>"}</span></button>`;}
 function renderFichaOrig(){
