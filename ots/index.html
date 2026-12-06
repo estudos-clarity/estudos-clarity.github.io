@@ -662,6 +662,13 @@ body[data-modo="lote"] .toprow,body[data-modo="orig"] .toprow{grid-template-colu
 }.ca-w{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .at-sel{font-size:.95rem;padding:5px 9px;letter-spacing:0;text-transform:none}
 .at-tag{font-style:normal;font-size:.8rem;font-weight:600;letter-spacing:.06em;color:var(--gold);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+/* página inicial do painel: só carregar; filtros, meses e pontos ficam em "Ver meus resultados" */
+body:not(.resv) #filters>.fgrp,body:not(.resv) #filters>[data-fclear],body:not(.resv) .toprow{display:none!important}
+body.resv #carregar{display:none!important}
+.rv-bar{display:flex;gap:10px;align-items:center}
+body:not(.resv) .rv-bar{margin-right:auto}
+.btn.res-v{border-color:var(--gold);color:var(--gold);letter-spacing:.06em}
+.btn.res-v:hover{background:var(--gold);color:#140f0d}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -844,11 +851,11 @@ function renderFiltros(){
       ${F.per==="custom"?`<input type="date" id="f-de" class="fsel dt" value="${F.de}" aria-label="De"><span style="color:var(--muted);font-size:12px">até</span><input type="date" id="f-ate" class="fsel dt" value="${F.ate}" aria-label="Até">`:""}</div>
     <div class="fgrp"><label for="f-at">Ativo</label>${atSel("f-at",F.ativo,true)}</div>
     ${(F.tf!=="all"||F.tipo!=="all"||F.per!=="tudo"||F.ativo!=="all")?`<button class="btn ghost sm" data-fclear>Limpar filtros</button>`:""}
-    <div class="modo" role="group" aria-label="O que você está estudando"><button data-modo="ot" class="${MODO==="ot"?"on":""}" aria-pressed="${MODO==="ot"}" data-keep>OT</button><button data-modo="opb" class="${MODO==="opb"?"on":""}" aria-pressed="${MODO==="opb"}" data-keep>OPB</button><button data-modo="orig" class="${MODO==="orig"?"on":""}" aria-pressed="${MODO==="orig"}" data-keep>ORIGENS</button><button data-modo="lote" class="${MODO==="lote"?"on":""}" aria-pressed="${MODO==="lote"}" data-keep>REV. LOTES</button></div><span class="totp" id="tot" title="Soma de todas as OTs registradas, desde o começo"></span>`;
+    <span class="rv-bar">${document.body.classList.contains("resv")?`<button class="btn" data-resv>← Voltar para carregar</button><button class="btn" data-lopen2>Ver minhas OTs</button>`:`<button class="btn res-v" data-resv>Ver meus resultados de OTs</button>`}</span><div class="modo" role="group" aria-label="O que você está estudando"><button data-modo="ot" class="${MODO==="ot"?"on":""}" aria-pressed="${MODO==="ot"}" data-keep>OT</button><button data-modo="opb" class="${MODO==="opb"?"on":""}" aria-pressed="${MODO==="opb"}" data-keep>OPB</button><button data-modo="orig" class="${MODO==="orig"?"on":""}" aria-pressed="${MODO==="orig"}" data-keep>ORIGENS</button><button data-modo="lote" class="${MODO==="lote"?"on":""}" aria-pressed="${MODO==="lote"}" data-keep>REV. LOTES</button></div><span class="totp" id="tot" title="Soma de todas as OTs registradas, desde o começo"></span>`;
   $("f-per").value=F.per;if($("f-mes"))$("f-mes").value=F.mes;
 }
 $("filters").addEventListener("click",e=>{
-  const md=e.target.closest("[data-modo]");if(md){setModo(md.dataset.modo);return;}
+  if(e.target.closest("[data-resv]")){document.body.classList.toggle("resv");renderAll(true);window.scrollTo({top:0});return;}if(e.target.closest("[data-lopen2]")){abreLista();return;}const md=e.target.closest("[data-modo]");if(md){setModo(md.dataset.modo);return;}
   const t=e.target.closest("[data-ftf]");if(t){F.tf=t.dataset.ftf;saveF();renderAll();return;}
   const y=e.target.closest("[data-fty]");if(y){F.tipo=y.dataset.fty;F.sub="all";saveF();renderAll();return;}
   const sb=e.target.closest("[data-fsub]");if(sb){F.sub=F.sub===sb.dataset.fsub?"all":sb.dataset.fsub;saveF();renderAll();return;}
