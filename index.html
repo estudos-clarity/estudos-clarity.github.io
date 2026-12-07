@@ -980,7 +980,7 @@ body{font-size:15px;font-weight:400}
 .dos-on span{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
 .dos-3 .dos-ul li{font-size:17px}
 @media (max-width:1100px){.dos-3{grid-template-columns:1fr}}
-.dos-tk td:first-child{width:30%}.dos-tk td:nth-child(2){width:auto;color:var(--fg)}.dos-te td:first-child{width:45%;color:#f08a84;font-weight:500}.dos-te td:nth-child(2){width:auto;color:var(--fg)}.dos-te th:first-child{color:#f08a84}.dos-te th:nth-child(2){color:#6fd3c6}</style>
+.dos-tk td:first-child{width:30%}.dos-tk td:nth-child(2){width:auto;color:var(--fg)}.dos-te td:first-child{width:45%;color:#f08a84;font-weight:500}.dos-te td:nth-child(2){width:auto;color:var(--fg)}.dos-te th:first-child{color:#f08a84}.dos-te th:nth-child(2){color:#6fd3c6}.dos-tr td:first-child{width:18%}.dos-tr td:nth-child(2),.dos-tr td:nth-child(3){width:41%;color:var(--fg)}.dos-tt td:first-child{width:20%}.dos-tt td:nth-child(2){width:38%;color:var(--fg)}</style>
 
 <div class="wrap">
   <header class="capa-top"><img src="topo-clarity.png" alt="Clarity School" width="1817" height="151"></header>
@@ -2342,6 +2342,123 @@ const DOSR={OT:{k:"OT · Origem de Trava",t:"Erros comuns na leitura da OT",h:`
 <tr><td>Misturar várias OTs na mesma leitura</td><td>Limpar o que ficou para trás e trabalhar <b>uma OT de cada vez</b>.</td></tr>
 </tbody></table></div></section>`}};
 
+// Dossiê da RE (preenchido na hora de mostrar, quando todos os objetos do dossiê já existem) + aba Mapeamento
+const DOSP={},DOSU={};
+function dosRE(){if(DOS.RE)return;const k="RE · Reversão Estrutural";
+DOSU.RE={k,t:"Resumo",h:`
+<section class="dos-def"><h3>Em uma frase</h3><p>A RE é a <b>eliminação da OPB</b>: depois que a OPB sai da correção de 100% e desloca, o <b>primeiro candle que fecha de volta dentro</b> da correção é a RE, e o poder troca de mão.</p></section>
+<section><h3>O essencial</h3><ul class="dos-ul">
+<li><b>O que marcar:</b> as duas extremidades da correção de 100%, o fechamento da OPB e o fechamento da RE (ou a abertura, quando ela vem em gap).</li>
+<li><b>A regra que separa RE de OT:</b> o que fecha contra a OPB <b>antes</b> de ela deslocar é OT; RE é a volta para dentro <b>depois</b> que a OPB saiu e deslocou.</li>
+<li><b>Quando ela falha:</b> não desloca e fecha de novo fora da zona. RE que só encosta na extremidade <b>não se opera</b>.</li>
+</ul></section>`};
+DOS.RE={k,t:"O que é a RE",h:`
+<section class="dos-def"><h3>Definição</h3><p>A <b>RE (Reversão Estrutural)</b> é a <b>eliminação da OPB</b>: o mercado elimina a OPB e mostra que a estrutura anterior perdeu a força e que uma nova intenção começou. A OPB é a guardiã da estrutura: quebrou a OPB, <b>quem estava vendido começa a comprar</b>, e vice-versa.</p></section>
+<section><h3>O que define a RE</h3><ul class="dos-ul">
+<li><b>É o retorno à zona de flutuação:</b> a OPB saiu da correção de 100%, e a RE é o preço <b>voltando para dentro</b> dela.</li>
+<li><b>Vale para todas as origens, mas a principal é a OPB,</b> porque é ela que forma a maior estrutura do mercado. Toda eliminação de origem é uma <b>troca de mão</b>: onde eu vendia, passo a comprar.</li>
+<li><b>Tem de ser mais forte do que a OPB,</b> porque precisa eliminar a força dela. Por isso a RE costuma ir direto, <b>em rali ou em colapso</b>.</li>
+<li><b>A RE de falha é melhor ainda</b> (a OPB falha justo no teste que daria a continuidade), mas nem toda RE vem de uma falha: a RE de <b>maior força</b> é a que desarma uma OPB que montou estrutura, que teve investimento.</li>
+<li><b>A cabeça da RE é uma futura OPB:</b> o fechamento que reverteu vira o <b>novo ponto de controle</b>.</li>
+<li><b>A RE é a inimiga da OPB:</b> uma briga contra a outra, a guerra do mercado.</li>
+</ul></section>
+<section class="dos-c no"><b>Atenção: RE ou OT?</b><p>A RE é quando o preço fecha dentro da correção de 100% <b>depois</b> de ter feito a OPB. Fechar contra a OPB antes disso é <b>OT, não RE</b>. Se a OPB nem deslocou, nem fez estrutura, o que fecha contra ela é OT.</p></section>`};
+
+DOSA.RE={k,t:"Anatomia da RE",h:`
+<section class="dos-def"><h3>Os seis passos</h3><p>A RE é o fim de uma sequência de <b>seis passos</b>, e cada passo tem um preço marcado. Abaixo, a RE de venda; na de compra é tudo espelhado.</p></section>
+<section><h3>A RE de venda em seis passos</h3><div class="dos-svg"><svg viewBox="0 0 640 220" role="img" aria-label="Desenho esquemático da RE de venda: correção de 100%, OPB fechando acima da zona, deslocamento, RE fechando de volta dentro da zona, teste e aceite">
+<rect x="60" y="110" width="410" height="60" fill="rgba(224,180,110,.07)"/>
+<text x="66" y="188" fill="#a39483" font-size="12">zona da correção de 100%</text>
+<g stroke-width="1.6">
+<line x1="75" x2="75" y1="108" y2="134" stroke="#e0605a"/><rect x="67" y="112" width="16" height="18" fill="#e0605a"/>
+<line x1="97" x2="97" y1="124" y2="152" stroke="#e0605a"/><rect x="89" y="128" width="16" height="20" fill="#e0605a"/>
+<line x1="119" x2="119" y1="142" y2="172" stroke="#e0605a"/><rect x="111" y="146" width="16" height="22" fill="#e0605a"/>
+<line x1="141" x2="141" y1="146" y2="174" stroke="#3fb6a8"/><rect x="133" y="152" width="16" height="16" fill="#3fb6a8"/>
+<line x1="163" x2="163" y1="124" y2="156" stroke="#3fb6a8"/><rect x="155" y="128" width="16" height="24" fill="#3fb6a8"/>
+<line x1="185" x2="185" y1="90" y2="132" stroke="#3fb6a8"/><rect x="177" y="96" width="16" height="32" fill="#3fb6a8"/><rect x="171" y="90" width="28" height="44" fill="none" stroke="#e0b46e" stroke-width="2" rx="3"/>
+<line x1="207" x2="207" y1="74" y2="100" stroke="#3fb6a8"/><rect x="199" y="80" width="16" height="18" fill="#3fb6a8"/>
+<line x1="229" x2="229" y1="78" y2="94" stroke="#e0605a"/><rect x="221" y="82" width="16" height="8" fill="#e0605a"/>
+<line x1="251" x2="251" y1="64" y2="92" stroke="#3fb6a8"/><rect x="243" y="70" width="16" height="18" fill="#3fb6a8"/>
+<line x1="273" x2="273" y1="66" y2="122" stroke="#e0605a"/><rect x="265" y="72" width="16" height="46" fill="#e0605a"/><rect x="259" y="66" width="28" height="56" fill="none" stroke="#e0b46e" stroke-width="2" rx="3"/>
+<line x1="295" x2="295" y1="116" y2="144" stroke="#e0605a"/><rect x="287" y="118" width="16" height="22" fill="#e0605a"/>
+<line x1="317" x2="317" y1="120" y2="146" stroke="#3fb6a8"/><rect x="309" y="128" width="16" height="12" fill="#3fb6a8"/>
+<line x1="339" x2="339" y1="126" y2="154" stroke="#e0605a"/><rect x="331" y="130" width="16" height="20" fill="#e0605a"/>
+<line x1="361" x2="361" y1="146" y2="170" stroke="#e0605a"/><rect x="353" y="150" width="16" height="16" fill="#e0605a"/>
+</g>
+<line x1="185" x2="470" y1="96" y2="96" stroke="#3fb6a8" stroke-dasharray="6 5" stroke-width="1.5"/><text x="478" y="100" fill="#6fd3c6" font-size="13">OPB (fechamento)</text>
+<line x1="60" x2="470" y1="110" y2="110" stroke="#e0b46e" stroke-width="1.5"/><text x="478" y="116" fill="#e0b46e" font-size="13">extremidade da C100%</text>
+<line x1="273" x2="470" y1="118" y2="118" stroke="#f08a84" stroke-dasharray="6 5" stroke-width="1.5"/><text x="478" y="133" fill="#f08a84" font-size="13">RE (fechamento)</text>
+<line x1="60" x2="470" y1="170" y2="170" stroke="#e0b46e" stroke-dasharray="2 4" stroke-width="1.5"/><text x="478" y="174" fill="#e0b46e" font-size="13">extremidade</text>
+<g font-size="13" font-weight="700" text-anchor="middle"><circle cx="97" cy="96" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="97" y="101" fill="#e0b46e">1</text>
+<circle cx="185" cy="72" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="185" y="77" fill="#e0b46e">2</text>
+<circle cx="229" cy="56" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="229" y="61" fill="#e0b46e">3</text>
+<circle cx="273" cy="48" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="273" y="53" fill="#e0b46e">4</text>
+<circle cx="328" cy="190" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="328" y="195" fill="#e0b46e">5</text></g>
+</svg>
+<div class="dos-leg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span><i>1</i><b>Correção de 100%</b>a zona entre as extremidades</span><span><i>2</i><b>OPB</b>fecha fora da zona</span><span><i>3</i><b>Deslocamento</b>fecha além da OPB</span><span><i>4</i><b>RE</b>fecha de volta dentro</span><span><i>5</i><b>Confirmação</b>desloca, testa e dá o aceite</span><span><i>6</i><b>Falha</b>não desloca e sai de novo</span></div></div>
+<p class="dos-nt">Desenho esquemático da RE de venda; os preços são só de exemplo. Na RE de compra é tudo espelhado.</p></section>
+<section><h3>Passo a passo</h3><ol class="dos-st">
+<li><i>1</i><div><b>Correção de 100%.</b> A oferta consome toda a demanda (ou o contrário): a zona fica entre as duas extremidades, a abertura do movimento consumido e a do que consumiu.</div></li>
+<li><i>2</i><div><b>OPB.</b> O candle que fecha fora da zona, além da última abertura do movimento contrário. O pedaço da OPB além da extremidade é a <b>divergência</b>.</div></li>
+<li><i>3</i><div><b>Deslocamento.</b> Um candle fecha além do fechamento da OPB. De preferência maior do que a divergência e sem indecisão.</div></li>
+<li><i>4</i><div><b>RE.</b> O primeiro candle que <b>fecha de volta dentro</b> da correção de 100%, ou que abre dentro dela em gap.</div></li>
+<li><i>5</i><div><b>Confirmação.</b> A RE desloca, testa e dá o aceite (perde a mínima do candle do teste, na venda). <b>A entrada é no aceite.</b></div></li>
+<li><i>6</i><div><b>Falha.</b> Se a RE não desloca e fecha de novo fora da zona, ela falhou.</div></li>
+</ol></section>`};
+
+DOSM.RE={k,t:"Como marcar a RE",h:`
+<section class="dos-def"><h3>Em cima da estrutura</h3><p>A RE se marca <b>em cima da estrutura</b>: sem a correção de 100% e a OPB marcadas, não há RE para ver. Marque na ordem abaixo, com o <b>rótulo</b> do que cada linha é.</p></section>
+<section><h3>A ordem da marcação</h3><ol class="dos-st">
+<li><i>1</i><div><b>Marque a correção de 100% e as duas extremidades.</b> Só corpo: abertura e fechamento. O pavio só entra quando a trava é um doji.</div></li>
+<li><i>2</i><div><b>Marque a OPB no fechamento dela.</b> É o candle que fecha além da última abertura do movimento contrário. A <b>tentativa de OPB</b> também se marca, porque fica em observação.</div></li>
+<li><i>3</i><div><b>Espere ela deslocar.</b> O que fecha contra a OPB antes do deslocamento é OT, a divergência, e ainda não desarmou nada.</div></li>
+<li><i>4</i><div><b>Marque a RE no fechamento do candle que volta para dentro.</b> Olhe com atenção o <b>primeiro candle que fecha dentro</b> da zona. Uma abertura em gap dentro da zona vale como fechamento, desde que abra além da divergência.</div></li>
+<li><i>5</i><div><b>Não confunda RE com teste.</b> Cuidado para não invadir a extremidade: se o preço só está testando, você pode cair. Fechamento que só encosta pede confirmação.</div></li>
+<li><i>6</i><div><b>A RE é móvel enquanto o preço vai entrando:</b> vale o fechamento que consegue dar o aceite.</div></li>
+</ol></section>
+<section><h3>OT da OPB ou RE?</h3><div class="dos-tw"><table class="dos-tb dos-tr"><thead><tr><th></th><th>OT da OPB</th><th>RE</th></tr></thead><tbody>
+<tr><td>Quando acontece</td><td>fecha contra a OPB <b>antes</b> de ela deslocar</td><td>fecha dentro da correção <b>depois</b> que a OPB deslocou</td></tr>
+<tr><td>Onde fecha</td><td>entre o fechamento da OPB e a extremidade, ou só encostando nela</td><td><b>além da extremidade</b>, dentro da zona</td></tr>
+<tr><td>O que ela diz</td><td>a OPB ainda não estruturou; pode estar só testando</td><td>a estrutura foi desarmada: <b>quem estava comprado passa a vender</b></td></tr>
+</tbody></table></div></section>`};
+
+DOST.RE={k,t:"Os tipos de RE",h:`
+<section class="dos-def"><h3>O que muda é o que ela desarma</h3><p>Toda RE é a mesma volta para dentro da correção. O que muda é <b>o que ela está desarmando</b>, e isso diz a força.</p></section>
+<section><h3>Os tipos</h3><div class="dos-tw"><table class="dos-tb dos-tt"><thead><tr><th>Tipo</th><th>Como é</th><th>O que esperar</th></tr></thead><tbody>
+<tr><td>RE de falha</td><td>a OPB falha justo no teste que daria a continuidade</td><td>é <b>melhor ainda</b></td></tr>
+<tr><td>RE estrutural</td><td>desarma uma OPB que deslocou e montou estrutura, com investimento</td><td>a de <b>maior força</b></td></tr>
+<tr><td>RE por abertura</td><td>o dia abre dentro da correção, em gap</td><td>abrir ali é o mesmo que fechar; se a própria abertura não tem continuidade, <b>falhou e busca a OPB</b></td></tr>
+<tr><td>RE de força</td><td>um candle volta para dentro com muito mais força do que a OPB teve</td><td>vai <b>em rali ou em colapso</b>; às vezes nem espera o teste</td></tr>
+<tr><td>RE em tendência</td><td>na alta, o preço elimina o último fundo (a OPB); na baixa, o último topo</td><td>a tendência <b>troca de mão</b></td></tr>
+<tr><td>RE de outras origens</td><td>o mesmo vale para OT, O2P e reversões</td><td>sempre se troca de mão; a principal continua sendo a <b>OPB</b></td></tr>
+<tr><td>RE dentro de outra estrutura</td><td>uma RE com uma OPB pequena dentro de uma OPB maior</td><td>venda (ou compra) <b>certa</b>, porque as duas apontam para o mesmo lado</td></tr>
+<tr><td>RE sem força</td><td>fecha só encostando na extremidade e não desloca</td><td>era <b>teste</b>: falha e volta na OPB</td></tr>
+<tr><td>RE que falha</td><td>volta para dentro, mas não desloca nem confirma</td><td>com OPB e RE falhando, prepare-se para <b>lateralização</b></td></tr>
+</tbody></table></div></section>`};
+
+DOSE.RE={k,t:"Confirmação, entrada e stop",h:`
+<section class="dos-def"><h3>Só depois de confirmada</h3><p>A RE se opera <b>depois de confirmada</b>: fecha, desloca, testa e dá o aceite, e a entrada é <b>no aceite</b>. A RE tem que ter o back: na compra, não se compra na máxima do primeiro candle que fechou dentro, só <b>depois do teste</b>.</p></section>
+<section><h3>Da confirmação ao stop</h3><ul class="dos-ul">
+<li><b>Deslocamento.</b> Mais uma barra além do fechamento da RE. Mesmo que sejam poucos pontos (50, por exemplo), é uma barra a mais no tempo de entrada.</li>
+<li><b>Teste e aceite.</b> O teste volta na RE, na extremidade ou na OPB. O aceite é o candle que <b>supera a máxima do teste</b> (na compra) ou <b>perde a mínima</b> (na venda).</li>
+<li><b>Quando não precisa esperar.</b> A RE de força já vai direto: muitas vezes já se compra no fechamento. E quando a OPB já foi testada com <b>dupla falha</b>, a continuidade já é o aceite.</li>
+<li><b>Tempo da entrada.</b> A RE do diário ou do H4 se opera na compra que o <b>15 ou o 5 minutos</b> dão, indo para o 5. Uma opção é esperar a quebra do micro para o stop ficar mais barato.</li>
+<li><b>Stop.</b> Na <b>mínima (ou máxima) do candle que deu o aceite</b>.</li>
+<li><b>RE contra a sua posição.</b> Se você está posicionado no sentido da OPB e fecha uma RE, <b>você sai</b>.</li>
+</ul></section>`};
+
+DOSP.RE={k,t:"Mapeamento por tempo gráfico",h:`
+<section class="dos-def"><h3>Marcações de estrutura</h3><p>As marcações passam a ser <b>de estrutura</b>: ninguém marca mais fechamento e abertura soltos, nem máxima e mínima. Em cada tempo gráfico marca-se só o que faz parte da estrutura, com o <b>rótulo</b> do que a linha é (por exemplo, "final de correção de 100%" ou "final de zona").</p></section>
+<section><h3>O que marcar em cada tempo</h3><div class="dos-tw"><table class="dos-tb dos-tt"><thead><tr><th>Tempo</th><th>O que marcar</th><th>O que esperar</th></tr></thead><tbody>
+<tr><td>Mês</td><td>as extremidades da correção de 100%; a OPB só quando o mês fechar</td><td>se falhar a continuidade, a zona que ele vai trabalhar</td></tr>
+<tr><td>Semana</td><td>as extremidades da correção vistas pelo semanal e a OPB da semana</td><td>abrir do outro lado já é tentar desativar; se não conseguir, busca a OPB</td></tr>
+<tr><td>Dia</td><td>a OPB, a correção de 100% (fica marcada mesmo depois da saída) e a RE que desarmou</td><td>voltando, primeiro busca a RE; com aceite, pode fechar o V</td></tr>
+<tr><td>H4</td><td>a OPB do H4, a primeira saída da zona</td><td>se testar, procurar no 15 uma origem para entrar; se falhar, o próximo ponto do H4</td></tr>
+<tr><td>H1 e 15 min</td><td>as origens que se formam: OT, O2P e a RE</td><td>deslocamento e teste no 5 minutos</td></tr>
+</tbody></table></div></section>
+<section class="dos-c"><b>Exercício para treinar o contexto</b><p>Cada hora do H1 é uma página em branco. Leia o sentimento da hora no <b>10 minutos</b>, veja se ela se resolve sozinha ou se precisa da hora anterior, e depois suba para o <b>H4 e o diário</b>.</p></section>`};
+}
+
 function orHTML(o,sec){orMigAll();
   if(orExv&&orExv.o===o&&orExv.sec===sec){const xg=orExv.g,vz=!isOwn&&!orList(xg).length;
     return `<div class="orxh"><button class="btn" data-orexx>← Voltar</button><div class="orxt"><small>EXEMPLOS</small>${esc((orExv.tit||"").trim()||"Exemplos")}</div></div>
@@ -2396,7 +2513,7 @@ $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const
   else if(armed&&armed.startsWith("orr")&&!x.closest("textarea")){armed=null;kHub();}});
 // Conceitos: primeiro os cards (Origens, Obrigações, Projeções, Meu caderno); o caderno antigo fica em "Meu caderno"
 const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"]];// "Meu caderno" (caderno antigo com os prints) fica guardado: os dados continuam salvos, só o card saiu (04/12, pedido dela). Para voltar: ["cad","Meu caderno","..."]
-const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção","Anatomia","Como marcar","Tipos","Outras origens","Breakout","Entradas","Falha","Erros comuns"];const KDOS={6:DOSA,7:DOSM,8:DOST,9:DOSO,10:DOSX,11:DOSE,12:DOSF,13:DOSR};const KHIDE=[3,4];// Aceite e Alvo saíram (04/12, pedido dela); Projeção continua com o índice 5
+const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção","Anatomia","Como marcar","Tipos","Outras origens","Breakout","Entradas","Falha","Erros comuns","Mapeamento","Resumo"];const KDOS={6:DOSA,7:DOSM,8:DOST,9:DOSO,10:DOSX,11:DOSE,12:DOSF,13:DOSR,14:DOSP,15:DOSU};const KHIDE=[3,4];// Aceite e Alvo saíram (04/12, pedido dela); Projeção continua com o índice 5
 let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}if(kNav==="cad")kNav="";
 function kGo(n){kNav=n||"";kSec=0;armed=null;orEd=false;orExv=null;try{localStorage.setItem("cs-knav",kNav);}catch(_){}renderConc(true);window.scrollTo({top:0});}
 function kHub(){
@@ -2405,7 +2522,7 @@ function kHub(){
   cad.hidden=a!=="cad";if(a==="cad"){hub.innerHTML="";return true;}
   if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc" data-kgo="${id}" title="${esc(d)}"><div class="kart">${hArt(id)}</div><b>${esc(n)}</b></button>`).join("")}</div>`+(isOwn?`<div class="orbar" style="justify-content:flex-start;margin-top:8px"><button class="btn sm ghost" data-kgo="cad">Abrir Meu caderno (guardado)</button></div>`:"");
   else if(a==="orig"&&!o)hub.innerHTML=`<div class="khg og">${KOR.map((n,i)=>`<button class="khc" data-kgo="orig:${n}" title="Origem ${n}"><div class="kart">${hArt("o"+i)}</div><b>${n}</b></button>`).join("")}</div>`;
-  else if(a==="orig"){    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${[0,6,7,8,9,10,11,12,13,1,2,3,4,5].map(i=>[KSEC[i],i]).map(([t,i])=>KHIDE.includes(i)||(KDOS[i]&&!KDOS[i][o])||([1,2,5].includes(i)&&DOS[o])?"":`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
+  else if(a==="orig"){    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${(dosRE(),[15,0,6,7,8,9,10,11,12,13,14,1,2,3,4,5]).map(i=>[KSEC[i],i]).map(([t,i])=>KHIDE.includes(i)||(KDOS[i]&&!KDOS[i][o])||([1,2,5].includes(i)&&DOS[o])?"":`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
       ${KDOS[kSec]&&KDOS[kSec][o]?dosBox(KDOS[kSec][o]):[0,1,2,5].includes(kSec)&&DOS[o]?dosHTML(o):ORL[o+"|"+kSec]?orHTML(o,kSec):`<div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.</div>`}</article>`;autosize&&document.querySelectorAll("#k-hub .orcm").forEach(autosize);}
   else hub.innerHTML=`<article class="kor"><h2>${esc(h?h[1]:a)}</h2><div class="korp"><b>Em breve</b>Esta parte vem a seguir.</div></article>`;
   return false;}
