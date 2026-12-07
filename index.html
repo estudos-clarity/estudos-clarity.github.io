@@ -923,7 +923,64 @@ body{font-size:15px;font-weight:400}
 .capa-top img{border-radius:6px;border-color:var(--line)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .apg{background:radial-gradient(520px 140px at 96% -40%,var(--et),transparent 70%),var(--panel)}}
 :root[data-theme="light"] .apg{background:radial-gradient(520px 140px at 96% -40%,var(--et),transparent 70%),var(--panel)}#v-treino.simdrop{outline:2px dashed #4a8fd8;outline-offset:-6px}#v-treino.simdrop::after{content:"Solte aqui os arquivos";position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(14,14,14,.92);border:1px solid #4a8fd8;color:#cfe3fa;padding:14px 22px;border-radius:10px;font-size:15px;z-index:50;pointer-events:none}
-</style>
+
+/* Dossiê das origens */
+.dos{display:grid;gap:16px}
+.ortx.dos-hd{padding:16px 24px 18px;text-align:center}
+.dos-hd small{position:relative;z-index:1;display:block;font-family:var(--f-body);font-size:12px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:#4a3115}
+.dos-hd h2{position:relative;z-index:1;margin:2px 0 0;font-family:"Cinzel",var(--f-display);font-size:30px;font-weight:700;letter-spacing:.04em;color:#140c04}
+.dos-b{display:grid;gap:16px}
+.dos-b section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:grid;gap:10px;align-content:start;min-width:0}
+.dos-b h3{margin:0;font-family:"Cinzel",var(--f-display);font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.dos-b p{margin:0;font-size:18px;line-height:1.6;color:var(--fg)}
+.dos-b p b,.dos-b li b{color:#f1d58e;font-weight:600}
+.dos-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dos-def{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))!important;background:linear-gradient(135deg,rgba(224,180,110,.10),transparent 60%),var(--panel)!important}
+.dos-def p{font-size:21px}
+.dos-ch{display:flex;flex-wrap:wrap;gap:8px}
+.dos-ch span{border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:15px;color:var(--muted);background:var(--panel2)}
+.dos-ch span.on{border-color:var(--accent);color:#140c04;background:var(--accent);font-weight:600}
+.dos-c{border-left:4px solid var(--accent)!important}
+.dos-c>b{font-family:var(--f-display);font-size:23px;font-weight:700;color:var(--fg)}
+.dos-c.ok{border-left-color:#3fb6a8!important;background:linear-gradient(135deg,rgba(63,182,168,.10),transparent 60%),var(--panel)!important}
+.dos-c.ok>b{color:#6fd3c6}
+.dos-c.no{border-left-color:#e0605a!important;background:linear-gradient(135deg,rgba(224,96,90,.10),transparent 60%),var(--panel)!important}
+.dos-c.no>b{color:#f08a84}
+.dos-q{margin:4px 0 0;border-left:3px solid var(--accent);background:rgba(224,180,110,.08);border-radius:0 10px 10px 0;padding:14px 20px;font-family:var(--f-display);font-style:italic;font-size:24px;line-height:1.4;color:#f1e3c8}
+@media (max-width:900px){.dos-2{grid-template-columns:1fr}}
+.dos-svg{background:#0d0b09;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
+.dos-svg svg{display:block;width:100%;height:auto;max-height:340px}
+.dos-svg text{font-family:var(--f-body)}
+.dos-leg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.dos-leg span{display:grid;grid-template-columns:auto 1fr;column-gap:8px;font-size:13px;color:var(--muted);line-height:1.35}
+.dos-leg i,.dos-st i{font-style:normal;display:grid;place-items:center;border:1.5px solid var(--accent);color:var(--accent);border-radius:50%;font-weight:700}
+.dos-leg i{grid-row:span 2;width:24px;height:24px;font-size:12px}
+.dos-leg b{color:var(--fg);font-size:14px;font-weight:600}
+.dos-nt{font-size:15px!important;color:var(--muted)!important}
+.dos-st{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.dos-st li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;font-size:18px;line-height:1.55}
+.dos-st i{width:32px;height:32px;font-size:15px;margin-top:1px}
+.dos-st li>div>b:first-child{color:var(--accent)}
+.dos-ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dos-ul li{position:relative;padding-left:26px;font-size:18px;line-height:1.55}
+.dos-ul li::before{content:"◆";position:absolute;left:0;top:3px;color:var(--accent);font-size:13px}
+@media (max-width:900px){.dos-leg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dos-tw{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dos-tb{width:100%;border-collapse:collapse;font-size:17px;line-height:1.5}
+.dos-tb th{background:#1d150d;color:var(--accent);font-family:"Cinzel",var(--f-display);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+.dos-tb td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--fg)}
+.dos-tb tr:last-child td{border-bottom:0}
+.dos-tb tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.dos-tb td:first-child{font-weight:600;color:#f1e3c8;width:22%}
+.dos-tb td:nth-child(2){color:var(--muted);width:26%}
+.dos-tb td b{color:#f1d58e;font-weight:600}
+.dos-tf td,.dos-tf td:nth-child(2){width:50%;color:var(--fg);font-size:18px}
+.dos-to td:first-child{width:9%;color:var(--accent);font-family:"Cinzel",var(--f-display);font-weight:700}.dos-to td:nth-child(2){width:25%;color:#f1e3c8}.dos-to tr.on td{background:rgba(224,180,110,.10)}.dos-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dos-b p.dos-on{font-size:16px;color:var(--fg);background:rgba(224,180,110,.07);border-radius:8px;padding:8px 12px}
+.dos-on span{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.dos-3 .dos-ul li{font-size:17px}
+@media (max-width:1100px){.dos-3{grid-template-columns:1fr}}
+.dos-tk td:first-child{width:30%}.dos-tk td:nth-child(2){width:auto;color:var(--fg)}.dos-te td:first-child{width:45%;color:#f08a84;font-weight:500}.dos-te td:nth-child(2){width:auto;color:var(--fg)}.dos-te th:first-child{color:#f08a84}.dos-te th:nth-child(2){color:#6fd3c6}</style>
 
 <div class="wrap">
   <header class="capa-top"><img src="topo-clarity.png" alt="Clarity School" width="1817" height="151"></header>
@@ -2082,6 +2139,209 @@ function orCardHTML(g,c,i){if(!isOwn)return orCardRO(g,c,i);const del=armed==="o
 const orList=g=>{let a=orFix(g)?orCards(g).slice(0,3):orCards(g);if(isOwn&&!(orItem(g.split("|")[0])&&(orItem(g.split("|")[0]).cards||{})[g])&&KM.or&&Array.isArray(KM.or[g])){a=orCards(g,true);if(orFix(g))a=a.slice(0,3);setTimeout(()=>saveK(0),0);}return isOwn?a:a.filter(orHas);};
 const orGrp=g=>`<div class="orcs" data-org="${esc(g)}">${orList(g).map((c,i)=>orCardHTML(g,c,i)).join("")}</div>`;
 function orMigAll(){if(!isOwn||!KM.or)return;let ch=false;for(const g in KM.or){const o=g.split("|")[0];if(!Array.isArray(KM.or[g])||!KM.or[g].some(orHas))continue;const it=orItem(o,true);if(!it)continue;it.cards=it.cards||{};if(!Array.isArray(it.cards[g])){it.cards[g]=JSON.parse(JSON.stringify(KM.or[g]));ch=true;}}if(ch)setTimeout(()=>saveK(0),0);}
+// Dossiê de cada origem (aba Conceito): resumo em tópicos do material do curso, no lugar da caixa de texto e dos cards
+const DOS={OT:{k:"OT · Origem de Trava",t:"O que é a OT",h:`
+<section class="dos-def"><h3>Definição</h3><p>A <b>OT (Origem de Trava)</b> é o <b>primeiro candle que fecha contra um movimento fluido</b>, sem consumir a última barra desse movimento. É o primeiro sinal do interesse contrário: <b>a trava</b>.</p></section>
+<div class="dos-2">
+<section><h3>Lugar no método LMP</h3><p>É uma das <b>7 origens</b> do pilar Origem:</p><div class="dos-ch"><span class="on">OT</span><span>O2P</span><span>ORI</span><span>ORL</span><span>OC</span><span>OPB</span><span>RE</span></div><p>Os <b>5 pilares</b> do método:</p><div class="dos-ch"><span class="on">Origem</span><span>Estrutura</span><span>Liquidez</span><span>Aceitação do Capital</span><span>Obrigação</span></div></section>
+<section><h3>Primeiro vem o movimento</h3><p>Não existe origem sem um movimento antes. O mercado precisa <b>mostrar dinheiro</b>: barras inteiras da mesma cor, <b>sem nenhuma barra contra</b>. Sem movimento, não há origem nem negociação.</p><h3>No Mapa Supremo das Origens</h3><p>A OT faz o papel de <b>suporte ou resistência</b> do método: intenção estrutural, interesse latente.</p></section>
+</div>
+<section><h3>O que a trava pode fazer depois</h3><div class="dos-2">
+<section class="dos-c ok"><b>Desloca a favor da OT</b><p>O interesse contrário teve força e <b>trocou o poder</b>. Essa é a OT que entra no mapeamento.</p></section>
+<section class="dos-c no"><b>Desloca contra a OT</b><p>A trava não teve força para mudar o movimento e <b>fica fora do mapeamento</b>. Para operar essa falha, espere o processo de reversão completo. <b>Nunca entre pela falha.</b></p></section>
+</div></section>
+<section><h3>Por que a OT é o ponto de partida</h3><p>Toda OT abre um movimento novo e troca o poder: é dela que a leitura começa.</p><blockquote class="dos-q">"Quem marca o ponto é a OT. Quem fala a direção é o deslocamento."</blockquote></section>
+<div class="dos-2">
+<section class="dos-c"><b>Força da trava</b><p>Se a barra travada era muito forte (uma <b>ignição</b>), quem travou também tem força. Uma OT que vira <b>ORL</b> (reversão lenta) é mais forte ainda.</p></section>
+<section class="dos-c no"><b>Doji não é OT</b><p>Doji é indecisão, sem investimento: não deslocou, ficou na decisão.</p></section>
+</div>`}};
+function dosHTML(o){const d=DOS[o];return `<div class="dos"><div class="ortx dos-hd">${orVelas()}<small>${esc(d.k)}</small><h2>${esc(d.t)}</h2></div><div class="dos-b">${d.h}</div></div>`;}
+
+// Aba Anatomia (só onde houver conteúdo): os passos da origem, com desenho esquemático
+const DOSA={OT:{k:"OT · Origem de Trava",t:"Anatomia da OT, passo a passo",h:`
+<section class="dos-def"><h3>Os cinco passos</h3><p>A OT tem cinco passos: <b>movimento fluido, trava, deslocamento, retorno e aceite</b>. A entrada é sempre na <b>terceira pernada</b>.</p></section>
+<section><h3>A OT de compra em cinco passos</h3><div class="dos-svg"><svg viewBox="0 0 640 215" role="img" aria-label="Desenho esquemático da OT de compra: movimento de queda, trava, deslocamento, retorno à linha da OT e aceite rompendo a máxima">
+<g stroke-width="1.6">
+<line x1="40" x2="40" y1="30" y2="78" stroke="#e0605a"/><rect x="31" y="40" width="18" height="30" fill="#e0605a"/>
+<line x1="80" x2="80" y1="60" y2="108" stroke="#e0605a"/><rect x="71" y="68" width="18" height="32" fill="#e0605a"/>
+<line x1="120" x2="120" y1="90" y2="138" stroke="#e0605a"/><rect x="111" y="98" width="18" height="32" fill="#e0605a"/>
+<line x1="160" x2="160" y1="120" y2="168" stroke="#e0605a"/><rect x="151" y="128" width="18" height="32" fill="#e0605a"/>
+<line x1="200" x2="200" y1="134" y2="164" stroke="#3fb6a8"/><rect x="191" y="140" width="18" height="18" fill="#3fb6a8"/><rect x="185" y="134" width="30" height="30" fill="none" stroke="#e0b46e" stroke-width="2" rx="3"/>
+<line x1="240" x2="240" y1="106" y2="148" stroke="#3fb6a8"/><rect x="231" y="112" width="18" height="30" fill="#3fb6a8"/>
+<line x1="280" x2="280" y1="66" y2="118" stroke="#3fb6a8"/><rect x="271" y="80" width="18" height="34" fill="#3fb6a8"/>
+<line x1="320" x2="320" y1="78" y2="116" stroke="#e0605a"/><rect x="311" y="84" width="18" height="26" fill="#e0605a"/>
+<line x1="360" x2="360" y1="102" y2="141" stroke="#e0605a"/><rect x="351" y="108" width="18" height="28" fill="#e0605a"/>
+<line x1="400" x2="400" y1="90" y2="138" stroke="#3fb6a8"/><rect x="391" y="96" width="18" height="38" fill="#3fb6a8"/>
+</g>
+<line x1="186" x2="470" y1="140" y2="140" stroke="#e0b46e" stroke-dasharray="6 5" stroke-width="1.5"/><text x="478" y="144" fill="#e0b46e" font-size="13">linha da OT (fechamento)</text>
+<line x1="270" x2="470" y1="66" y2="66" stroke="#cfc0ae" stroke-dasharray="2 4" stroke-width="1.5"/><text x="478" y="70" fill="#cfc0ae" font-size="13">fim do deslocamento (no pavio)</text>
+<path d="M414 101 L462 93" stroke="#e0b46e" stroke-width="2.2"/><path d="M451 88 L464 93 L453 101" fill="none" stroke="#e0b46e" stroke-width="2.2"/><text x="478" y="102" fill="#e0b46e" font-size="13" font-weight="700">3ª pernada: entrada</text>
+<g font-size="13" font-weight="700" text-anchor="middle"><circle cx="100" cy="20" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="100" y="25" fill="#e0b46e">1</text>
+<circle cx="200" cy="186" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="200" y="191" fill="#e0b46e">2</text>
+<circle cx="260" cy="40" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="260" y="45" fill="#e0b46e">3</text>
+<circle cx="360" cy="166" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="360" y="171" fill="#e0b46e">4</text>
+<circle cx="400" cy="166" r="11" fill="#0d0b09" stroke="#e0b46e"/><text x="400" y="171" fill="#e0b46e">5</text></g>
+</svg>
+<div class="dos-leg"><span><i>1</i><b>Movimento fluido</b>barras da mesma cor</span><span><i>2</i><b>Trava (OT)</b>caixinha no corpo</span><span><i>3</i><b>Deslocamento</b>barra real a favor</span><span><i>4</i><b>Retorno</b>testa a linha da OT</span><span><i>5</i><b>Aceite</b>supera a máxima</span></div></div>
+<p class="dos-nt">Desenho da OT de compra. Na venda é o espelho: a trava é o primeiro candle de queda depois de um movimento fluido de alta.</p></section>
+<section><h3>Passo a passo</h3><ol class="dos-st">
+<li><i>1</i><div><b>Movimento fluido.</b> O preço anda num sentido só, com barras inteiras: é o dinheiro aplicado de um lado.</div></li>
+<li><i>2</i><div><b>Trava (a OT).</b> O primeiro candle fecha contra o movimento, sem consumir a última barra dele. Marque a caixinha no corpo; a linha principal é o <b>fechamento</b>.</div></li>
+<li><i>3</i><div><b>Deslocamento.</b> O preço anda a favor da OT com <b>barra real</b>: pelo menos uma barra inteira, nunca um doji. É o dinheiro aplicado, que dá todo o mapa.</div></li>
+<li><i>4</i><div><b>Retorno.</b> O preço volta na OT (ou na extremidade da correção, quando a OT é de correção de 100%). <b>Só agora</b> se marca o fim do deslocamento.</div></li>
+<li><i>5</i><div><b>Aceite.</b> Tocar não basta: o preço fecha além, desloca, faz o pullback e <b>supera a máxima</b> (ou a mínima). <b>A entrada vem aqui.</b></div></li>
+</ol></section>
+<div class="dos-2">
+<section class="dos-c"><b>Quando o deslocamento conta</b><p>Ele só é considerado depois que o preço <b>volta</b>, na extremidade ou na OT. Antes disso, vale o último ponto que o preço conseguiu alcançar.</p></section>
+<section class="dos-c no"><b>Tocou na OT não é compra</b><p>Voltar e tocar na OT não basta para comprar. O comprador precisa <b>dar o aceite de novo</b>.</p></section>
+</div>
+<section><h3>Cuidados</h3><ul class="dos-ul">
+<li><b>OT sem retorno:</b> enquanto o preço não volta, a OT é só uma linha no gráfico.</li>
+<li><b>Deslocamento com indecisão não conta:</b> tem que ser deslocamento de barra real.</li>
+<li><b>Só depois do movimento completo:</b> OT, deslocamento e volta na OT. Se o preço não volta na OT, não se faz nada.</li>
+</ul></section>`}};
+function dosBox(d){return `<div class="dos"><div class="ortx dos-hd">${orVelas()}<small>${esc(d.k)}</small><h2>${esc(d.t)}</h2></div><div class="dos-b">${d.h}</div></div>`;}
+
+// Aba Como marcar (só onde houver conteúdo)
+const DOSM={OT:{k:"OT · Origem de Trava",t:"Como marcar a OT",h:`
+<section class="dos-def"><h3>A caixinha</h3><p>A OT se marca como uma <b>caixinha no corpo</b> do candle, da abertura ao fechamento. A linha principal é o <b>fechamento</b>. O pavio só entra quando a trava é um doji.</p></section>
+<section><h3>O que marcar, onde e qual a regra</h3><div class="dos-tw"><table class="dos-tb"><thead><tr><th>O que marcar</th><th>Onde</th><th>Regra</th></tr></thead><tbody>
+<tr><td>Caixinha da OT</td><td>Abertura e fechamento do corpo</td><td>Dentro da caixinha é decisão: <b>não se atua dentro dela</b>.</td></tr>
+<tr><td>Linha da OT</td><td>Fechamento do candle da OT</td><td>É o ponto principal. No mapeamento das OTs, marca-se só ela.</td></tr>
+<tr><td>Trava em doji</td><td>Pavio (máxima ou mínima)</td><td>Doji é indecisão: não se compra nem vende pela caixinha dele. <b>Pavios iguais:</b> vale o pavio. <b>Corpinho com formato de origem:</b> vale o corpo.</td></tr>
+<tr><td>Deslocamento</td><td>Pavio: até onde o preço foi antes de voltar</td><td>É o <b>único</b> ponto marcado no pavio.</td></tr>
+<tr><td>Correção de 100% e extremidades</td><td>Abertura ou fechamento</td><td><b>Nunca no pavio.</b></td></tr>
+<tr><td>Gap</td><td>O gap conta como um candle</td><td>A correção fica no começo do gap.</td></tr>
+</tbody></table></div></section>
+<div class="dos-2">
+<section class="dos-c ok"><b>Pavio só no deslocamento</b><p>O deslocamento se marca <b>sempre no pavio</b>.</p></section>
+<section class="dos-c no"><b>Correção de 100%: nunca no pavio</b><p>Sempre em <b>aberturas e fechamentos</b>: são eles que decidem de fato.</p></section>
+</div>
+<section><h3>Detalhes que fazem diferença</h3><ul class="dos-ul">
+<li><b>Sempre a caixinha:</b> marque a caixinha da OT, não só uma linha.</li>
+<li><b>Saída da caixinha:</b> a venda se define quando o preço sai pelo <b>fechamento</b>; a alta se define quando sai pela <b>abertura</b>.</li>
+<li><b>OT em gap:</b> o preço abriu além e decidiu no leilão. A trava é o gap, e tudo conta como deslocamento. A <b>abertura do primeiro candle depois do gap</b> é a origem.</li>
+</ul></section>
+<section><h3>Em qual tempo gráfico</h3><p>A OT nasce num <b>tempo analítico</b>; as estruturas dela se procuram no <b>tempo menor</b>. Escolha um tempo para mapear os pontos e depois procure os ativadores nos tempos menores.</p>
+<div class="dos-tw"><table class="dos-tb dos-tf"><thead><tr><th>Onde a OT nasce</th><th>Onde ficam as estruturas</th></tr></thead><tbody>
+<tr><td>Semanal</td><td>Diário</td></tr>
+<tr><td>Diário</td><td>H4</td></tr>
+<tr><td>H4</td><td>M30</td></tr>
+<tr><td>H1</td><td>M10</td></tr>
+<tr><td>M30</td><td>M5</td></tr>
+</tbody></table></div></section>`}};
+
+// Aba Tipos (só onde houver conteúdo)
+const DOST={OT:{k:"OT · Origem de Trava",t:"Os três tipos de OT",h:`
+<div class="dos-3">
+<section class="dos-c"><b>OT de tendência</b><p class="dos-on"><span>Onde nasce:</span> numa tendência, depois de um recuo ou do teste de um topo ou fundo, <b>sem corrigir 100%</b>.</p><ul class="dos-ul">
+<li>Nasce quando o preço sai da correção e engata a tendência: testou o topo e não corrigiu mais.</li>
+<li><b>Não é OPB</b> quando a saída não vem de uma correção de 100%: aí o vendedor só fez pullback.</li></ul></section>
+<section class="dos-c"><b>OT em correção de 100%</b><p class="dos-on"><span>Onde nasce:</span> <b>dentro da zona</b> de uma correção de 100%.</p><ul class="dos-ul">
+<li>Depois de uma correção de 100%, o mercado decide se quebra a estrutura ou fica dentro. É normal surgir uma trava e o preço entrar na zona.</li>
+<li>Toda correção de 100% divide o gráfico: <b>acima, compra; abaixo, venda</b>. As extremidades das correções marcam a troca de poder.</li>
+<li>A entrada vem quando o preço aciona o comprador na OT, ou quando faz o processo de compra na própria extremidade.</li></ul></section>
+<section class="dos-c"><b>OT de OPB</b><p class="dos-on"><span>Onde nasce:</span> é a <b>primeira trava depois de uma OPB</b>.</p><ul class="dos-ul">
+<li>Depois de uma correção de 100%, a barra que sai fechando além dela é a OPB. A trava seguinte é a OT de OPB.</li>
+<li>A OT de OPB <b>não precisa estruturar</b>: ela já é a estrutura. A OPB é a segunda perna; você pega a <b>terceira</b>.</li>
+<li>Numa OPB muito deslocada, é comum vir um movimento oposto para gerar estrutura, e o começo dele pode ser uma OT.</li></ul></section>
+</div>
+<section class="dos-def"><h3>O tipo muda com o deslocamento</h3><p>Só dá para saber que é uma OT de 100% <b>depois que ela desloca</b>.</p><ul class="dos-ul">
+<li><b>Exemplo 1:</b> começou como OT de tendência, mas o deslocamento fechou duas correções de 100%: virou <b>OT em correção de 100%</b>.</li>
+<li><b>Exemplo 2:</b> começou como OT de OPB, mas o deslocamento entrou na zona e voltou a corrigir 100%: <b>marca-se a correção de novo</b>.</li>
+<li>Quando a OT faz as duas coisas, anote <b>"OT C100% / tendência"</b>.</li></ul></section>`}};
+
+// Aba Outras origens (só onde houver conteúdo)
+const DOSO={OT:{k:"OT · Origem de Trava",t:"A OT e as outras origens",h:`
+<section class="dos-def"><h3>O que separa as 7 origens</h3><p>As origens se diferenciam pelo que acontece com a <b>última barra do movimento</b>. A OT trava <b>sem consumir</b> essa barra; as outras consomem, revertem ou continuam. A referência é sempre a <b>última barra da última fluidez</b>.</p></section>
+<section><h3>As 7 origens</h3><div class="dos-tw"><table class="dos-tb dos-to"><thead><tr><th>Origem</th><th>Nome</th><th>O que acontece</th></tr></thead><tbody>
+<tr class="on"><td>OT</td><td>Origem de Trava</td><td>O primeiro candle fecha contra o movimento, <b>sem consumir</b> a última barra.</td></tr>
+<tr><td>O2P</td><td>Origem de 2 Pontos</td><td>O primeiro candle trava e o <b>segundo consome</b> a última barra.</td></tr>
+<tr><td>ORI</td><td>Origem de Reversão Imediata</td><td><b>Uma única barra</b> reverte a última barra da fluidez.</td></tr>
+<tr><td>ORL</td><td>Origem de Reversão Lenta</td><td><b>Várias tentativas</b> até reverter a última barra; acumula capital.</td></tr>
+<tr><td>OC</td><td>Origem de Continuidade</td><td>Pullback <b>sem correção de 100%</b> e retomada.</td></tr>
+<tr><td>OPB</td><td>Origem Pós-Breakout</td><td>O primeiro candle que fecha <b>além da correção de 100%</b>; é a origem mais forte.</td></tr>
+<tr><td>RE</td><td>Reversão Estrutural</td><td>Depois que a OPB sai da correção de 100% e desloca, o primeiro candle que <b>fecha de volta dentro</b> da correção: a mão troca.</td></tr>
+</tbody></table></div></section>
+<section><h3>Onde a OT encosta nas outras</h3><ul class="dos-ul">
+<li><b>OT e O2P:</b> a O2P é, na prática, uma OT que corrige 100% do candle seguinte.</li>
+<li><b>OT e ORL:</b> quando a trava leva várias barras para reverter, é uma OT com ORL, e ela fica mais forte.</li>
+<li><b>OT e RE:</b> o que fecha contra a OPB <b>antes</b> de ela deslocar é uma OT, não uma RE. A RE só existe quando o preço fecha de volta dentro da correção de 100% <b>depois</b> que a OPB deslocou.</li>
+<li><b>Reversão imediata no caminho:</b> também é uma origem, então marque.</li>
+<li><b>Origem sobre origem:</b> uma origem pode se formar em cima de outra. Origens empilhadas confirmam a força.</li>
+</ul></section>`}};
+
+// Aba Breakout (só onde houver conteúdo)
+const DOSX={OT:{k:"OT · Origem de Trava",t:"O breakout da OT",h:`
+<section class="dos-def"><h3>O preço de breakout</h3><p>Quando o movimento nasce de uma OT, o <b>fechamento do corpo da OT</b> é o preço de breakout. Para entrar na zona, o gatilho tem que <b>fechar além</b> dele. Sem esse fechamento, não há entrada.</p></section>
+<div class="dos-2">
+<section class="dos-c ok"><b>Aciona</b><p>O gatilho <b>fecha além</b> do fechamento do corpo da OT e depois faz o <b>pullback</b>.</p></section>
+<section class="dos-c no"><b>Não aciona</b><p>O pavio que <b>só toca</b> ou passa da linha, ou que perde a mínima e volta, <b>não conta</b>. Pavio não aciona.</p></section>
+</div>
+<section><h3>Para lembrar</h3><blockquote class="dos-q">"Toque ou perda de mínima de pavio, não."</blockquote></section>`}};
+
+// Aba Entradas (só onde houver conteúdo)
+const DOSE={OT:{k:"OT · Origem de Trava",t:"Entradas com a OT",h:`
+<section class="dos-def"><h3>Primeiro o aceite</h3><p>Não se entra no toque. O preço chega no ponto, faz o <b>processo de compra ou de venda num tempo menor</b>, e só então vem a entrada. O stop fica <b>na caixinha da OT</b> ou na extremidade.</p></section>
+<section><h3>O processo de entrada</h3><ol class="dos-st">
+<li><i>1</i><div><b>Movimento completo.</b> Espere a OT, o deslocamento e a volta na OT (ou na extremidade).</div></li>
+<li><i>2</i><div><b>Toque.</b> O preço chega no ponto de compra ou de venda.</div></li>
+<li><i>3</i><div><b>Processo no tempo menor.</b> Reversão na própria OT: uma OPBzinha, deslocamento e pullback.</div></li>
+<li><i>4</i><div><b>Entrada no aceite.</b> Um candle supera a <b>máxima</b> (compra) ou a <b>mínima</b> (venda) do candle que testou.</div></li>
+<li><i>5</i><div><b>Saída.</b> Sai na <b>primeira estrutura</b> e pega a segunda puxada depois.</div></li>
+</ol><blockquote class="dos-q">"A gente não decide pelo mercado, a gente vai depois que ele decide."</blockquote></section>
+<section><h3>Onde não entrar</h3><div class="dos-2">
+<section class="dos-c no"><b>No meio da zona</b><p>Abriu no meio, não se faz nada: é zona de ninguém. Espere o teste da OT ou da extremidade.</p></section>
+<section class="dos-c no"><b>Dentro da caixinha</b><p>Ali o mercado <b>ainda está decidindo</b>.</p></section>
+<section class="dos-c no"><b>No pavio</b><p>Tocar ou perder a mínima só de pavio não aciona. Tem que <b>fechar além</b> e fazer o pullback.</p></section>
+<section class="dos-c no"><b>Só porque tocou</b><p>Tocar no ponto não é motivo para entrar.</p></section>
+</div></section>
+<section class="dos-def"><h3>A regra de entrada</h3><p>No tempo operacional, a entrada vem quando o preço <b>testa a linha da OT</b>: um candle fecha a favor da OT, outro testa a linha, e entra-se no <b>rompimento do candle que testou</b>. Se não houver teste, entra-se no rompimento de um candle contrário ao movimento do tempo analítico.</p></section>
+<section><h3>Gatilhos que usam a OT</h3><div class="dos-3">
+<section class="dos-c"><b>123 com OT</b><p>Quando o <b>2</b> do 123 é uma OT e o <b>3</b> desloca fechando acima, a ordem de compra fica no <b>fechamento da OT</b> e é executada no teste. Na venda é o espelho.</p></section>
+<section class="dos-c"><b>Gatilho da manipulação</b><p>Num preço de decisão importante, o preço dá um sinal falso: fecha do outro lado para enganar, forma uma OT, desloca de volta e dá o aceite.</p><p class="dos-nt">Exemplo no M10 de 25/11/2026: OT de venda no candle 11 (fechamento 166.030), deslocamento no 12, venda no teste da OT e stop na máxima da OT (166.275).</p></section>
+<section class="dos-c"><b>Reversão lenta na extremidade</b><p>O preço desenha uma <b>reversão lenta</b> para você entrar: chega na extremidade, <b>reverte devagar</b>, reverte o fundo e vira <b>OPBzinha ou RE</b>. O tempo menor é para isso.</p></section>
+</div></section>
+<section><h3>Stop e saída</h3><ul class="dos-ul">
+<li><b>Processo de reversão confirmado:</b> o stop seguro é a <b>OT</b>, mesmo que pegue retração.</li>
+<li><b>Obedecendo uma extremidade ou um fundo:</b> o stop fica além dele, porque é por ele que você acredita na compra. Só vale se o preço <b>fechar além</b>, e vale o stop do <b>tempo maior</b>.</li>
+<li><b>Saída:</b> sai no primeiro comprador estruturado da região. Quando ele sair da jogada, pega o restante, ponto a ponto.</li>
+<li><b>Ainda não sabe ler as estruturas?</b> Pegue só a <b>terceira</b> pernada.</li>
+</ul></section>`}};
+
+// Aba Falha (só onde houver conteúdo)
+const DOSF={OT:{k:"OT · Origem de Trava",t:"Quando a OT falha",h:`
+<section class="dos-def"><h3>O que é falha</h3><p>Falha é quando o preço <b>tenta acionar um lado e volta para a região do outro</b>. Não é erro do método: sem aceite, não há entrada.</p></section>
+<section><h3>Como reconhecer</h3><ul class="dos-ul">
+<li><b>Tentou e voltou:</b> tentou acionar como comprador e voltou para a região de venda.</li>
+<li><b>No candle:</b> ele mostra que tentou ser acionado como comprador; se no dia seguinte perde a mínima, é falha, a favor da OT.</li>
+<li><b>Deslocamento que volta:</b> o deslocamento que fecha de volta dentro da correção é falha.</li>
+<li><b>Liquidez devolvida:</b> a liquidez da tentativa perde a validade e é devolvida.</li>
+</ul></section>
+<section><h3>Os quatro tipos de falha</h3><div class="dos-tw"><table class="dos-tb dos-tk"><thead><tr><th>Tipo</th><th>O que acontece</th></tr></thead><tbody>
+<tr><td>01 · Contra a tendência</td><td>A correção a partir de um topo ou fundo anterior não continua: na alta, <b>não faz topo novo</b> e vai buscar uma nova mínima.</td></tr>
+<tr><td>02 · A favor da tendência</td><td>No teste de topos e fundos importantes, impulsiona mas <b>não reverte</b>, e volta aos pontos de força anteriores à origem.</td></tr>
+<tr><td>03 · No breakout ou na correção de 100%</td><td>Tenta romper a lateralização (PHR ou PLS), falha e <b>volta para a origem</b> do movimento.</td></tr>
+<tr><td>04 · Dupla falha</td><td>Depois de uma correção de 33% (power trend), falha em fazer topo novo, <b>reverte com a mesma força</b> e busca o topo anterior.</td></tr>
+</tbody></table></div></section>
+<section class="dos-c"><b>Como operar a falha</b><p>Na venda, a entrada é na <b>primeira mínima perdida</b> (ou na mínima do candle que confirma), com <b>stop na máxima</b>. Na compra é o espelho.</p></section>`}};
+
+// Aba Erros comuns (só onde houver conteúdo)
+const DOSR={OT:{k:"OT · Origem de Trava",t:"Erros comuns na leitura da OT",h:`
+<section class="dos-def"><h3>Os três erros de fundo</h3><p>Quase todo erro com a OT cai em um destes: <b>marcar no lugar errado</b>, <b>entrar cedo demais</b> ou <b>esquecer quem negocia</b> dentro da zona.</p></section>
+<section><h3>Erro e o certo</h3><div class="dos-tw"><table class="dos-tb dos-te"><thead><tr><th>✕ Erro</th><th>✓ O certo</th></tr></thead><tbody>
+<tr><td>Chamar de RE um fechamento abaixo da OPB antes da correção de 100%</td><td>Isso é uma <b>OT</b>. A RE só existe quando o preço fecha de volta dentro da correção de 100% <b>depois</b> que a OPB deslocou.</td></tr>
+<tr><td>Comprar ou vender pela caixinha de um doji</td><td>Doji é indecisão, sem investimento: <b>não é OT</b>.</td></tr>
+<tr><td>Marcar correção de 100% ou extremidade no pavio</td><td>Sempre na <b>abertura ou no fechamento</b>.</td></tr>
+<tr><td>Achar que o pavio aciona</td><td>Só vale <b>fechar além</b> e fazer o pullback.</td></tr>
+<tr><td>Entrar porque tocou na OT</td><td>Esperar o <b>aceite</b>.</td></tr>
+<tr><td>Operar com o preço no meio da zona</td><td>Esperar o teste da <b>OT ou da extremidade</b>.</td></tr>
+<tr><td>Passar por cima de um fundo do caminho antes de ele ser revertido</td><td><b>Obedecer o fundo</b> primeiro.</td></tr>
+<tr><td>Esquecer o teste de uma OT do H4 que o preço passou direto</td><td>O preço <b>volta para testar</b> antes de seguir.</td></tr>
+<tr><td>Usar um comprador lá de trás, que não negocia com o deslocamento</td><td>Marcar <b>o da vez</b>: o que está na frente do deslocamento.</td></tr>
+<tr><td>Misturar várias OTs na mesma leitura</td><td>Limpar o que ficou para trás e trabalhar <b>uma OT de cada vez</b>.</td></tr>
+</tbody></table></div></section>`}};
+
 function orHTML(o,sec){orMigAll();
   if(orExv&&orExv.o===o&&orExv.sec===sec){const xg=orExv.g,vz=!isOwn&&!orList(xg).length;
     return `<div class="orxh"><button class="btn" data-orexx>← Voltar</button><div class="orxt"><small>EXEMPLOS</small>${esc((orExv.tit||"").trim()||"Exemplos")}</div></div>
@@ -2136,7 +2396,7 @@ $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const
   else if(armed&&armed.startsWith("orr")&&!x.closest("textarea")){armed=null;kHub();}});
 // Conceitos: primeiro os cards (Origens, Obrigações, Projeções, Meu caderno); o caderno antigo fica em "Meu caderno"
 const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"]];// "Meu caderno" (caderno antigo com os prints) fica guardado: os dados continuam salvos, só o card saiu (04/12, pedido dela). Para voltar: ["cad","Meu caderno","..."]
-const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção"];const KHIDE=[3,4];// Aceite e Alvo saíram (04/12, pedido dela); Projeção continua com o índice 5
+const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção","Anatomia","Como marcar","Tipos","Outras origens","Breakout","Entradas","Falha","Erros comuns"];const KDOS={6:DOSA,7:DOSM,8:DOST,9:DOSO,10:DOSX,11:DOSE,12:DOSF,13:DOSR};const KHIDE=[3,4];// Aceite e Alvo saíram (04/12, pedido dela); Projeção continua com o índice 5
 let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}if(kNav==="cad")kNav="";
 function kGo(n){kNav=n||"";kSec=0;armed=null;orEd=false;orExv=null;try{localStorage.setItem("cs-knav",kNav);}catch(_){}renderConc(true);window.scrollTo({top:0});}
 function kHub(){
@@ -2145,8 +2405,8 @@ function kHub(){
   cad.hidden=a!=="cad";if(a==="cad"){hub.innerHTML="";return true;}
   if(!kNav)hub.innerHTML=`<div class="khg">${KH.map(([id,n,d])=>`<button class="khc" data-kgo="${id}" title="${esc(d)}"><div class="kart">${hArt(id)}</div><b>${esc(n)}</b></button>`).join("")}</div>`+(isOwn?`<div class="orbar" style="justify-content:flex-start;margin-top:8px"><button class="btn sm ghost" data-kgo="cad">Abrir Meu caderno (guardado)</button></div>`:"");
   else if(a==="orig"&&!o)hub.innerHTML=`<div class="khg og">${KOR.map((n,i)=>`<button class="khc" data-kgo="orig:${n}" title="Origem ${n}"><div class="kart">${hArt("o"+i)}</div><b>${n}</b></button>`).join("")}</div>`;
-  else if(a==="orig"){    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${KSEC.map((t,i)=>KHIDE.includes(i)?"":`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
-      ${ORL[o+"|"+kSec]?orHTML(o,kSec):`<div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.</div>`}</article>`;autosize&&document.querySelectorAll("#k-hub .orcm").forEach(autosize);}
+  else if(a==="orig"){    hub.innerHTML=`<article class="kor"><h2>${esc(o)}</h2><div class="korsec" role="tablist">${[0,6,7,8,9,10,11,12,13,1,2,3,4,5].map(i=>[KSEC[i],i]).map(([t,i])=>KHIDE.includes(i)||(KDOS[i]&&!KDOS[i][o])||([1,2,5].includes(i)&&DOS[o])?"":`<button role="tab" class="${i===kSec?"on":""}" aria-selected="${i===kSec}" data-ksec="${i}">${t}</button>`).join("")}</div>
+      ${KDOS[kSec]&&KDOS[kSec][o]?dosBox(KDOS[kSec][o]):[0,1,2,5].includes(kSec)&&DOS[o]?dosHTML(o):ORL[o+"|"+kSec]?orHTML(o,kSec):`<div class="korp"><b>${KSEC[kSec]}</b>O layout desta parte vem a seguir.</div>`}</article>`;autosize&&document.querySelectorAll("#k-hub .orcm").forEach(autosize);}
   else hub.innerHTML=`<article class="kor"><h2>${esc(h?h[1]:a)}</h2><div class="korp"><b>Em breve</b>Esta parte vem a seguir.</div></article>`;
   return false;}
 $("v-conceitos").addEventListener("click",e=>{const g=e.target.closest("[data-kgo]");if(g){kGo(g.dataset.kgo);return;}
