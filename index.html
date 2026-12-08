@@ -954,6 +954,9 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .obtabs{display:flex;flex-wrap:wrap;gap:3px;flex:1}
 .obtop2 .obtabs button{padding:6px 7px;font-size:12px}
 .obtop2 .obpt{font-size:13px}
+.obtop2 select{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:240px;cursor:pointer}
+.obtop2 select:focus{outline:1px solid var(--accent);outline-offset:0}
+.obtop2>span:last-child{margin-left:auto}
 .obtabs button,.obsn button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;line-height:1;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:7px 11px;white-space:nowrap}
 .obtabs button:hover,.obsn button:hover{border-color:var(--accent)}
 .obtabs button:focus-visible,.obsn button:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
@@ -2870,9 +2873,11 @@ document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(
 let OB={lista:[],opc:null},obMes="",obDia="",obEdOpc=false;
 const OBAT=["WINFUT","XAU/USD","BTC","OUTRO"];let obAt="WINFUT";try{obAt=localStorage.getItem("ob-at")||obAt;}catch(_){}if(!OBAT.includes(obAt))obAt="WINFUT";
 const obAtv=p=>p.ativo||"WINFUT",obL=()=>OB.lista.filter(p=>obAtv(p)===obAt);
-const OBMETA=60,OBPD=2,OBTF=["M15 - M2","M30 - M5","H1 - M10","H4 - H1"],OBOPC=["Teste na OPB","OT de OPB","OT de correção","OT de tendência","Correção 100%","Outras"];
+const OBMETA=60,OBPD=2,OBTF=["M15 - M2","M30 - M5","H1 - M10","H4 - H1"],OBOPC=["Teste na OPB","Retorno deslocamento","Correção 100%","Outras"];
 const saveOB=(d=300)=>write("obrig",()=>OB,d);
-const obOpc=()=>{if(!OB.opc)OB.opc=OBOPC.slice();if((OB.opcV||0)<2){["Correção 100%","Outras"].forEach(t=>{if(!OB.opc.includes(t))OB.opc.push(t);});OB.opcV=2;}return OB.opc;};
+const obOpc=()=>{if(!OB.opc)OB.opc=OBOPC.slice();if((OB.opcV||0)<2){["Correção 100%","Outras"].forEach(t=>{if(!OB.opc.includes(t))OB.opc.push(t);});OB.opcV=2;}
+  if((OB.opcV||0)<3){OB.opc=OB.opc.filter(t=>!["OT de OPB","OT de correção","OT de tendência"].includes(t));if(!OB.opc.includes("Retorno deslocamento")){const i=OB.opc.indexOf("Teste na OPB");OB.opc.splice(i<0?0:i+1,0,"Retorno deslocamento");}OB.opcV=3;}
+  return OB.opc;};
 const obIso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const obPts=v=>{if(v===""||v==null)return null;const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null;};
 const obFmt=n=>(n>0?"+":"")+n.toLocaleString("pt-BR",{maximumFractionDigits:2});
@@ -2928,7 +2933,7 @@ const obCk=(p,i)=>{const on=obOb(p,i);return `<button class="obck ${on?"on":""}"
 function obOp(p,o,i){
   const gid=p.id+"_"+i,l=obOpc(),ls=o.opr&&!l.includes(o.opr)?[...l,o.opr]:l;
   return `<div class="obop ${obOb(p,i)?"ob":""}" data-obn="${i}">
-    <div class="obtop2"><span class="obon">Operação ${i+1}</span><div class="obtabs" role="group" aria-label="Operacional">${ls.map(t=>`<button class="${t===o.opr?"on":""}" data-obopr="${esc(t)}" aria-pressed="${t===o.opr}">${esc(t)}</button>`).join("")}</div><span id="obo-${gid}">${obPtsTxt(o.pts)}</span></div>
+    <div class="obtop2"><span class="obon">Operação ${i+1}</span>${obSel("opr",o.opr,l,"Operacional")}<span id="obo-${gid}">${obPtsTxt(o.pts)}</span></div>
     <div class="obgal" data-obslot="o">${galHTML("o",gid,o.fotos||(o.fotos=[]),"Print "+(i+1))}</div>
     <textarea class="obcm" data-obf="txt" rows="2" maxlength="400" placeholder="Explicação curta da operação" aria-label="Explicação curta">${esc(o.txt||"")}</textarea>
     <div class="obbot"><label>Tempo${obSel("tf",o.tf,OBTF,"Tempo analítico e de gatilho")}</label>
