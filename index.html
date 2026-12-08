@@ -563,6 +563,13 @@ body.simfocus .sim{height:calc(100vh - 16px)}
 .simchart{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;flex:1 1 0;min-height:420px;background:#0a0a0a;border:1px solid #2a2a2a;border-radius:10px;overflow:hidden}
 .simpanes{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;background:#262626;min-width:0;min-height:0}
 .simpanes.dual{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.simpanes.tri{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ppop{margin-left:auto;border:1px solid #2a2a2a;background:none;color:#8d8d8d;font:600 10.5px/1 var(--f-num);padding:4px 7px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.ppop:hover{color:#d9b36c;border-color:#d9b36c}
+.pgone{display:grid;place-items:center;align-content:center;gap:10px;background:#0a0a0a;color:#8a8a8a;font-size:12px;text-align:center;padding:12px}
+.pgone[hidden]{display:none}
+.pgone button{border:1px solid #3a3a3a;background:#161616;color:#ddd;border-radius:6px;padding:7px 10px;font:600 12px var(--f-num);cursor:pointer}
+.pgone button:hover{border-color:#d9b36c;color:#d9b36c}
 .arlob{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:7;width:min(350px,88%);background:#141414f2;border:1px solid #3a3a3a;border-radius:9px;padding:11px 13px;color:#ddd;font:500 12px/1.45 var(--f-num);display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 28px #0008}
 .arlob .arh{font-weight:700;font-size:13.5px;color:#e0b46e;letter-spacing:.02em}
 .arlob p{margin:0;color:#bbb}.arlob small{color:#999}
@@ -1273,6 +1280,7 @@ body{font-size:15px;font-weight:400}
         <button class="btn sm" id="sim-perfbtn" title="Histórico de desempenho dos treinos">Desempenho</button>
         <a class="btn sm" href="#replays" title="Prints e dados das operações de cada replay">Meus replays</a>
         <button class="btn sm" id="sim-dual" aria-pressed="false" title="Mostrar o tempo analítico e o tempo gatilho lado a lado">2 gráficos</button>
+        <button class="btn sm" id="sim-tri" aria-pressed="false" title="Três gráficos lado a lado: analítico, gatilho e refino (M30, M5 e M1)">3 gráficos</button>
         <div class="simsty" id="sim-sty" hidden>
           <div class="swwrap"><button class="swbtn" id="sty-cb" aria-label="Escolher cor" title="Cor" aria-expanded="false"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 14.5V17h2.5L15 7.5 12.5 5z"/><path d="M11 6.5l2.5 2.5"/></svg><i id="sty-cur"></i></button><div class="swpop" id="sty-c" role="group" aria-label="Cores" hidden></div></div>
           <select id="sty-ls" aria-label="Tipo de linha"><option value="0">━━━━━</option><option value="1">━ ━ ━ ━</option><option value="2">┅┅┅┅┅</option></select>
@@ -1322,8 +1330,9 @@ body{font-size:15px;font-weight:400}
           <button id="sim-mag" class="mag" aria-pressed="false" title="Ímã: a Fibo e a linha grudam na máxima, mínima, abertura ou fechamento do candle" aria-label="Ímã"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 3v7a5 5 0 0010 0V3"/><path d="M5 3v3M15 3v3" stroke="#e5e5e5"/></svg></button>
         </div>
         <div class="simpanes" id="sim-panes">
-          <div class="pane" id="sim-pa" hidden><div class="ptop"><span class="plab">Analítico</span><div class="ptf" data-p="a"></div></div><canvas id="sim-cv-a" aria-label="Gráfico analítico"></canvas></div>
+          <div class="pane" id="sim-pa" hidden><div class="ptop"><span class="plab">Analítico</span><div class="ptf" data-p="a"></div><button class="ppop" data-pop="a" title="Levar este gráfico para outra janela, para usar na outra tela">⧉ outra janela</button></div><canvas id="sim-cv-a" aria-label="Gráfico analítico"></canvas></div>
           <div class="pane" id="sim-pb"><div class="arsc" id="ar-sc" hidden></div><div class="ptop"><span class="plab" id="sim-lb">Gatilho</span><div class="ptf" data-p="b"></div></div><canvas id="sim-cv-b" aria-label="Gráfico do replay"></canvas></div>
+          <div class="pane" id="sim-pc" hidden><div class="ptop"><span class="plab">Refino</span><div class="ptf" data-p="c"></div><button class="ppop" data-pop="c" title="Levar este gráfico para outra janela, para usar na outra tela">⧉ outra janela</button></div><canvas id="sim-cv-c" aria-label="Gráfico de refino"></canvas></div>
         </div>
         <aside class="boleta" id="sim-bo"><div class="bogrip" id="sim-bogrip" title="Arraste para alargar ou estreitar"></div>
           <div class="bohd"><select id="bo-asset" aria-label="Valor do ponto"><option value="win" data-m="0.2" data-c="BRL">WIN · R$0,20/pt</option><option value="wdo" data-m="10" data-c="BRL">WDO · R$10/pt</option><option value="nas" data-m="1" data-c="USD">NAS100 · US$1/pt</option><option value="xau" data-m="100" data-c="USD">XAUUSD · US$100/pt</option><option value="btc" data-m="1" data-c="USD">BTC · US$1/pt</option><option value="jp" data-m="1" data-c="USD">JP225 · US$1/pt</option><option value="us30" data-m="1" data-c="USD">US30 · US$1/pt</option><option value="us500" data-m="1" data-c="USD">US500 · US$1/pt</option><option value="eth" data-m="1" data-c="USD">ETH · US$1/pt</option><option value="eurusd" data-m="100000" data-c="USD">EURUSD · lote 100 mil</option><option value="usdjpy" data-m="100000" data-c="JPY">USDJPY · lote 100 mil</option><option value="out" data-m="1" data-c="BRL">Outro · R$1/pt</option></select><button class="bohide" id="sim-bohide" title="Esconder a boleta" aria-label="Esconder a boleta">›</button></div>
@@ -3731,8 +3740,9 @@ function daily(){
 }
 // ---------- painéis (1 ou 2 gráficos) ----------
 function mkP(id,tf){const cv=$("sim-cv-"+id);return {id,cv,ctx:cv.getContext("2d"),tf,view:{bw:9,off:0,follow:true},bars:[],sc:{},W:0,H:0,S:1,hover:null,drag:null};}
-const PA=mkP("a","h1"),PB=mkP("b","m5"),PS=[PA,PB];
-const vis=()=>dual?PS:[PB];
+const PA=mkP("a","h1"),PB=mkP("b","m5"),PC=mkP("c","m1"),PS=[PA,PB,PC],PM={a:PA,b:PB,c:PC};let tri=false,tri0=false;
+const PEL={a:$("sim-pa"),b:$("sim-pb"),c:$("sim-pc")},LBL=$("sim-lb");
+const vis=()=>tri?PS:dual?[PA,PB]:[PB];
 const tfOk=()=>TFS.filter(t=>t[2]===0||t[2]>=base).filter(t=>!(t[0]==="m1"&&base>1));
 // H1/H4: na B3 contam a partir da abertura do pregão (9h); no MetaTrader (mercado quase 24h) contam da meia-noite, como lá
 function hOff(){const k=mkOf(meta.ativo);return k==="win"||k==="wdo"?(meta.off==null?540:meta.off):0;}
@@ -3998,9 +4008,9 @@ const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;}};
 const money=x=>{const o=$("bo-asset").selectedOptions[0];return x.toLocaleString("pt-BR",{style:"currency",currency:o?o.dataset.c:"BRL"});};
 const brl=x=>x.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 function ui(){
-  document.querySelectorAll(".ptf").forEach(el=>{const P=el.dataset.p==="a"?PA:PB;setH(el,tfOk().map(t=>`<button data-tf="${t[0]}" class="${t[0]===P.tf?"on":""}" aria-pressed="${t[0]===P.tf}">${t[1]}</button>`).join(""));});
-  $("sim-pa").hidden=!dual;$("sim-panes").classList.toggle("dual",dual);$("sim-lb").textContent=dual?"Gatilho":"Tempo gráfico";
-  $("sim-dual").setAttribute("aria-pressed",dual);
+  Object.values(PEL).map(p=>p.querySelector(".ptf")).forEach(el=>{const P=PM[el.dataset.p];setH(el,tfOk().map(t=>`<button data-tf="${t[0]}" class="${t[0]===P.tf?"on":""}" aria-pressed="${t[0]===P.tf}">${t[1]}</button>`).join(""));});
+  PEL.a.hidden=!(dual||tri);PEL.c.hidden=!tri;$("sim-panes").classList.toggle("dual",dual&&!tri);$("sim-panes").classList.toggle("tri",tri);LBL.textContent=dual||tri?"Gatilho":"Tempo gráfico";
+  $("sim-dual").setAttribute("aria-pressed",dual&&!tri);$("sim-tri").setAttribute("aria-pressed",tri);popSync();
   $("sim-bo").hidden=!boOn;$("sim-boshow").hidden=boOn;
   $("sim-empty").hidden=cur>=0&&B.length>0;
   if(pre>0&&!part&&B[cur+1]){const sg=Math.ceil(pre);$("sim-clock").textContent=new Date(B[cur+1].t).toLocaleDateString("pt-BR")+" · abertura em "+String(Math.floor(sg/60)).padStart(2,"0")+":"+String(sg%60).padStart(2,"0");}else
@@ -4046,7 +4056,7 @@ const LS2="cs-sim-v2",STK=id=>"cs-sim-st-"+id;
 // aba Gráfico: o mesmo gráfico com todo o histórico, sem replay e sem boleta; desenhos e tempos gráficos guardados à parte
 let GM=document.body.classList.contains("grafico");
 function grApply(){if(/^LIVE_/.test(curA||""))return;let g=null;try{g=JSON.parse(localStorage.getItem(STK(curA)+"~g")||"null");}catch(_){}g=g||{};
-  drw=g.drw||[];if(g.tf)PB.tf=g.tf;if(g.tfa)PA.tf=g.tfa;cur=B.length?B.length-1:-1;part=null;pre=0;hist=[];pos={q:0,avg:0};orders=[];trades=[];realized=0;arm=0;sel=-1;
+  drw=g.drw||[];if(g.tf)PB.tf=g.tf;if(g.tfa)PA.tf=g.tfa;if(g.tfc)PC.tf=g.tfc;cur=B.length?B.length-1:-1;part=null;pre=0;hist=[];pos={q:0,avg:0};orders=[];trades=[];realized=0;arm=0;sel=-1;
   PS.forEach(P=>{P.view.follow=true;P.view.off=0;});}
 window.simGraf=on=>{on=!!on;if(on===GM)return;
   if(on&&SALA&&SALA.arena){toastF("Termine o duelo da Arena antes de abrir o Gráfico.");location.hash="#arena";return;}
@@ -4062,10 +4072,10 @@ const pack=a=>a.map(b=>[b.t,b.o,b.h,b.l,b.c,b.v]),unpack=a=>(a||[]).map(r=>({t:r
 function findA(n){const id=aId(n),m=id.match(/^(WIN|WDO|IND|DOL)/);if(AL.some(a=>a.id===id)||!m)return id;const o=AL.find(a=>a.id.startsWith(m[1]));return o?o.id:id;}
 const aId=n=>String(n||"").toUpperCase().replace(/[^A-Z0-9]/g,"")||"ATIVO";
 function mkOf(n){n=String(n||"").toUpperCase();return /^(WIN|IND)/.test(n)?"win":/^(WDO|DOL)/.test(n)?"wdo":/NAS|US100|NDX|USTEC|NQ/.test(n)?"nas":/XAU|GOLD|OURO/.test(n)?"xau":/BTC|BITCOIN/.test(n)?"btc":/JP225|JPN|NIKKEI|NI225/.test(n)?"jp":/US30|DJ30|DOW|WS30/.test(n)?"us30":/US500|SPX|SP500/.test(n)?"us500":/^ETH/.test(n)?"eth":/^EURUSD/.test(n)?"eurusd":/^USDJPY/.test(n)?"usdjpy":"out";}
-function saveUI(){try{localStorage.setItem(LS2,JSON.stringify({curA,list:AL,dual,boOn,unit,mag,sty}));}catch(_){}}
-function save(){saveUI();if(!curA)return;if(GM){try{localStorage.setItem(STK(curA)+"~g",JSON.stringify({tf:PB.tf,tfa:PA.tf,drw}));}catch(_){}return;}try{localStorage.setItem(STK(curA),JSON.stringify({cur,tf:PB.tf,tfa:PA.tf,drw,pos,orders,trades,realized,mk:$("bo-asset").value,start:$("sim-start").value}));}catch(_){}}
+function saveUI(){try{localStorage.setItem(LS2,JSON.stringify({curA,list:AL,dual,tri,tri0,boOn,unit,mag,sty}));}catch(_){}}
+function save(){saveUI();if(!curA)return;if(GM){try{localStorage.setItem(STK(curA)+"~g",JSON.stringify({tf:PB.tf,tfa:PA.tf,tfc:PC.tf,drw}));}catch(_){}return;}try{localStorage.setItem(STK(curA),JSON.stringify({cur,tf:PB.tf,tfa:PA.tf,tfc:PC.tf,drw,pos,orders,trades,realized,mk:$("bo-asset").value,start:$("sim-start").value}));}catch(_){}}
 let saveData=function(){if(!curA||/^LIVE_/.test(curA))return Promise.resolve();return idb.set(curA,{B:pack(B),BD:pack(BD),base,meta}).catch(e=>{console.error("[treino] idb",e);toastF("Não consegui guardar os candles neste navegador.");});}
-function applySt(x){x=x||{};cur=Math.min(x.cur==null?-1:x.cur,B.length-1);PB.tf=x.tf||(base<=5?"m5":"m"+base);PA.tf=x.tfa||"h1";drw=x.drw||[];pos=x.pos||{q:0,avg:0};orders=x.orders||[];trades=x.trades||[];realized=x.realized||0;
+function applySt(x){x=x||{};cur=Math.min(x.cur==null?-1:x.cur,B.length-1);PB.tf=x.tf||(base<=5?"m5":"m"+base);PA.tf=x.tfa||"h1";PC.tf=x.tfc||"m1";drw=x.drw||[];pos=x.pos||{q:0,avg:0};orders=x.orders||[];trades=x.trades||[];realized=x.realized||0;
   $("bo-asset").value=(x.mk&&x.mk!=="out")?x.mk:mkOf(meta.ativo);$("sim-start").value=x.start||"";part=null;hist=[];sel=-1;pend=null;PS.forEach(P=>{P.view={bw:9,off:0,follow:true};P.meas=null;});}
 function renderAtivos(){anSync();const s2=$("sim-ativo");const AV=AL.filter(a=>!/^SALA/.test(a.id)||a.id===curA);s2.innerHTML=(AV.length?"":`<option value="">Nenhum ativo</option>`)+AV.map(a=>`<option value="${a.id}" ${a.id===curA?"selected":""}>${a.nome.replace(/[<>&"]/g,"")}</option>`).join("")+(/^LIVE_/.test(curA||"")?`<option value="" selected disabled>Replays…</option>`:"")+`<option value="__new">＋ Novo ativo</option>`;
   const lv=$("sim-live");if(lv)lv.innerHTML=`<option value="" ${/^LIVE_/.test(curA||"")?"":"selected"} disabled>● Mercado ao vivo</option>`+Object.keys(LIVES).map(k=>`<option value="${k}" ${k===curA?"selected":""}>● ${LIVES[k].nome}</option>`).join("");}
@@ -4129,7 +4139,7 @@ async function initSim(){
         try{await idb.set(id,{B:x.B,BD:x.BD||[],base:x.base||5,meta:x.meta||{}});
           localStorage.setItem(STK(id),JSON.stringify({cur:x.cur,tf:x.tf,tfa:x.tfa,drw:x.drw,pos:x.pos,orders:x.orders,trades:x.trades,realized:x.realized}));
           u={list:[{id,nome}],curA:id};AL=u.list;localStorage.removeItem(LS);}catch(e){console.error("[treino] migrar",e);}}}
-  }else{dual=!!u.dual;boOn=u.boOn!==false;unit=u.unit||"R$";mag=!!u.mag;if(u.sty)for(const k in sty)Object.assign(sty[k],u.sty[k]||{});
+  }else{dual=!!u.dual;tri=!!u.tri;tri0=!!u.tri0;boOn=u.boOn!==false;unit=u.unit||"R$";mag=!!u.mag;if(u.sty)for(const k in sty)Object.assign(sty[k],u.sty[k]||{});
     // recupera dados antigos que ficaram sem migrar (ex.: o WIN da primeira versão)
     let x=null;try{x=JSON.parse(localStorage.getItem(LS)||"null");}catch(_){}
     if(x&&x.B&&x.B.length){const nome=(x.meta&&x.meta.ativo)||"WIN",id=aId(nome);u.list=u.list||[];
@@ -4263,8 +4273,39 @@ $("sim-fd").addEventListener("change",async e=>{const f=e.target.files[0];e.targ
   try{await ldDia(await readFile(f));}catch(x){toastF(x.message||"Não consegui ler esse arquivo.");}});
 $("sim-go").onclick=begin;$("sim-back").onclick=()=>{stop();back();};$("sim-play").onclick=()=>{if(SALA&&SALA.arena&&!SALA.host)return arCmd();play();};$("sim-next").onclick=()=>{stop();if(cur<0)return begin();step();};
 $("sim-speed").onchange=()=>{if(SALA&&SALA.arena&&!SALA.host)return arCmd(+$("sim-speed").value);if(timer){stop();play();}else salaPush(true);};
-document.querySelectorAll(".ptf").forEach(el=>el.addEventListener("click",e=>{const b=e.target.closest("[data-tf]");if(!b)return;const P=el.dataset.p==="a"?PA:PB;P.tf=b.dataset.tf;P.view.follow=true;P.view.po=0;P.view.vz=1;build(P);draw(P);ui();save();}));
-$("sim-dual").onclick=()=>{dual=!dual;ui();requestAnimationFrame(()=>{buildAll();drawAll();});save();};
+document.querySelectorAll(".ptf").forEach(el=>el.addEventListener("click",e=>{const b=e.target.closest("[data-tf]");if(!b)return;const P=PM[el.dataset.p];P.tf=b.dataset.tf;P.view.follow=true;P.view.po=0;P.view.vz=1;build(P);draw(P);ui();save();}));
+$("sim-dual").onclick=()=>{if(tri){tri=false;dual=true;}else dual=!dual;ui();requestAnimationFrame(()=>{buildAll();drawAll();});save();};
+$("sim-tri").onclick=()=>{tri=!tri;if(tri&&!tri0){tri0=true;PA.tf="m30";PB.tf="m5";PC.tf="m1";PS.forEach(P=>{P.view.follow=true;});}ui();requestAnimationFrame(()=>{buildAll();drawAll();});save();};
+// um gráfico pode ir para outra janela (para usar em outra tela): o mesmo gráfico, ligado a este replay
+var POP={};
+function popSync(){
+  for(const k in POP){const w=POP[k];if(w&&!w.closed&&PEL[k].hidden)w.close();}
+  const box=$("sim-panes");if(!box)return;
+  if(matchMedia("(max-width:900px)").matches){box.style.gridTemplateColumns="";return;}
+  box.style.gridTemplateColumns=[...box.children].filter(x=>!x.hidden&&(x.classList.contains("pane")||x.classList.contains("pgone"))).map(x=>x.classList.contains("pgone")?"150px":"minmax(0,1fr)").join(" ");
+}
+function popOut(k){
+  const P=PM[k],el=PEL[k];if(POP[k]&&!POP[k].closed){POP[k].focus();return;}
+  let w=null;try{w=window.open("","cs-graf-"+k,"popup,width=1100,height=760");}catch(_){}
+  if(!w){toastF("O navegador bloqueou a janela nova. Libere as janelas pop-up deste site e tente de novo.");return;}
+  const d=w.document;d.open();d.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+(k==="a"?"Analítico":"Refino")+' · Gráfico</title></head><body></body></html>');d.close();
+  document.querySelectorAll('style,link[rel="stylesheet"]').forEach(s=>d.head.appendChild(d.importNode(s,true)));
+  const st=d.createElement("style");st.textContent="html,body{margin:0;height:100%;background:#0a0a0a;overflow:hidden}body>.pane{height:100vh}.pane .ppop{display:none}";d.head.appendChild(st);
+  const ph=document.createElement("div");ph.className="pgone";ph.dataset.ph=k;ph.innerHTML='<span>Este gráfico está na outra janela</span><button type="button">Trazer de volta</button>';
+  ph.querySelector("button").onclick=()=>popBack(k);
+  el.before(ph);d.body.appendChild(d.adoptNode(el));POP[k]=w;
+  w.addEventListener("resize",()=>draw(P));w.addEventListener("pagehide",()=>popBack(k));
+  ["keydown","keyup"].forEach(t=>d.addEventListener(t,e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;const n=new KeyboardEvent(t,{key:e.key,code:e.code,shiftKey:e.shiftKey,altKey:e.altKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,bubbles:true,cancelable:true});document.dispatchEvent(n);if(n.defaultPrevented)e.preventDefault();}));
+  popSync();requestAnimationFrame(()=>{drawAll();setTimeout(()=>draw(P),150);});
+}
+function popBack(k){
+  const w=POP[k];POP[k]=null;const ph=document.querySelector('.pgone[data-ph="'+k+'"]');
+  if(ph)ph.replaceWith(document.adoptNode(PEL[k]));
+  try{if(w&&!w.closed)w.close();}catch(_){}
+  popSync();requestAnimationFrame(drawAll);
+}
+document.querySelectorAll("[data-pop]").forEach(b=>b.addEventListener("click",()=>popOut(b.dataset.pop)));
+addEventListener("pagehide",()=>{for(const k in POP){try{if(POP[k])POP[k].close();}catch(_){}}});
 $("sim-bohide").onclick=()=>{boOn=false;ui();requestAnimationFrame(drawAll);save();};
 $("sim-boshow").onclick=()=>{boOn=true;ui();requestAnimationFrame(drawAll);save();};
 $("sim-tools").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(!b)return;tool=b.dataset.tool;pend=null;sel=-1;arm=0;if(tool!=="med")PS.forEach(Q=>Q.meas=null);ui();drawAll();});
