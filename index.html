@@ -924,9 +924,11 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .obdel.arm{border-color:#ff6b78;color:#ff6b78}
 .obduo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .obop{border:1px solid var(--line);border-radius:6px;padding:8px;display:grid;gap:6px;align-content:start;min-width:0;background:rgba(0,0,0,.12)}
-.obtop2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.obon{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:2px}
-.obtabs{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.obtop2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.obon{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.obtabs{display:flex;flex-wrap:wrap;gap:3px;flex:1}
+.obtop2 .obtabs button{padding:6px 7px;font-size:12px}
+.obtop2 .obpt{font-size:13px}
 .obtabs button,.obsn button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;line-height:1;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:7px 11px;white-space:nowrap}
 .obtabs button:hover,.obsn button:hover{border-color:var(--accent)}
 .obtabs button:focus-visible,.obsn button:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
@@ -2839,9 +2841,9 @@ document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(
 
 // ---------- Atividade: Obrigação do preço (2 operações por pregão, durante 60 pregões) ----------
 let OB={lista:[],opc:null},obMes="",obDia="",obEdOpc=false;
-const OBMETA=60,OBPD=2,OBTF=["M15 - M2","M30 - M5","H1 - M10","H4 - H1"],OBOPC=["Teste na OPB","OT de OPB","OT de correção","OT de tendência"];
+const OBMETA=60,OBPD=2,OBTF=["M15 - M2","M30 - M5","H1 - M10","H4 - H1"],OBOPC=["Teste na OPB","OT de OPB","OT de correção","OT de tendência","Correção 100%","Outras"];
 const saveOB=(d=300)=>write("obrig",()=>OB,d);
-const obOpc=()=>OB.opc||(OB.opc=OBOPC.slice());
+const obOpc=()=>{if(!OB.opc)OB.opc=OBOPC.slice();if((OB.opcV||0)<2){["Correção 100%","Outras"].forEach(t=>{if(!OB.opc.includes(t))OB.opc.push(t);});OB.opcV=2;}return OB.opc;};
 const obIso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const obPts=v=>{if(v===""||v==null)return null;const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null;};
 const obFmt=n=>(n>0?"+":"")+n.toLocaleString("pt-BR",{maximumFractionDigits:2});
@@ -2912,8 +2914,9 @@ function obOpcHTML(){
     <input id="ob-novo" maxlength="40" placeholder="Nova opção…" aria-label="Nova opção do operacional"><button class="btn sm" data-obadd>Adicionar</button></div>`;
 }
 function obList(){
-  const l=obOrd().filter(p=>!obDia||p.data===obDia);
-  $("ob-ops").innerHTML=`<div class="obbar2"><h3>${obDia?`Pregão ${obBr(obDia)}`:"Todos os pregões"}</h3>${obDia?`<button class="btn sm ghost" data-obtodas>Ver todos</button>`:""}<button class="btn sm ghost" data-obopc aria-expanded="${obEdOpc}">Editar botões do operacional</button><button class="btn pri" data-obnew>+ Novo pregão</button></div>
+  if(!obDia){$("ob-ops").innerHTML="";return;}
+  const l=obOrd().filter(p=>p.data===obDia);
+  $("ob-ops").innerHTML=`<div class="obbar2"><h3>${obDia?`Pregão ${obBr(obDia)}`:"Todos os pregões"}</h3>${obDia?`<button class="btn sm ghost" data-obtodas>Fechar</button>`:""}<button class="btn sm ghost" data-obopc aria-expanded="${obEdOpc}">Editar botões do operacional</button><button class="btn pri" data-obnew>+ Novo pregão</button></div>
     ${obEdOpc?obOpcHTML():""}
     ${l.length?l.map(obCard).join(""):`<p class="obvz">Nenhum pregão ainda. Clique num dia do calendário ou em “+ Novo pregão”.</p>`}`;
   document.querySelectorAll("#ob-ops textarea").forEach(t=>{if(typeof autosize==="function")autosize(t);});
@@ -3254,7 +3257,7 @@ function applyDoc(base,x){
   else if(base==="duvidas")D={casos:x.casos||[]};
   else if(base==="exerc")X={r:x.r||{},prat:x.prat||[]};
   else if(base==="replays")R={lista:x.lista||[]};
-  else if(base==="obrig")OB={lista:x.lista||[],opc:x.opc||null};
+  else if(base==="obrig")OB={lista:x.lista||[],opc:x.opc||null,opcV:x.opcV||0};
 }
 let pfForm=null;
 function renderPerfil(){
