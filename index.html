@@ -1267,8 +1267,8 @@ body{font-size:15px;font-weight:400}
     <div class="ob">
       <div class="obtop"><a class="btn sm ghost" href="#inicio" title="Voltar para o início">‹ Início</a>
         <div><small>Cálculos</small><h2>Cálculos de Fibo</h2>
-        <p>Os cálculos de Fibo, um desenho por caso.</p></div></div>
-      <div id="fb-corpo"><div class="dos-b">
+        <p>Escolha o cálculo para ver o desenho.</p></div></div>
+      <nav class="kcrumb" id="fb-crumb" aria-label="Onde estou em Cálculos de Fibo"></nav><div id="fb-hub"></div><div id="fb-corpo"><div class="dos-b" data-fb="df">
 <section class="dos-def"><h3>Dupla falha</h3><p>A medida vai do <b>topo que falhou</b> até o <b>fundo do pullback</b>. O aceite é no fechamento do candle que nega a alta. Na venda é tudo espelhado.</p></section>
 <div class="dos-2">
 <section><h3>Dupla falha da compra</h3><div class="dos-svg"><svg viewBox="0 0 520 320" role="img" aria-label="Desenho esquemático da dupla falha da compra">
@@ -1334,7 +1334,7 @@ body{font-size:15px;font-weight:400}
 </div>
 <p class="dos-nt">Desenho esquemático: os candles são só de exemplo.</p>
 </div>
-<div class="dos-b" style="margin-top:28px">
+<div class="dos-b" data-fb="pt">
 <section class="dos-def"><h3>Pré-tendência</h3><p>Fundo com fundo: a medida vai do <b>1º fundo</b> ao <b>2º fundo</b>, e o aceite é na abertura do candle do 2º fundo. Na venda é topo com topo, tudo espelhado.</p></section>
 <div class="dos-2">
 <section><h3>Pré-tendência da compra</h3><div class="dos-svg"><svg viewBox="0 0 520 320" role="img" aria-label="Desenho esquemático da pré-tendência de compra">
@@ -1691,7 +1691,7 @@ function setTab(t){
   // Aprendizado, Anotações e Agenda saíram do menu (22/11); os dados continuam salvos
   const arT=t==="arena",grT=t==="grafico",sub=arT?"arena":grT?"grafico":"";if(arT||grT)t="treino";
   if(!TABS.includes(t)||["aprendizado","anotacoes","agenda"].includes(t))t="inicio";
-  tab=t;document.body.classList.toggle("arena",arT);document.body.classList.toggle("grafico",grT);if(window.simGraf)window.simGraf(grT);armed=null;document.body.classList.toggle("simfocus",t==="treino");document.body.classList.toggle("homepg",t==="inicio");
+  if(t==="fibo"&&tab!=="fibo")fbNav="";tab=t;document.body.classList.toggle("arena",arT);document.body.classList.toggle("grafico",grT);if(window.simGraf)window.simGraf(grT);armed=null;document.body.classList.toggle("simfocus",t==="treino");document.body.classList.toggle("homepg",t==="inicio");
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",(sub?a.dataset.tab===sub:(a.dataset.tab===t||(t==="replays"&&a.dataset.tab==="treino")))?"page":"false"));
   if(window.arUI)window.arUI();
   TABS.forEach(x=>$("v-"+x).hidden=x!==t);
@@ -1710,6 +1710,7 @@ function render(){
   else if(tab==="inicio")renderHome();
   else if(tab==="replays")renderRp();
   else if(tab==="obrig")renderOb();
+  else if(tab==="fibo")renderFb();
   else if(tab==="treino"){if(window.simShow)window.simShow();}
   else if(tab==="exercicios")renderX();
   else if(tab==="duvidas")renderDu();
@@ -2352,6 +2353,8 @@ function hArt(k){
   if(k==="orig"||/^o\d/.test(k)){const zy=72+(rnd()-.5)*16;ic=`<rect x="120" y="${zy}" width="230" height="16" fill="${G}" opacity=".16"/><line x1="120" x2="350" y1="${zy}" y2="${zy}" stroke="${G}" stroke-opacity=".6"/><line x1="120" x2="350" y1="${zy+16}" y2="${zy+16}" stroke="${G}" stroke-opacity=".6"/>`+cs(40,140,zy+8,.9,5)+L(`M150 ${zy-6} C180 ${zy-50} 220 ${zy-40} 250 ${zy-4} M262 ${zy-2} l14 -30`,1.6,.9)+`<circle cx="250" cy="${zy}" r="4" fill="${G}"/>`;}
   else if(k==="obr"){ic=cs(30,200,86,.9,4)+`<line x1="40" x2="380" y1="34" y2="34" stroke="${G}" stroke-dasharray="6 5" stroke-opacity=".8"/>`+L("M210 84 C250 80 280 60 316 40")+L("M302 36 l16 2 -6 15")+`<circle cx="330" cy="34" r="6" fill="none" stroke="${G}" stroke-width="1.6"/>`;}
   else if(k==="proj"){[28,50,68,86,108].forEach((y,i)=>bg+=`<line x1="150" x2="390" y1="${y}" y2="${y}" stroke="${G}" stroke-opacity="${[.7,.45,.6,.45,.7][i]}"/><text x="384" y="${y-3}" fill="${G}" fill-opacity=".6" font-size="8" text-anchor="end">${["161,8","100","61,8","50","0"][i]}</text>`);ic=cs(20,150,108,.9,5)+L("M150 108 L250 40 L300 70 L360 22",1.8)+L("M348 22 h13 v12");}
+  else if(k==="fdf"){ic=cs(20,150,100,.9,4)+`<line x1="150" x2="330" y1="34" y2="34" stroke="${G}" stroke-dasharray="5 4" stroke-opacity=".7"/><line x1="150" x2="250" y1="78" y2="78" stroke="${G}" stroke-dasharray="5 4" stroke-opacity=".7"/>`+L("M150 98 L190 40 L218 64 L240 78 L270 50 L300 34 L326 62",1.8)+`<rect x="184" y="34" width="12" height="12" rx="2" fill="none" stroke="${G}" stroke-width="1.6"/><circle cx="240" cy="78" r="5" fill="${G}"/><circle cx="300" cy="34" r="5" fill="${G}"/>`;}
+  else if(k==="fpt"){ic=cs(20,120,40,.9,4)+`<line x1="110" x2="330" y1="40" y2="40" stroke="${G}" stroke-dasharray="5 4" stroke-opacity=".7"/><line x1="110" x2="200" y1="106" y2="106" stroke="${G}" stroke-dasharray="5 4" stroke-opacity=".7"/>`+L("M106 40 H98 V106 H106",1.4,.8)+L("M126 44 L200 106 L270 26 L300 40 L326 30",1.8)+`<circle cx="200" cy="106" r="5" fill="${G}"/><circle cx="300" cy="40" r="5" fill="${G}"/>`;}
   else if(k==="cad"){ic=cs(10,390,70,.22)+`<g fill="#1d150d" stroke="${G}" stroke-width="1.6" stroke-linejoin="round"><path d="M200 112 C178 100 150 100 128 106 V40 C150 34 178 34 200 46 Z"/><path d="M200 112 C222 100 250 100 272 106 V40 C250 34 222 34 200 46 Z"/></g>`+L("M140 56 h46 M140 68 h46 M140 80 h38 M214 56 h46 M214 68 h46 M214 80 h30",1,.6)+L("M286 30 l-34 70",3,.9)+L("M252 100 l-3 8 6 -5",1.4);}
   else if(k==="graf"){ic=cs(40,370,90,.9,4.5,11)+`<line x1="0" x2="400" y1="58" y2="58" stroke="${W}" stroke-opacity=".35" stroke-dasharray="3 4"/><line x1="236" x2="236" y1="0" y2="130" stroke="${W}" stroke-opacity=".35" stroke-dasharray="3 4"/>`+L("M60 104 L330 40",1.4,.8);}
   else if(k==="arena"){ic=cs(10,190,80,.9,4)+cs(214,392,60,.9,4)+`<line x1="200" x2="200" y1="14" y2="116" stroke="${G}" stroke-opacity=".5"/><circle cx="200" cy="65" r="24" fill="#0d0b09" stroke="${G}" stroke-width="1.6"/><text x="200" y="72" fill="${G}" font-size="20" font-weight="700" text-anchor="middle" font-family="Georgia,serif">VS</text>`;}
@@ -2823,9 +2826,9 @@ $("v-conceitos").addEventListener("click",e=>{const o=orCur();if(!o)return;const
   if(armed&&armed.startsWith("orc")){const ag=armed.slice(3).split("#")[0];armed=null;orRe(ag);}
   else if(armed&&armed.startsWith("orr")&&!x.closest("textarea")){armed=null;kHub();}});
 // Conceitos: primeiro os cards (Origens, Obrigações, Projeções, Meu caderno); o caderno antigo fica em "Meu caderno"
-const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"],["proj","Projeções","Até onde o movimento pode ir"]];// "Meu caderno" (caderno antigo com os prints) fica guardado: os dados continuam salvos, só o card saiu (04/12, pedido dela). Para voltar: ["cad","Meu caderno","..."]
+const KH=[["orig","Origens","ORI, ORL, O2P, OPB, RE, OT e OC"],["obr","Obrigações","O que o preço é obrigado a fazer"]];// Projeções saiu (08/12, pedido dela): virou a aba Cálculos de Fibo// "Meu caderno" (caderno antigo com os prints) fica guardado: os dados continuam salvos, só o card saiu (04/12, pedido dela). Para voltar: ["cad","Meu caderno","..."]
 const KOR=["ORI","ORL","O2P","OPB","RE","OT","OC"],KSEC=["Conceito","Regras","Falhas","Aceite","Alvo","Projeção","Anatomia","Como marcar","Tipos","Outras origens","Breakout","Entradas","Falha","Erros comuns","Mapeamento","Resumo"];const KDOS={6:DOSA,7:DOSM,8:DOST,9:DOSO,10:DOSX,11:DOSE,12:DOSF,13:DOSR,14:DOSP,15:DOSU};const KHIDE=[3,4];// Aceite e Alvo saíram (04/12, pedido dela); Projeção continua com o índice 5
-let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}if(kNav==="cad")kNav="";
+let kNav="",kSec=0;try{kNav=localStorage.getItem("cs-knav")||"";}catch(_){}if(kNav==="cad"||kNav.split(":")[0]==="proj")kNav="";
 function kGo(n){kNav=n||"";kSec=0;armed=null;orEd=false;orExv=null;try{localStorage.setItem("cs-knav",kNav);}catch(_){}renderConc(true);window.scrollTo({top:0});}
 function kHub(){
   const [a,o]=kNav.split(":"),h=a==="cad"?["cad","Meu caderno (guardado)"]:KH.find(x=>x[0]===a),cr=$("k-crumb"),hub=$("k-hub"),cad=$("k-cad");
@@ -3011,6 +3014,14 @@ const DZ="[data-gup],[data-gdrop],[data-tdrop],.capa .addph[data-capa],[data-orp
 document.addEventListener("dragover",e=>{const z=e.target.closest&&e.target.closest(DZ);if(z){e.preventDefault();z.classList.add("over");}});
 document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(DZ);if(z&&!z.contains(e.relatedTarget))z.classList.remove("over");});
 document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(DZ);if(!z)return;e.preventDefault();z.classList.remove("over");const fs=[...e.dataTransfer.files];if(z.dataset.orp!=null){const g=orG(z);if(g)orUpload(g,+z.dataset.orp,fs);return;}if(z.dataset.capa)capaUpload(z.dataset.capa,fs);else if(z.dataset.tdrop)gUpload(z.dataset.tdrop,fs);else if(z.dataset.gup)gUpload(z.dataset.gup,fs);else dropNew(fs);});
+
+// ---------- Cálculos de Fibo: tela de cartões (um por cálculo); cada cartão abre o desenho dele ----------
+var FBC=[["df","Dupla falha"],["pt","Pré-tendência"]],fbNav="";
+function renderFb(){const h=FBC.find(x=>x[0]===fbNav);if(!h)fbNav="";
+  $("fb-crumb").innerHTML=h?`<button data-fbgo="">Cálculos de Fibo</button><i>›</i><b>${esc(h[1])}</b>`:"";
+  $("fb-hub").innerHTML=h?"":`<div class="khg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${FBC.map(([id,n])=>`<button class="khc" data-fbgo="${id}"><div class="kart">${hArt("f"+id)}</div><b>${esc(n)}</b></button>`).join("")}</div>`;
+  document.querySelectorAll("#fb-corpo [data-fb]").forEach(d=>d.style.display=d.dataset.fb===fbNav?"":"none");}
+$("v-fibo").addEventListener("click",e=>{const g=e.target.closest("[data-fbgo]");if(g){fbNav=g.dataset.fbgo;renderFb();window.scrollTo({top:0});}});
 
 // ---------- Atividade: Obrigação do preço (2 operações por pregão, durante 60 pregões) ----------
 let OB={lista:[],opc:null},obMes="",obDia="",obEdOpc=false;
