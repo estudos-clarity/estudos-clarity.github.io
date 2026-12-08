@@ -866,6 +866,100 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .home-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .home-c{position:relative;display:grid;align-content:start;gap:10px;padding:0 0 22px;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:16px;color:var(--fg);text-decoration:none;transition:border-color .15s,transform .15s}
 .home-c:hover{border-color:var(--accent);transform:translateY(-2px)}
+.home-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ob{display:grid;gap:14px;max-width:none;margin:0 auto}
+.obtop{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.obtop small{display:block;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+.obtop h2{margin:2px 0 4px;font-family:var(--f-display);font-size:26px;font-weight:600;line-height:1.1}
+.obtop p{margin:0;font-size:14px;line-height:1.5;color:var(--muted);max-width:900px}
+.ob h3{margin:0;font-family:"Cinzel",var(--f-display);font-size:13px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+.obkpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.obk{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:2px;min-width:0}
+.obk span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.obk b{font-family:var(--f-display);font-size:22px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+.obk b small{font-size:13px;color:var(--muted)}
+.obk em{font-style:normal;font-size:12px;color:var(--muted)}
+.obk.hl{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.obk.hl b{color:var(--accent)}
+.obbar{display:block;height:4px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:4px}
+.obbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.ob .pos{color:#4fd08f}.ob .neg{color:#ff6b78}
+.obcal{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.obch{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.obnav{display:flex;align-items:center;gap:6px}
+.obnav span{min-width:140px;text-align:center;font-family:var(--f-display);font-size:16px;font-weight:600;text-transform:capitalize}
+.obmt{margin-left:auto;font-size:13px;color:var(--muted)}.obmt b{font-size:15px}
+.obg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,.8fr);gap:6px}
+.obg .hd{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 4px}
+.obd{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:70px;display:flex;flex-direction:column;gap:2px;background:var(--panel2);transition:border-color .15s,background .15s}
+.obd:hover{border-color:var(--accent)}
+.obd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.obd.out{opacity:.3;border-style:dashed;background:transparent;pointer-events:none}
+.obd .dn{font-size:13px;font-weight:600;color:var(--muted)}
+.obd b{font-family:var(--f-display);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.obd small{font-size:11px;color:var(--muted)}
+.obd.g,.obw.g{background:rgba(79,208,143,.13);border-color:rgba(79,208,143,.45)}
+.obd.l,.obw.l{background:rgba(255,107,120,.13);border-color:rgba(255,107,120,.45)}
+.obd.hj .dn{color:var(--accent)}
+.obd.sel{outline:2px solid var(--accent);outline-offset:1px}
+.obw{border:1px solid var(--line);border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;justify-content:center;gap:1px;background:transparent}
+.obw span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.obw b{font-family:var(--f-display);font-size:16px;font-weight:600}
+.obleg{margin:0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.obleg i{display:inline-block;width:11px;height:11px;border-radius:3px}
+.obleg i.g{background:rgba(79,208,143,.35);border:1px solid rgba(79,208,143,.7)}
+.obleg i.l{background:rgba(255,107,120,.35);border:1px solid rgba(255,107,120,.7)}
+.obops{display:grid;gap:12px}
+.obbar2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.obbar2 [data-obopc]{margin-left:auto}
+.obwarn{margin:0;padding:6px 12px;border-radius:8px;background:rgba(255,107,120,.1);border:1px solid rgba(255,107,120,.4);font-size:13px}
+.obvz{margin:0;padding:18px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted);font-size:14px}
+.obpg{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.obh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.obh h3::before{content:"✦ ";color:var(--accent)}
+.obdt{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.obdt:focus{outline:1px solid var(--accent)}
+.obtt{flex:1;font-size:12px;color:var(--muted)}.obtt b{font-size:14px}
+.obdel{font-size:12px}
+.obdel.arm{border-color:#ff6b78;color:#ff6b78}
+.obduo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.obop{border:1px solid var(--line);border-radius:6px;padding:8px;display:grid;gap:6px;align-content:start;min-width:0;background:rgba(0,0,0,.12)}
+.obtop2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.obon{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.obtabs{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.obtabs button,.obsn button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;line-height:1;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:7px 11px;white-space:nowrap}
+.obtabs button:hover,.obsn button:hover{border-color:var(--accent)}
+.obtabs button:focus-visible,.obsn button:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+.obtabs button.on,.obsn button.on{background:rgba(224,180,110,.16);border-color:var(--accent);color:var(--accent);font-weight:600}
+.obpt{font-family:var(--f-display);font-size:15px;font-weight:600;color:var(--muted)}
+.obgal .gal{grid-template-columns:1fr;gap:6px}
+.obgal .addph{aspect-ratio:auto;height:380px;border-radius:3px;border-width:1px;background:rgba(255,255,255,.035);font-size:12px}
+.obgal .addph span{font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fg)}
+.obgal .addph b{display:none}
+.obgal .addph small{display:block;margin-top:4px;font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)}
+.obgal .gal:has(.ph)>.addph{height:34px;padding:4px}
+.obgal .gal:has(.ph)>.addph small{display:none}
+.obgal .ph .im{aspect-ratio:auto;height:380px;background:#000;border-radius:3px}
+.obgal .ph img{object-fit:contain}
+.obgal .leg{display:none}
+.obcm{font:inherit;font-size:13px;line-height:1.45;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:8px 10px;resize:vertical;min-height:52px}
+.obcm:focus,.obbot select:focus,.obbot input:focus{outline:1px solid var(--accent);outline-offset:0}
+.obbot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.obbot label{display:flex;align-items:center;gap:6px}
+.obbot select,.obbot input{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:5px 7px}
+.obbot input{width:80px}
+.obbl{margin-left:6px}
+.obsn{display:flex;gap:4px}
+.obsn button{padding:6px 10px}
+.obopc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.obopc>span:first-child{color:var(--muted);margin-right:4px}
+.obchip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);font-size:13px}
+.obchip button{all:unset;cursor:pointer;width:18px;height:18px;border-radius:3px;text-align:center;line-height:18px;color:var(--muted)}
+.obchip button:hover{background:rgba(255,107,120,.2);color:#ff6b78}
+.obopc input{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:4px 8px;min-width:180px}
+@media (max-width:1100px){.obkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.obduo{grid-template-columns:1fr}.home-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.obg{grid-template-columns:repeat(5,minmax(0,1fr))}.obw{display:none}.obg .hd:nth-child(6){display:none}.obtop{grid-template-columns:1fr}.obd{min-height:58px;padding:5px}.obd b{font-size:14px}.obgal .addph,.obgal .ph .im{height:240px}}
+
 .home-m{position:absolute;inset:0;border-radius:16px;z-index:0}
 .home-m:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .home-q{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
@@ -1024,6 +1118,12 @@ body{font-size:15px;font-weight:400}
 <circle cx="318" cy="64" r="28" fill="none" stroke="#3a2d27" stroke-width="7"/><circle cx="318" cy="64" r="28" fill="none" stroke="#e0b46e" stroke-width="6" stroke-dasharray="127 176" transform="rotate(-90 318 64)" stroke-linecap="round"/>
 <text x="318" y="70" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="20" font-weight="600" fill="#f1e3c8">72%</text></svg></div>
           <b>Backtests</b></div>
+        <div class="home-c"><a class="home-m" href="#obrig" aria-label="Abrir a Atividade de obrigação do preço"></a><div class="home-art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22170d"/><stop offset="1" stop-color="#0d0b09"/></linearGradient><radialGradient id="hr4" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#e0b46e" stop-opacity=".32"/><stop offset="1" stop-color="#e0b46e" stop-opacity="0"/></radialGradient></defs><rect width="400" height="130" fill="url(#hg4)"/><rect width="400" height="130" fill="url(#hr4)"/>
+<rect x="122" y="22" width="156" height="94" rx="10" fill="#1d150d" stroke="#e0b46e" stroke-width="1.6"/><path d="M122 42 H278" stroke="#e0b46e" stroke-width="1.6"/><path d="M150 14 V30 M250 14 V30" stroke="#e0b46e" stroke-width="2.4" stroke-linecap="round"/>
+<g stroke-width="1"><rect x="132" y="50" width="22" height="16" rx="3" fill="rgba(79,208,143,.45)" stroke="#4fd08f"/><rect x="160" y="50" width="22" height="16" rx="3" fill="rgba(79,208,143,.45)" stroke="#4fd08f"/><rect x="188" y="50" width="22" height="16" rx="3" fill="rgba(255,107,120,.45)" stroke="#ff6b78"/><rect x="216" y="50" width="22" height="16" rx="3" fill="rgba(79,208,143,.45)" stroke="#4fd08f"/><rect x="244" y="50" width="22" height="16" rx="3" fill="none" stroke="#e0b46e" stroke-opacity=".4"/>
+<rect x="132" y="72" width="22" height="16" rx="3" fill="rgba(255,107,120,.45)" stroke="#ff6b78"/><rect x="160" y="72" width="22" height="16" rx="3" fill="rgba(79,208,143,.45)" stroke="#4fd08f"/><rect x="188" y="72" width="22" height="16" rx="3" fill="rgba(79,208,143,.45)" stroke="#4fd08f"/><rect x="216" y="72" width="22" height="16" rx="3" fill="none" stroke="#e0b46e" stroke-opacity=".4"/><rect x="244" y="72" width="22" height="16" rx="3" fill="none" stroke="#e0b46e" stroke-opacity=".4"/>
+<rect x="132" y="94" width="22" height="16" rx="3" fill="none" stroke="#e0b46e" stroke-opacity=".4"/><rect x="160" y="94" width="22" height="16" rx="3" fill="none" stroke="#e0b46e" stroke-opacity=".4"/><rect x="188" y="94" width="22" height="16" rx="3" fill="none" stroke="#e0b46e" stroke-opacity=".4"/><rect x="216" y="94" width="22" height="16" rx="3" fill="none" stroke="#e0b46e" stroke-opacity=".4"/><rect x="244" y="94" width="22" height="16" rx="3" fill="none" stroke="#e0b46e" stroke-opacity=".4"/></g></svg></div>
+          <b>Atividade</b></div>
       </div>
       <div id="home-sub" hidden></div>
     </div>
@@ -1124,6 +1224,17 @@ body{font-size:15px;font-weight:400}
         
       </div>
       <small>Os dois abrem numa aba nova do navegador. O site da turma usa o login com Google e mostra também os estudos dos colegas.</small>
+    </div>
+  </section>
+
+  <section id="v-obrig" hidden>
+    <div class="ob">
+      <div class="obtop"><a class="btn sm ghost" href="#inicio" title="Voltar para o início">‹ Início</a>
+        <div><small>Atividade</small><h2>Obrigação do preço</h2>
+        <p>Duas operações de obrigação do preço por pregão, durante 60 pregões. Em cada operação, registre o print, uma explicação curta, o tempo analítico e o de gatilho, a data do pregão e a pontuação.</p></div></div>
+      <div class="obkpis" id="ob-kpi"></div>
+      <div class="obcal" id="ob-cal"></div>
+      <div class="obops" id="ob-ops"></div>
     </div>
   </section>
 
@@ -1400,7 +1511,7 @@ function schedOf(id){const out=[];for(const d in S.agenda)if(S.agenda[d].include
 function minutos(id){if(S.dur[id]>0)return S.dur[id];if(DUR[id])return DUR[id]/60;return 0;}
 
 // ---------- abas ----------
-const TABS=["inicio","aprendizado","conceitos","replays","treino","ots","anotacoes","agenda"];
+const TABS=["inicio","aprendizado","conceitos","replays","treino","ots","anotacoes","agenda","obrig"];
 function setTab(t){
   // Aprendizado, Anotações e Agenda saíram do menu (22/11); os dados continuam salvos
   const arT=t==="arena",grT=t==="grafico",sub=arT?"arena":grT?"grafico":"";if(arT||grT)t="treino";
@@ -1423,6 +1534,7 @@ function render(){
   else if(tab==="conceitos")renderConc();
   else if(tab==="inicio")renderHome();
   else if(tab==="replays")renderRp();
+  else if(tab==="obrig")renderOb();
   else if(tab==="treino"){if(window.simShow)window.simShow();}
   else if(tab==="exercicios")renderX();
   else if(tab==="duvidas")renderDu();
@@ -2683,6 +2795,7 @@ function galOf(k,id){
   if(k==="r"){const q=opOf(id);return q&&q.o&&{f:q.o.fotos||(q.o.fotos=[]),save:d=>{q.r.upd=Date.now();saveR(d);}};}
   if(k==="d"){const c=D.casos.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveD(d);}};}
   if(k==="p"){const c=X.prat.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveX(d);}};}
+  if(k==="o"||k==="q"){const [pid,n]=id.split("_"),p=OB.lista.find(x=>x.id===pid),o=p&&p.ops&&p.ops[+n],c=k==="o"?"fotos":"fotos2";return o&&{f:o[c]||(o[c]=[]),save:d=>{p.upd=Date.now();saveOB(d);}};}
 }
 function galHTML(k,id,fotos,label){
   if(k==="c")return exHTML(id,fotos);
@@ -2694,7 +2807,7 @@ function galHTML(k,id,fotos,label){
 function regal(k,id){
   const g=galOf(k,id),el=$("gal-"+k+"-"+id);
   if(g&&el){el.outerHTML=galHTML(k,id,g.f,k==="r"?"Prints da entrada":k==="t"?"Prints":k==="k"?"Guardar um exemplo":k==="p"?"Adicionar prints do gráfico":"Adicionar prints");document.querySelectorAll("#gal-"+k+"-"+id+" .leg").forEach(autosize);}
-  if(k==="r"&&tab==="replays"){renderRpList();const h=$("r-nf-"+id.split("_")[1]);if(h&&g)h.textContent="Prints da entrada · "+g.f.length+" · arraste vários ou cole com Ctrl+V";}if(k==="d"&&tab==="duvidas")renderDuList();if(k==="p"&&tab==="exercicios")renderPList();if(k==="t"&&tab==="conceitos"){const h=document.querySelector("#tp-"+id.split("_")[1]+" .tpg h5");if(h)h.textContent="Exemplos · "+g.f.length;}if((k==="k"||k==="c"||k==="t")&&tab==="conceitos")renderConcTabs();
+  if(k==="r"&&tab==="replays"){renderRpList();const h=$("r-nf-"+id.split("_")[1]);if(h&&g)h.textContent="Prints da entrada · "+g.f.length+" · arraste vários ou cole com Ctrl+V";}if((k==="o"||k==="q")&&tab==="obrig")obSum();if(k==="d"&&tab==="duvidas")renderDuList();if(k==="p"&&tab==="exercicios")renderPList();if(k==="t"&&tab==="conceitos"){const h=document.querySelector("#tp-"+id.split("_")[1]+" .tpg h5");if(h)h.textContent="Exemplos · "+g.f.length;}if((k==="k"||k==="c"||k==="t")&&tab==="conceitos")renderConcTabs();
 }
 async function gUpload(g,files){
   files=(files||[]).filter(f=>f&&f.size>0);if(!files.length)return;
@@ -2723,6 +2836,135 @@ const DZ="[data-gup],[data-gdrop],[data-tdrop],.capa .addph[data-capa],[data-orp
 document.addEventListener("dragover",e=>{const z=e.target.closest&&e.target.closest(DZ);if(z){e.preventDefault();z.classList.add("over");}});
 document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(DZ);if(z&&!z.contains(e.relatedTarget))z.classList.remove("over");});
 document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(DZ);if(!z)return;e.preventDefault();z.classList.remove("over");const fs=[...e.dataTransfer.files];if(z.dataset.orp!=null){const g=orG(z);if(g)orUpload(g,+z.dataset.orp,fs);return;}if(z.dataset.capa)capaUpload(z.dataset.capa,fs);else if(z.dataset.tdrop)gUpload(z.dataset.tdrop,fs);else if(z.dataset.gup)gUpload(z.dataset.gup,fs);else dropNew(fs);});
+
+// ---------- Atividade: Obrigação do preço (2 operações por pregão, durante 60 pregões) ----------
+let OB={lista:[],opc:null},obMes="",obDia="",obEdOpc=false;
+const OBMETA=60,OBPD=2,OBTF=["M15 - M2","M30 - M5","H1 - M10","H4 - H1"],OBOPC=["Teste na OPB","OT de OPB","OT de correção","OT de tendência"];
+const saveOB=(d=300)=>write("obrig",()=>OB,d);
+const obOpc=()=>OB.opc||(OB.opc=OBOPC.slice());
+const obIso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const obPts=v=>{if(v===""||v==null)return null;const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null;};
+const obFmt=n=>(n>0?"+":"")+n.toLocaleString("pt-BR",{maximumFractionDigits:2});
+const obBr=s=>s?s.split("-").reverse().join("/"):"sem data";
+const obCls=n=>n>0?"pos":n<0?"neg":"";
+const obOpN=()=>({tf:"",opr:"",pts:"",adi:"",txt:"",fotos:[]});
+const obNova=d=>({id:uid(),data:d,ops:[obOpN(),obOpN()],cr:Date.now()});
+const obOpV=o=>!o.tf&&!o.opr&&(o.pts===""||o.pts==null)&&!o.adi&&!o.txt&&!(o.fotos&&o.fotos.length);
+const obPV=p=>(p.ops||[]).every(obOpV);
+const obP=id=>OB.lista.find(x=>x.id===id);
+function obTot(p){let s=0,t=0;(p.ops||[]).forEach(o=>{const v=obPts(o.pts);if(v!==null){s+=v;t++;}});return {s,t};}
+function obDias(){const m={};OB.lista.forEach(p=>{if(!p.data)return;(p.ops||[]).forEach(o=>{if(obOpV(o))return;const x=m[p.data]||(m[p.data]={n:0,p:0,t:0});x.n++;const v=obPts(o.pts);if(v!==null){x.p+=v;x.t++;}});});return m;}
+function obOrd(){return OB.lista.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(a.cr||0)-(b.cr||0));}
+function obKpi(){
+  const dias=obDias(),pg=Object.keys(dias).length,all=[].concat(...OB.lista.map(p=>p.ops||[])).filter(o=>!obOpV(o)),ops=all.length,
+    vals=all.map(o=>obPts(o.pts)).filter(v=>v!==null),tot=vals.reduce((a,b)=>a+b,0),pos=vals.filter(v=>v>0).length,neg=vals.filter(v=>v<0).length,pct=Math.min(100,pg/OBMETA*100);
+  $("ob-kpi").innerHTML=`<div class="obk hl"><span>Pregões</span><b>${pg} <small>/ ${OBMETA}</small></b><i class="obbar"><i style="width:${pct.toFixed(1)}%"></i></i></div>
+    <div class="obk"><span>Operações</span><b>${ops} <small>/ ${OBMETA*OBPD}</small></b><em>${OBPD} por pregão</em></div>
+    <div class="obk"><span>Pontuação total</span><b class="${obCls(tot)}">${vals.length?obFmt(tot):"—"}</b><em>${vals.length?"média "+obFmt(Math.round(tot/vals.length*10)/10)+" por operação":"ainda sem pontuação"}</em></div>
+    <div class="obk"><span>Positivas</span><b class="pos">${pos}</b><em>${vals.length?Math.round(pos/vals.length*100)+"% das operações":"—"}</em></div>
+    <div class="obk"><span>Negativas</span><b class="neg">${neg}</b><em>${vals.length?Math.round(neg/vals.length*100)+"% das operações":"—"}</em></div>`;
+}
+function obCal(){
+  if(!obMes){const ds=OB.lista.map(p=>p.data).filter(Boolean).sort();obMes=(ds[ds.length-1]||obIso(new Date())).slice(0,7);}
+  const [Y,M]=obMes.split("-").map(Number),first=new Date(Y,M-1,1),last=new Date(Y,M,0),dias=obDias(),hoje=obIso(new Date());
+  const ini=new Date(first);ini.setDate(1-((first.getDay()+6)%7));
+  let cells="",mt=0,mn=0;
+  for(let w=new Date(ini);w<=last;w.setDate(w.getDate()+7)){
+    let wt=0,wn=0;
+    for(let i=0;i<5;i++){const d=new Date(w);d.setDate(w.getDate()+i);const iso=obIso(d),x=dias[iso],out=d.getMonth()!==M-1;
+      if(x&&!out){wt+=x.p;wn+=x.t;}
+      const c=x&&x.t?(x.p>0?"g":x.p<0?"l":"z"):"";
+      cells+=`<button class="obd ${out?"out":""} ${c} ${iso===hoje?"hj":""} ${iso===obDia?"sel":""}" data-obday="${iso}" ${out?"tabindex=\"-1\"":""} aria-label="${obBr(iso)}${x?", "+x.n+" operação"+(x.n>1?"ões":"")+(x.t?", "+obFmt(x.p)+" pontos":""):""}">
+        <span class="dn">${d.getDate()}</span>${x?`<b class="${obCls(x.p)}">${x.t?obFmt(x.p):"—"}</b><small>${x.n} de ${OBPD} op</small>`:""}</button>`;}
+    mt+=wt;mn+=wn;
+    cells+=`<div class="obw ${wn?(wt>0?"g":wt<0?"l":""):""}"><span>Semana</span><b class="${obCls(wt)}">${wn?obFmt(wt):"—"}</b></div>`;
+  }
+  const nome=first.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  $("ob-cal").innerHTML=`<div class="obch"><h3>Calendário de pontos</h3><div class="obnav"><button class="btn sm" data-obm="-1" aria-label="Mês anterior">‹</button><span>${nome}</span><button class="btn sm" data-obm="1" aria-label="Próximo mês">›</button></div><span class="obmt">No mês: <b class="${obCls(mt)}">${mn?obFmt(mt)+" pts":"—"}</b></span></div>
+    <div class="obg"><span class="hd">Seg</span><span class="hd">Ter</span><span class="hd">Qua</span><span class="hd">Qui</span><span class="hd">Sex</span><span class="hd">Semana</span>${cells}</div>
+    <p class="obleg"><i class="g"></i> pregão positivo <i class="l"></i> pregão negativo · clique num dia para abrir as 2 operações dele</p>`;
+}
+const obSel=(f,v,lista,lab)=>`<select data-obf="${f}" aria-label="${lab}"><option value="">—</option>${(v&&!lista.includes(v)?[v,...lista]:lista).map(t=>`<option ${t===v?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
+const obPtsTxt=v=>{const p=obPts(v);return `<span class="obpt ${p===null?"":obCls(p)}">${p===null?"":obFmt(p)+" pts"}</span>`;};
+function obOp(p,o,i){
+  const gid=p.id+"_"+i,l=obOpc(),ls=o.opr&&!l.includes(o.opr)?[...l,o.opr]:l;
+  return `<div class="obop" data-obn="${i}">
+    <div class="obtop2"><span class="obon">Operação ${i+1}</span><div class="obtabs" role="group" aria-label="Operacional">${ls.map(t=>`<button class="${t===o.opr?"on":""}" data-obopr="${esc(t)}" aria-pressed="${t===o.opr}">${esc(t)}</button>`).join("")}</div><span id="obo-${gid}">${obPtsTxt(o.pts)}</span></div>
+    <div class="obgal" data-obslot="o">${galHTML("o",gid,o.fotos||(o.fotos=[]),"Print "+(i+1))}</div>
+    <textarea class="obcm" data-obf="txt" rows="2" maxlength="400" placeholder="Explicação curta da operação" aria-label="Explicação curta">${esc(o.txt||"")}</textarea>
+    <div class="obbot"><label>Tempo${obSel("tf",o.tf,OBTF,"Tempo analítico e de gatilho")}</label>
+      <label>Pontos<input type="text" inputmode="decimal" data-obf="pts" value="${esc(o.pts??"")}" placeholder="ex.: -80"></label>
+      <span class="obbl">Entrei adiantado?</span><div class="obsn" role="group" aria-label="Entrei adiantado?"><button class="${o.adi==="sim"?"on":""}" data-obadi="sim" aria-pressed="${o.adi==="sim"}">Sim</button><button class="${o.adi==="nao"?"on":""}" data-obadi="nao" aria-pressed="${o.adi==="nao"}">Não</button></div></div>
+  </div>`;
+}
+function obTotTxt(p){const t=obTot(p);return t.t?`Total do pregão: <b class="${obCls(t.s)}">${obFmt(t.s)} pts</b>`:"";}
+function obCard(p){
+  const dup=p.data&&OB.lista.filter(x=>x.data===p.data).length>1;
+  return `<article class="obpg" id="ob-${p.id}" data-obid="${p.id}">
+    <div class="obh"><h3>Operações</h3><input class="obdt" type="date" data-obp="data" value="${esc(p.data||"")}" aria-label="Data do pregão"><span class="obtt" id="obt-${p.id}">${obTotTxt(p)}</span>
+      <button class="btn sm ghost obdel ${armed==="ob"+p.id?"arm":""}" data-obdel="${p.id}">${armed==="ob"+p.id?"Apagar este pregão?":"Apagar pregão"}</button></div>
+    ${dup?`<p class="obwarn">Já existe outro pregão com a data ${obBr(p.data)}.</p>`:""}
+    <div class="obduo">${(p.ops||(p.ops=[obOpN(),obOpN()])).map((o,i)=>obOp(p,o,i)).join("")}</div>
+  </article>`;
+}
+function obOpcHTML(){
+  return `<div class="obopc"><span>Botões do operacional:</span>${obOpc().map((t,i)=>`<span class="obchip">${esc(t)}<button data-obrm="${i}" aria-label="Tirar ${esc(t)}">×</button></span>`).join("")}
+    <input id="ob-novo" maxlength="40" placeholder="Nova opção…" aria-label="Nova opção do operacional"><button class="btn sm" data-obadd>Adicionar</button></div>`;
+}
+function obList(){
+  const l=obOrd().filter(p=>!obDia||p.data===obDia);
+  $("ob-ops").innerHTML=`<div class="obbar2"><h3>${obDia?`Pregão ${obBr(obDia)}`:"Todos os pregões"}</h3>${obDia?`<button class="btn sm ghost" data-obtodas>Ver todos</button>`:""}<button class="btn sm ghost" data-obopc aria-expanded="${obEdOpc}">Editar botões do operacional</button><button class="btn pri" data-obnew>+ Novo pregão</button></div>
+    ${obEdOpc?obOpcHTML():""}
+    ${l.length?l.map(obCard).join(""):`<p class="obvz">Nenhum pregão ainda. Clique num dia do calendário ou em “+ Novo pregão”.</p>`}`;
+  document.querySelectorAll("#ob-ops textarea").forEach(t=>{if(typeof autosize==="function")autosize(t);});
+}
+function obSum(){obKpi();obCal();}
+function renderOb(){obSum();obList();}
+function obLimpa(){const n=OB.lista.length;OB.lista=OB.lista.filter(p=>!obPV(p));if(OB.lista.length!==n)saveOB(0);}
+function obAbre(id){const el=id?$("ob-"+id):document.querySelector("#ob-ops .obpg");if(!el)return;el.scrollIntoView({behavior:"smooth",block:"start"});const t=el.querySelector("[data-obf=tf]");if(t)setTimeout(()=>t.focus({preventScroll:true}),350);}
+function obIr(d){obLimpa();armed=null;obDia=d;obMes=d.slice(0,7);let p=OB.lista.find(x=>x.data===d);if(!p){p=obNova(d);OB.lista.push(p);saveOB(0);}renderOb();obAbre(p.id);}
+function obAddOpc(){const i=$("ob-novo"),v=(i&&i.value||"").trim();if(!v)return;if(!obOpc().some(t=>t.toLowerCase()===v.toLowerCase())){OB.opc.push(v);saveOB(0);}obList();const n=$("ob-novo");if(n)n.focus();}
+$("v-obrig").addEventListener("click",e=>{
+  const x=e.target;
+  const m=x.closest("[data-obm]");if(m){const [Y,M]=obMes.split("-").map(Number),d=new Date(Y,M-1+ +m.dataset.obm,1);obMes=obIso(d).slice(0,7);obCal();return;}
+  const dy=x.closest("[data-obday]");if(dy){obIr(dy.dataset.obday);return;}
+  if(x.closest("[data-obtodas]")){obLimpa();obDia="";renderOb();return;}
+  if(x.closest("[data-obnew]")){obIr(obIso(new Date()));return;}
+  if(x.closest("[data-obopc]")){obEdOpc=!obEdOpc;obList();return;}
+  if(x.closest("[data-obadd]")){obAddOpc();return;}
+  const rm=x.closest("[data-obrm]");if(rm){obOpc().splice(+rm.dataset.obrm,1);saveOB(0);obList();return;}
+  const or=x.closest("[data-obopr]");if(or){const c=or.closest("[data-obid]"),p=c&&obP(c.dataset.obid),o=p&&p.ops[+or.closest("[data-obn]").dataset.obn];if(!o)return;
+    o.opr=o.opr===or.dataset.obopr?"":or.dataset.obopr;p.upd=Date.now();saveOB(0);
+    or.parentElement.querySelectorAll("button").forEach(b=>{const on=b.dataset.obopr===o.opr;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});obSum();return;}
+  const ad=x.closest("[data-obadi]");if(ad){const c=ad.closest("[data-obid]"),p=c&&obP(c.dataset.obid),o=p&&p.ops[+ad.closest("[data-obn]").dataset.obn];if(!o)return;
+    o.adi=o.adi===ad.dataset.obadi?"":ad.dataset.obadi;p.upd=Date.now();saveOB(0);
+    ad.parentElement.querySelectorAll("button").forEach(b=>{const on=b.dataset.obadi===o.adi;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});obSum();return;}
+  const dl=x.closest("[data-obdel]");if(dl){const id=dl.dataset.obdel;if(armed!=="ob"+id){armed="ob"+id;obList();return;}armed=null;
+    const i=OB.lista.findIndex(p=>p.id===id);if(i>=0){const p=OB.lista[i];OB.lista.splice(i,1);saveOB(0);if(typeof assets!=="undefined"&&assets)(p.ops||[]).forEach(o=>(o.fotos||[]).forEach(f=>assets.delete(f.id).catch(()=>{})));}
+    renderOb();toast("Pregão apagado.",true);return;}
+});
+$("v-obrig").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ob-novo"){e.preventDefault();obAddOpc();}});
+function obEdit(e){
+  const x=e.target,ds=x.dataset||{};if(!ds.obf&&!ds.obp)return;const c=x.closest("[data-obid]");if(!c)return;const p=obP(c.dataset.obid);if(!p)return;
+  if(ds.obp==="data"){if(e.type!=="change")return;p.data=x.value;p.upd=Date.now();saveOB(0);if(p.data){obMes=p.data.slice(0,7);if(obDia)obDia=p.data;}obSum();obList();return;}
+  const n=+x.closest("[data-obn]").dataset.obn,o=p.ops[n],f=ds.obf;if(!o)return;
+  o[f]=x.value;p.upd=Date.now();saveOB(f==="txt"?800:300);
+  if(f==="txt"){if(typeof autosize==="function")autosize(x);return;}
+  if(f==="pts"){const h=$("obo-"+p.id+"_"+n);if(h)h.innerHTML=obPtsTxt(o.pts);const t=$("obt-"+p.id);if(t)t.innerHTML=obTotTxt(p);}
+  obSum();
+}
+$("v-obrig").addEventListener("input",obEdit);
+$("v-obrig").addEventListener("change",obEdit);
+document.addEventListener("paste",e=>{
+  if(tab!=="obrig")return;
+  const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==="file").map(i=>i.getAsFile()).filter(Boolean);
+  if(!fs.length)return;e.preventDefault();
+  const a=document.activeElement,cl=s=>a&&a.closest&&a.closest(s),c=cl("[data-obid]"),on=cl("[data-obn]"),sl=cl("[data-obslot]");
+  const p=(c&&obP(c.dataset.obid))||obOrd().filter(y=>!obDia||y.data===obDia)[0];
+  if(!p){toast("Abra um pregão antes de colar o print.");return;}
+  let n=on?+on.dataset.obn:p.ops.findIndex(o=>!(o.fotos||[]).length);if(n<0)n=0;const k="o";
+  gUpload(k+"|"+p.id+"_"+n,fs);
+});
 
 // ---------- Perguntar ao Claude ----------
 let sampleFn=null,imgMax=0;const iaBusy={},iaCtl={};
@@ -3012,6 +3254,7 @@ function applyDoc(base,x){
   else if(base==="duvidas")D={casos:x.casos||[]};
   else if(base==="exerc")X={r:x.r||{},prat:x.prat||[]};
   else if(base==="replays")R={lista:x.lista||[]};
+  else if(base==="obrig")OB={lista:x.lista||[],opc:x.opc||null};
 }
 let pfForm=null;
 function renderPerfil(){
