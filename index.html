@@ -910,6 +910,12 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .obleg i.g{background:rgba(79,208,143,.35);border:1px solid rgba(79,208,143,.7)}
 .obleg i.l{background:rgba(255,107,120,.35);border:1px solid rgba(255,107,120,.7)}
 .obops{display:grid;gap:12px}
+.obat{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.obatb{display:flex;gap:6px;flex-wrap:wrap}
+.obatb button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;letter-spacing:.06em;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 16px}
+.obatb button:hover{border-color:var(--accent)}
+.obatb button:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+.obatb button.on{background:rgba(224,180,110,.16);border-color:var(--accent);color:var(--accent);font-weight:600}
 .obbar2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .obbar2 [data-obopc]{margin-left:auto}
 .obwarn{margin:0;padding:6px 12px;border-radius:8px;background:rgba(255,107,120,.1);border:1px solid rgba(255,107,120,.4);font-size:13px}
@@ -2841,6 +2847,8 @@ document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(
 
 // ---------- Atividade: Obrigação do preço (2 operações por pregão, durante 60 pregões) ----------
 let OB={lista:[],opc:null},obMes="",obDia="",obEdOpc=false;
+const OBAT=["WINFUT","XAU/USD","BTC","OUTRO"];let obAt="WINFUT";try{obAt=localStorage.getItem("ob-at")||obAt;}catch(_){}if(!OBAT.includes(obAt))obAt="WINFUT";
+const obAtv=p=>p.ativo||"WINFUT",obL=()=>OB.lista.filter(p=>obAtv(p)===obAt);
 const OBMETA=60,OBPD=2,OBTF=["M15 - M2","M30 - M5","H1 - M10","H4 - H1"],OBOPC=["Teste na OPB","OT de OPB","OT de correção","OT de tendência","Correção 100%","Outras"];
 const saveOB=(d=300)=>write("obrig",()=>OB,d);
 const obOpc=()=>{if(!OB.opc)OB.opc=OBOPC.slice();if((OB.opcV||0)<2){["Correção 100%","Outras"].forEach(t=>{if(!OB.opc.includes(t))OB.opc.push(t);});OB.opcV=2;}return OB.opc;};
@@ -2850,15 +2858,15 @@ const obFmt=n=>(n>0?"+":"")+n.toLocaleString("pt-BR",{maximumFractionDigits:2});
 const obBr=s=>s?s.split("-").reverse().join("/"):"sem data";
 const obCls=n=>n>0?"pos":n<0?"neg":"";
 const obOpN=()=>({tf:"",opr:"",pts:"",adi:"",txt:"",fotos:[]});
-const obNova=d=>({id:uid(),data:d,ops:[obOpN(),obOpN()],cr:Date.now()});
+const obNova=d=>({id:uid(),data:d,ativo:obAt,ops:[obOpN(),obOpN()],cr:Date.now()});
 const obOpV=o=>!o.tf&&!o.opr&&(o.pts===""||o.pts==null)&&!o.adi&&!o.txt&&!(o.fotos&&o.fotos.length);
 const obPV=p=>(p.ops||[]).every(obOpV);
 const obP=id=>OB.lista.find(x=>x.id===id);
 function obTot(p){let s=0,t=0;(p.ops||[]).forEach(o=>{const v=obPts(o.pts);if(v!==null){s+=v;t++;}});return {s,t};}
-function obDias(){const m={};OB.lista.forEach(p=>{if(!p.data)return;(p.ops||[]).forEach(o=>{if(obOpV(o))return;const x=m[p.data]||(m[p.data]={n:0,p:0,t:0});x.n++;const v=obPts(o.pts);if(v!==null){x.p+=v;x.t++;}});});return m;}
-function obOrd(){return OB.lista.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(a.cr||0)-(b.cr||0));}
+function obDias(){const m={};obL().forEach(p=>{if(!p.data)return;(p.ops||[]).forEach(o=>{if(obOpV(o))return;const x=m[p.data]||(m[p.data]={n:0,p:0,t:0});x.n++;const v=obPts(o.pts);if(v!==null){x.p+=v;x.t++;}});});return m;}
+function obOrd(){return obL().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(a.cr||0)-(b.cr||0));}
 function obKpi(){
-  const dias=obDias(),pg=Object.keys(dias).length,all=[].concat(...OB.lista.map(p=>p.ops||[])).filter(o=>!obOpV(o)),ops=all.length,
+  const dias=obDias(),pg=Object.keys(dias).length,all=[].concat(...obL().map(p=>p.ops||[])).filter(o=>!obOpV(o)),ops=all.length,
     vals=all.map(o=>obPts(o.pts)).filter(v=>v!==null),tot=vals.reduce((a,b)=>a+b,0),pos=vals.filter(v=>v>0).length,neg=vals.filter(v=>v<0).length,pct=Math.min(100,pg/OBMETA*100);
   $("ob-kpi").innerHTML=`<div class="obk hl"><span>Pregões</span><b>${pg} <small>/ ${OBMETA}</small></b><i class="obbar"><i style="width:${pct.toFixed(1)}%"></i></i></div>
     <div class="obk"><span>Operações</span><b>${ops} <small>/ ${OBMETA*OBPD}</small></b><em>${OBPD} por pregão</em></div>
@@ -2867,7 +2875,7 @@ function obKpi(){
     <div class="obk"><span>Negativas</span><b class="neg">${neg}</b><em>${vals.length?Math.round(neg/vals.length*100)+"% das operações":"—"}</em></div>`;
 }
 function obCal(){
-  if(!obMes){const ds=OB.lista.map(p=>p.data).filter(Boolean).sort();obMes=(ds[ds.length-1]||obIso(new Date())).slice(0,7);}
+  if(!obMes){const ds=obL().map(p=>p.data).filter(Boolean).sort();obMes=(ds[ds.length-1]||obIso(new Date())).slice(0,7);}
   const [Y,M]=obMes.split("-").map(Number),first=new Date(Y,M-1,1),last=new Date(Y,M,0),dias=obDias(),hoje=obIso(new Date());
   const ini=new Date(first);ini.setDate(1-((first.getDay()+6)%7));
   let cells="",mt=0,mn=0;
@@ -2901,7 +2909,7 @@ function obOp(p,o,i){
 }
 function obTotTxt(p){const t=obTot(p);return t.t?`Total do pregão: <b class="${obCls(t.s)}">${obFmt(t.s)} pts</b>`:"";}
 function obCard(p){
-  const dup=p.data&&OB.lista.filter(x=>x.data===p.data).length>1;
+  const dup=p.data&&obL().filter(x=>x.data===p.data).length>1;
   return `<article class="obpg" id="ob-${p.id}" data-obid="${p.id}">
     <div class="obh"><h3>Operações</h3><input class="obdt" type="date" data-obp="data" value="${esc(p.data||"")}" aria-label="Data do pregão"><span class="obtt" id="obt-${p.id}">${obTotTxt(p)}</span>
       <button class="btn sm ghost obdel ${armed==="ob"+p.id?"arm":""}" data-obdel="${p.id}">${armed==="ob"+p.id?"Apagar este pregão?":"Apagar pregão"}</button></div>
@@ -2916,20 +2924,23 @@ function obOpcHTML(){
 function obList(){
   if(!obDia){$("ob-ops").innerHTML="";return;}
   const l=obOrd().filter(p=>p.data===obDia);
-  $("ob-ops").innerHTML=`<div class="obbar2"><h3>${obDia?`Pregão ${obBr(obDia)}`:"Todos os pregões"}</h3>${obDia?`<button class="btn sm ghost" data-obtodas>Fechar</button>`:""}<button class="btn sm ghost" data-obopc aria-expanded="${obEdOpc}">Editar botões do operacional</button><button class="btn pri" data-obnew>+ Novo pregão</button></div>
+  $("ob-ops").innerHTML=`<div class="obbar2"><h3>Pregão ${obBr(obDia)} · ${esc(obAt)}</h3>${obDia?`<button class="btn sm ghost" data-obtodas>Fechar</button>`:""}<button class="btn sm ghost" data-obopc aria-expanded="${obEdOpc}">Editar botões do operacional</button><button class="btn pri" data-obnew>+ Novo pregão</button></div>
     ${obEdOpc?obOpcHTML():""}
     ${l.length?l.map(obCard).join(""):`<p class="obvz">Nenhum pregão ainda. Clique num dia do calendário ou em “+ Novo pregão”.</p>`}`;
   document.querySelectorAll("#ob-ops textarea").forEach(t=>{if(typeof autosize==="function")autosize(t);});
 }
 function obSum(){obKpi();obCal();}
-function renderOb(){obSum();obList();}
+function obAtBar(){let el=$("ob-at");if(!el){el=document.createElement("div");el.id="ob-at";el.className="obat";$("ob-kpi").before(el);}
+  el.innerHTML=`<h3>Ativos</h3><div class="obatb" role="group" aria-label="Ativo">${OBAT.map(a=>`<button class="${a===obAt?"on":""}" data-obat="${a}" aria-pressed="${a===obAt}">${a}</button>`).join("")}</div>`;}
+function renderOb(){obAtBar();obSum();obList();}
 function obLimpa(){const n=OB.lista.length;OB.lista=OB.lista.filter(p=>!obPV(p));if(OB.lista.length!==n)saveOB(0);}
 function obAbre(id){const el=id?$("ob-"+id):document.querySelector("#ob-ops .obpg");if(!el)return;el.scrollIntoView({behavior:"smooth",block:"start"});const t=el.querySelector("[data-obf=tf]");if(t)setTimeout(()=>t.focus({preventScroll:true}),350);}
-function obIr(d){obLimpa();armed=null;obDia=d;obMes=d.slice(0,7);let p=OB.lista.find(x=>x.data===d);if(!p){p=obNova(d);OB.lista.push(p);saveOB(0);}renderOb();obAbre(p.id);}
+function obIr(d){obLimpa();armed=null;obDia=d;obMes=d.slice(0,7);let p=obL().find(x=>x.data===d);if(!p){p=obNova(d);OB.lista.push(p);saveOB(0);}renderOb();obAbre(p.id);}
 function obAddOpc(){const i=$("ob-novo"),v=(i&&i.value||"").trim();if(!v)return;if(!obOpc().some(t=>t.toLowerCase()===v.toLowerCase())){OB.opc.push(v);saveOB(0);}obList();const n=$("ob-novo");if(n)n.focus();}
 $("v-obrig").addEventListener("click",e=>{
   const x=e.target;
   const m=x.closest("[data-obm]");if(m){const [Y,M]=obMes.split("-").map(Number),d=new Date(Y,M-1+ +m.dataset.obm,1);obMes=obIso(d).slice(0,7);obCal();return;}
+  const at=x.closest("[data-obat]");if(at){obLimpa();armed=null;obAt=at.dataset.obat;try{localStorage.setItem("ob-at",obAt);}catch(_){}obDia="";obMes="";renderOb();return;}
   const dy=x.closest("[data-obday]");if(dy){obIr(dy.dataset.obday);return;}
   if(x.closest("[data-obtodas]")){obLimpa();obDia="";renderOb();return;}
   if(x.closest("[data-obnew]")){obIr(obIso(new Date()));return;}
