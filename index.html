@@ -923,6 +923,17 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .obatb button:hover{border-color:var(--accent)}
 .obatb button:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
 .obatb button.on{background:rgba(224,180,110,.16);border-color:var(--accent);color:var(--accent);font-weight:600}
+.obfil{margin-left:auto}
+.obfil button[data-obfil="obr"].on{background:rgba(255,154,60,.13);border-color:#ff9a3c;color:#ff9a3c}
+.obobr{all:unset;box-sizing:border-box;cursor:pointer;font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:7px 18px;white-space:nowrap}
+.obobr:hover{border-color:#ff9a3c;color:#ff9a3c}
+.obobr:focus-visible{outline:1px solid #ff9a3c;outline-offset:1px}
+.obobr.on{color:#ff9a3c;border-color:#ff9a3c;background:rgba(255,154,60,.12)}
+.obpar{display:grid;gap:8px}
+.obpar.ob .obop{border-color:rgba(255,154,60,.3)}
+.obph{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px dashed var(--line)}
+.obph>span{flex:1;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.obmais{justify-self:start;font-size:12px}
 .obbar2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .obbar2 [data-obopc]{margin-left:auto}
 .obwarn{margin:0;padding:6px 12px;border-radius:8px;background:rgba(255,107,120,.1);border:1px solid rgba(255,107,120,.4);font-size:13px}
@@ -2867,15 +2878,22 @@ const obFmt=n=>(n>0?"+":"")+n.toLocaleString("pt-BR",{maximumFractionDigits:2});
 const obBr=s=>s?s.split("-").reverse().join("/"):"sem data";
 const obCls=n=>n>0?"pos":n<0?"neg":"";
 const obOpN=()=>({tf:"",opr:"",pts:"",adi:"",txt:"",fotos:[]});
-const obNova=d=>({id:uid(),data:d,ativo:obAt,ops:[obOpN(),obOpN()],cr:Date.now()});
+// filtro: "todas" as operações ou só as marcadas como obrigação (cada par de operações tem o seu botão Obrigação)
+let obFil="todas";try{obFil=localStorage.getItem("ob-fil")||obFil;}catch(_){}if(obFil!=="obr")obFil="todas";
+const obNova=d=>({id:uid(),data:d,ativo:obAt,ops:[obOpN(),obOpN()],obr:[obFil==="obr"],cr:Date.now()});
 const obOpV=o=>!o.tf&&!o.opr&&(o.pts===""||o.pts==null)&&!o.adi&&!o.txt&&!(o.fotos&&o.fotos.length);
 const obPV=p=>(p.ops||[]).every(obOpV);
 const obP=id=>OB.lista.find(x=>x.id===id);
-function obTot(p){let s=0,t=0;(p.ops||[]).forEach(o=>{const v=obPts(o.pts);if(v!==null){s+=v;t++;}});return {s,t};}
-function obDias(){const m={};obL().forEach(p=>{if(!p.data)return;(p.ops||[]).forEach(o=>{if(obOpV(o))return;const x=m[p.data]||(m[p.data]={n:0,p:0,t:0});x.n++;const v=obPts(o.pts);if(v!==null){x.p+=v;x.t++;}});});return m;}
+const obNP=p=>Math.ceil(((p.ops||[]).length)/2);
+// pregões antigos (de antes do botão) eram todos de obrigação: o 1º par conta como obrigação
+const obOb=(p,k)=>p.obr?!!p.obr[k]:k===0;
+const obPares=p=>{const r=[];for(let k=0;k<obNP(p);k++)if(obFil!=="obr"||obOb(p,k))r.push(k);return r;};
+const obOpsF=p=>[].concat(...obPares(p).map(k=>(p.ops||[]).slice(2*k,2*k+2)));
+function obTot(p){let s=0,t=0;obOpsF(p).forEach(o=>{const v=obPts(o.pts);if(v!==null){s+=v;t++;}});return {s,t};}
+function obDias(){const m={};obL().forEach(p=>{if(!p.data)return;obOpsF(p).forEach(o=>{if(obOpV(o))return;const x=m[p.data]||(m[p.data]={n:0,p:0,t:0});x.n++;const v=obPts(o.pts);if(v!==null){x.p+=v;x.t++;}});});return m;}
 function obOrd(){return obL().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(a.cr||0)-(b.cr||0));}
 function obKpi(){
-  const dias=obDias(),pg=Object.keys(dias).length,all=[].concat(...obL().map(p=>p.ops||[])).filter(o=>!obOpV(o)),ops=all.length,
+  const dias=obDias(),pg=Object.keys(dias).length,all=[].concat(...obL().map(obOpsF)).filter(o=>!obOpV(o)),ops=all.length,
     vals=all.map(o=>obPts(o.pts)).filter(v=>v!==null),tot=vals.reduce((a,b)=>a+b,0),pos=vals.filter(v=>v>0).length,neg=vals.filter(v=>v<0).length,pct=Math.min(100,pg/OBMETA*100);
   $("ob-kpi").innerHTML=`<div class="obk hl"><span>Pregões</span><b>${pg} <small>/ ${OBMETA}</small></b><i class="obbar"><i style="width:${pct.toFixed(1)}%"></i></i></div>
     <div class="obk"><span>Operações</span><b>${ops} <small>/ ${OBMETA*OBPD}</small></b><em>${OBPD} por pregão</em></div>
@@ -2894,14 +2912,14 @@ function obCal(){
       if(x&&!out){wt+=x.p;wn+=x.t;}
       const c=x&&x.t?(x.p>0?"g":x.p<0?"l":"z"):"";
       cells+=`<button class="obd ${out?"out":""} ${c} ${iso===hoje?"hj":""} ${iso===obDia?"sel":""}" data-obday="${iso}" ${out?"tabindex=\"-1\"":""} aria-label="${obBr(iso)}${x?", "+x.n+" operação"+(x.n>1?"ões":"")+(x.t?", "+obFmt(x.p)+" pontos":""):""}">
-        <span class="dn">${d.getDate()}</span>${x?`<b class="${obCls(x.p)}">${x.t?obFmt(x.p):"—"}</b><small>${x.n} de ${OBPD} op</small>`:""}</button>`;}
+        <span class="dn">${d.getDate()}</span>${x?`<b class="${obCls(x.p)}">${x.t?obFmt(x.p):"—"}</b><small>${x.n} op</small>`:""}</button>`;}
     mt+=wt;mn+=wn;
     cells+=`<div class="obw ${wn?(wt>0?"g":wt<0?"l":""):""}"><span>Semana</span><b class="${obCls(wt)}">${wn?obFmt(wt):"—"}</b></div>`;
   }
   const nome=first.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
   $("ob-cal").innerHTML=`<div class="obch"><h3>Calendário de pontos</h3><div class="obnav"><button class="btn sm" data-obm="-1" aria-label="Mês anterior">‹</button><span>${nome}</span><button class="btn sm" data-obm="1" aria-label="Próximo mês">›</button></div><span class="obmt">No mês: <b class="${obCls(mt)}">${mn?obFmt(mt)+" pts":"—"}</b></span></div>
     <div class="obg"><span class="hd">Seg</span><span class="hd">Ter</span><span class="hd">Qua</span><span class="hd">Qui</span><span class="hd">Sex</span><span class="hd">Semana</span>${cells}</div>
-    <p class="obleg"><i class="g"></i> pregão positivo <i class="l"></i> pregão negativo · clique num dia para abrir as 2 operações dele</p>`;
+    <p class="obleg"><i class="g"></i> pregão positivo <i class="l"></i> pregão negativo · clique num dia para abrir as operações dele${obFil==="obr"?" · <b>mostrando só as obrigações</b>":""}</p>`;
 }
 const obSel=(f,v,lista,lab)=>`<select data-obf="${f}" aria-label="${lab}"><option value="">—</option>${(v&&!lista.includes(v)?[v,...lista]:lista).map(t=>`<option ${t===v?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
 const obPtsTxt=v=>{const p=obPts(v);return `<span class="obpt ${p===null?"":obCls(p)}">${p===null?"":obFmt(p)+" pts"}</span>`;};
@@ -2917,13 +2935,20 @@ function obOp(p,o,i){
   </div>`;
 }
 function obTotTxt(p){const t=obTot(p);return t.t?`Total do pregão: <b class="${obCls(t.s)}">${obFmt(t.s)} pts</b>`:"";}
+const obBtObr=(p,k)=>{const on=obOb(p,k);return `<button class="obobr ${on?"on":""}" data-obobr="${k}" aria-pressed="${on}" title="Marcar as operações ${2*k+1} e ${2*k+2} como obrigação do preço">${on?"✓ ":""}Obrigação</button>`;};
 function obCard(p){
-  const dup=p.data&&obL().filter(x=>x.data===p.data).length>1;
+  if(!p.ops||!p.ops.length)p.ops=[obOpN(),obOpN()];if(p.ops.length%2)p.ops.push(obOpN());
+  const dup=p.data&&obL().filter(x=>x.data===p.data).length>1,ks=obPares(p),np=obNP(p),k0=ks[0]===0;
+  const par=k=>{const ar=armed==="obp"+p.id+"_"+k;
+    return `<div class="obpar ${obOb(p,k)?"ob":""}" data-obpar="${k}">
+      ${k===0&&k0?"":`<div class="obph"><span>Operações ${2*k+1} e ${2*k+2}</span>${obBtObr(p,k)}${k>0?`<button class="btn sm ghost obdel ${ar?"arm":""}" data-obrmpar="${k}">${ar?"Tirar estas 2?":"Tirar estas 2"}</button>`:""}</div>`}
+      <div class="obduo">${obOp(p,p.ops[2*k],2*k)}${obOp(p,p.ops[2*k+1],2*k+1)}</div></div>`;};
   return `<article class="obpg" id="ob-${p.id}" data-obid="${p.id}">
     <div class="obh"><h3>Operações</h3><input class="obdt" type="date" data-obp="data" value="${esc(p.data||"")}" aria-label="Data do pregão"><span class="obtt" id="obt-${p.id}">${obTotTxt(p)}</span>
-      <button class="btn sm ghost obdel ${armed==="ob"+p.id?"arm":""}" data-obdel="${p.id}">${armed==="ob"+p.id?"Apagar este pregão?":"Apagar pregão"}</button></div>
+      ${k0?obBtObr(p,0):""}<button class="btn sm ghost obdel ${armed==="ob"+p.id?"arm":""}" data-obdel="${p.id}">${armed==="ob"+p.id?"Apagar este pregão?":"Apagar pregão"}</button></div>
     ${dup?`<p class="obwarn">Já existe outro pregão com a data ${obBr(p.data)}.</p>`:""}
-    <div class="obduo">${(p.ops||(p.ops=[obOpN(),obOpN()])).map((o,i)=>obOp(p,o,i)).join("")}</div>
+    ${ks.length?ks.map(par).join(""):`<p class="obvz">Nenhuma operação marcada como obrigação neste pregão${np?` (tem ${np*2} operações em “Todas as operações”)`:""}.</p>`}
+    <button class="btn sm obmais" data-obmais title="Mais um par de prints lado a lado">+ 2 operações</button>
   </article>`;
 }
 function obOpcHTML(){
@@ -2931,24 +2956,43 @@ function obOpcHTML(){
     <input id="ob-novo" maxlength="40" placeholder="Nova opção…" aria-label="Nova opção do operacional"><button class="btn sm" data-obadd>Adicionar</button></div>`;
 }
 function obList(){
-  if(!obDia){$("ob-ops").innerHTML="";return;}
-  const l=obOrd().filter(p=>p.data===obDia);
-  $("ob-ops").innerHTML=`<div class="obbar2"><h3>Pregão ${obBr(obDia)} · ${esc(obAt)}</h3>${obDia?`<button class="btn sm ghost" data-obtodas>Fechar</button>`:""}<button class="btn sm ghost" data-obopc aria-expanded="${obEdOpc}">Editar botões do operacional</button><button class="btn pri" data-obnew>+ Novo pregão</button></div>
+  // sem dia aberto: no filtro "Só obrigações" reúne todas as obrigações do mês do calendário
+  if(!obDia&&obFil!=="obr"){$("ob-ops").innerHTML="";return;}
+  const mesN=obMes?new Date(+obMes.slice(0,4),+obMes.slice(5,7)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}):"";
+  const l=obDia?obOrd().filter(p=>p.data===obDia):obOrd().filter(p=>p.data&&p.data.slice(0,7)===obMes&&obOpsF(p).some(o=>!obOpV(o)));
+  const tit=obDia?`Pregão ${obBr(obDia)} · ${esc(obAt)}`:`Obrigações de ${esc(mesN)} · ${esc(obAt)}`;
+  $("ob-ops").innerHTML=`<div class="obbar2"><h3>${tit}</h3>${obDia?`<button class="btn sm ghost" data-obtodas>Fechar</button>`:""}<button class="btn sm ghost" data-obopc aria-expanded="${obEdOpc}">Editar botões do operacional</button><button class="btn pri" data-obnew>+ Novo pregão</button></div>
     ${obEdOpc?obOpcHTML():""}
-    ${l.length?l.map(obCard).join(""):`<p class="obvz">Nenhum pregão ainda. Clique num dia do calendário ou em “+ Novo pregão”.</p>`}`;
+    ${l.length?l.map(obCard).join(""):`<p class="obvz">${obDia?"Nenhum pregão ainda. Clique num dia do calendário ou em “+ Novo pregão”.":"Nenhuma obrigação marcada neste mês."}</p>`}`;
   document.querySelectorAll("#ob-ops textarea").forEach(t=>{if(typeof autosize==="function")autosize(t);});
 }
 function obSum(){obKpi();obCal();}
 function obAtBar(){let el=$("ob-at");if(!el){el=document.createElement("div");el.id="ob-at";el.className="obat";$("ob-kpi").before(el);}
-  el.innerHTML=`<h3>Ativos</h3><div class="obatb" role="group" aria-label="Ativo">${OBAT.map(a=>`<button class="${a===obAt?"on":""}" data-obat="${a}" aria-pressed="${a===obAt}">${a}</button>`).join("")}</div>`;}
+  el.innerHTML=`<h3>Ativos</h3><div class="obatb" role="group" aria-label="Ativo">${OBAT.map(a=>`<button class="${a===obAt?"on":""}" data-obat="${a}" aria-pressed="${a===obAt}">${a}</button>`).join("")}</div>
+    <div class="obatb obfil" role="group" aria-label="Mostrar">${[["todas","Todas as operações"],["obr","Só obrigações"]].map(([v,t])=>`<button class="${v===obFil?"on":""}" data-obfil="${v}" aria-pressed="${v===obFil}">${t}</button>`).join("")}</div>`;}
 function renderOb(){obAtBar();obSum();obList();}
-function obLimpa(){const n=OB.lista.length;OB.lista=OB.lista.filter(p=>!obPV(p));if(OB.lista.length!==n)saveOB(0);}
+// tira pares extras que ficaram vazios e pregões vazios
+function obLimpa(){let m=false;
+  OB.lista.forEach(p=>{for(let k=obNP(p)-1;k>=1;k--){const a=p.ops.slice(2*k,2*k+2);if(a.every(obOpV)){p.ops.splice(2*k,2);if(p.obr)p.obr.splice(k,1);m=true;}}});
+  const n=OB.lista.length;OB.lista=OB.lista.filter(p=>!obPV(p));if(m||OB.lista.length!==n)saveOB(0);}
 function obAbre(id){const el=id?$("ob-"+id):document.querySelector("#ob-ops .obpg");if(!el)return;el.scrollIntoView({behavior:"smooth",block:"start"});const t=el.querySelector("[data-obf=tf]");if(t)setTimeout(()=>t.focus({preventScroll:true}),350);}
 function obIr(d){obLimpa();armed=null;obDia=d;obMes=d.slice(0,7);let p=obL().find(x=>x.data===d);if(!p){p=obNova(d);OB.lista.push(p);saveOB(0);}renderOb();obAbre(p.id);}
 function obAddOpc(){const i=$("ob-novo"),v=(i&&i.value||"").trim();if(!v)return;if(!obOpc().some(t=>t.toLowerCase()===v.toLowerCase())){OB.opc.push(v);saveOB(0);}obList();const n=$("ob-novo");if(n)n.focus();}
 $("v-obrig").addEventListener("click",e=>{
   const x=e.target;
-  const m=x.closest("[data-obm]");if(m){const [Y,M]=obMes.split("-").map(Number),d=new Date(Y,M-1+ +m.dataset.obm,1);obMes=obIso(d).slice(0,7);obCal();return;}
+  const m=x.closest("[data-obm]");if(m){const [Y,M]=obMes.split("-").map(Number),d=new Date(Y,M-1+ +m.dataset.obm,1);obMes=obIso(d).slice(0,7);obCal();if(!obDia)obList();return;}
+  const fl=x.closest("[data-obfil]");if(fl){obLimpa();armed=null;obFil=fl.dataset.obfil;try{localStorage.setItem("ob-fil",obFil);}catch(_){}renderOb();return;}
+  const ob=x.closest("[data-obobr]");if(ob){const c=ob.closest("[data-obid]"),p=c&&obP(c.dataset.obid),k=+ob.dataset.obobr;if(!p)return;
+    if(!p.obr)p.obr=[true];const on=!obOb(p,k);for(let i=0;i<=k;i++)if(p.obr[i]==null)p.obr[i]=false;p.obr[k]=on;p.upd=Date.now();saveOB(0);obSum();obList();
+    toast(on?"Marcado como obrigação.":(obFil==="obr"?"Desmarcado: está agora só em “Todas as operações”.":"Desmarcado como obrigação."));return;}
+  if(x.closest("[data-obmais]")){const c=x.closest("[data-obid]"),p=c&&obP(c.dataset.obid);if(!p)return;
+    if(!p.obr)p.obr=[true];const k=obNP(p);p.ops.push(obOpN(),obOpN());p.obr[k]=obFil==="obr";p.upd=Date.now();saveOB(0);obList();
+    const el=document.querySelector(`#ob-${p.id} [data-obpar="${k}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const rp=x.closest("[data-obrmpar]");if(rp){const c=rp.closest("[data-obid]"),p=c&&obP(c.dataset.obid),k=+rp.dataset.obrmpar;if(!p||k<1)return;
+    const a=p.ops.slice(2*k,2*k+2),key="obp"+p.id+"_"+k;if(!a.every(obOpV)&&armed!==key){armed=key;obList();return;}armed=null;
+    p.ops.splice(2*k,2);if(p.obr)p.obr.splice(k,1);p.upd=Date.now();saveOB(0);
+    if(typeof assets!=="undefined"&&assets)a.forEach(o=>(o.fotos||[]).forEach(f=>assets.delete(f.id).catch(()=>{})));
+    obSum();obList();return;}
   const at=x.closest("[data-obat]");if(at){obLimpa();armed=null;obAt=at.dataset.obat;try{localStorage.setItem("ob-at",obAt);}catch(_){}obDia="";obMes="";renderOb();return;}
   const dy=x.closest("[data-obday]");if(dy){obIr(dy.dataset.obday);return;}
   if(x.closest("[data-obtodas]")){obLimpa();obDia="";renderOb();return;}
