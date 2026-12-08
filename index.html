@@ -2873,10 +2873,11 @@ document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(
 let OB={lista:[],opc:null},obMes="",obDia="",obEdOpc=false;
 const OBAT=["WINFUT","XAU/USD","BTC","OUTRO"];let obAt="WINFUT";try{obAt=localStorage.getItem("ob-at")||obAt;}catch(_){}if(!OBAT.includes(obAt))obAt="WINFUT";
 const obAtv=p=>p.ativo||"WINFUT",obL=()=>OB.lista.filter(p=>obAtv(p)===obAt);
-const OBMETA=60,OBPD=2,OBTF=["M15 - M2","M30 - M5","H1 - M10","H4 - H1"],OBOPC=["Teste na OPB","Retorno deslocamento","Correção 100%","Outras"];
+const OBMETA=60,OBPD=2,OBTF=["M15 - M2","M30 - M5","H1 - M10","H4 - H1"],OBOPC=["Teste na OPB","Retorno deslocamento","Ativação de OT","Correção 100%","Outras"];
 const saveOB=(d=300)=>write("obrig",()=>OB,d);
 const obOpc=()=>{if(!OB.opc)OB.opc=OBOPC.slice();if((OB.opcV||0)<2){["Correção 100%","Outras"].forEach(t=>{if(!OB.opc.includes(t))OB.opc.push(t);});OB.opcV=2;}
   if((OB.opcV||0)<3){OB.opc=OB.opc.filter(t=>!["OT de OPB","OT de correção","OT de tendência"].includes(t));if(!OB.opc.includes("Retorno deslocamento")){const i=OB.opc.indexOf("Teste na OPB");OB.opc.splice(i<0?0:i+1,0,"Retorno deslocamento");}OB.opcV=3;}
+  if((OB.opcV||0)<4){if(!OB.opc.includes("Ativação de OT")){const i=OB.opc.indexOf("Retorno deslocamento");OB.opc.splice(i<0?OB.opc.length:i+1,0,"Ativação de OT");}OB.opcV=4;}
   return OB.opc;};
 const obIso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const obPts=v=>{if(v===""||v==null)return null;const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null;};
