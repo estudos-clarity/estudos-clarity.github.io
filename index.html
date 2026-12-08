@@ -925,12 +925,13 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .obatb button.on{background:rgba(224,180,110,.16);border-color:var(--accent);color:var(--accent);font-weight:600}
 .obfil{margin-left:auto}
 .obfil button[data-obfil="obr"].on{background:rgba(255,154,60,.13);border-color:#ff9a3c;color:#ff9a3c}
-.obobr{all:unset;box-sizing:border-box;cursor:pointer;font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:7px 18px;white-space:nowrap}
-.obobr:hover{border-color:#ff9a3c;color:#ff9a3c}
-.obobr:focus-visible{outline:1px solid #ff9a3c;outline-offset:1px}
-.obobr.on{color:#ff9a3c;border-color:#ff9a3c;background:rgba(255,154,60,.12)}
+.obck{all:unset;box-sizing:border-box;cursor:pointer;margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-radius:4px;white-space:nowrap}
+.obck i{width:16px;height:16px;border:1px solid var(--muted);border-radius:3px;display:grid;place-items:center;font-style:normal;font-size:12px;line-height:1;background:var(--panel2)}
+.obck:hover{color:#ff9a3c}.obck:hover i{border-color:#ff9a3c}
+.obck:focus-visible{outline:1px solid #ff9a3c}
+.obck.on{color:#ff9a3c}.obck.on i{border-color:#ff9a3c;background:rgba(255,154,60,.18);color:#ff9a3c}
 .obpar{display:grid;gap:8px}
-.obpar.ob .obop{border-color:rgba(255,154,60,.3)}
+.obop.ob{border-color:rgba(255,154,60,.35)}
 .obph{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px dashed var(--line)}
 .obph>span{flex:1;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .obmais{justify-self:start;font-size:12px}
@@ -2877,18 +2878,18 @@ const obPts=v=>{if(v===""||v==null)return null;const n=parseFloat(String(v).repl
 const obFmt=n=>(n>0?"+":"")+n.toLocaleString("pt-BR",{maximumFractionDigits:2});
 const obBr=s=>s?s.split("-").reverse().join("/"):"sem data";
 const obCls=n=>n>0?"pos":n<0?"neg":"";
-const obOpN=()=>({tf:"",opr:"",pts:"",adi:"",txt:"",fotos:[]});
+const obOpN=(ob=false)=>({tf:"",opr:"",pts:"",adi:"",txt:"",fotos:[],obr:ob});
 // filtro: "todas" as operações ou só as marcadas como obrigação (cada par de operações tem o seu botão Obrigação)
 let obFil="todas";try{obFil=localStorage.getItem("ob-fil")||obFil;}catch(_){}if(obFil!=="obr")obFil="todas";
-const obNova=d=>({id:uid(),data:d,ativo:obAt,ops:[obOpN(),obOpN()],obr:[obFil==="obr"],cr:Date.now()});
+const obNova=d=>({id:uid(),data:d,ativo:obAt,ops:[obOpN(obFil==="obr"),obOpN(obFil==="obr")],cr:Date.now()});
 const obOpV=o=>!o.tf&&!o.opr&&(o.pts===""||o.pts==null)&&!o.adi&&!o.txt&&!(o.fotos&&o.fotos.length);
 const obPV=p=>(p.ops||[]).every(obOpV);
 const obP=id=>OB.lista.find(x=>x.id===id);
 const obNP=p=>Math.ceil(((p.ops||[]).length)/2);
-// pregões antigos (de antes do botão) eram todos de obrigação: o 1º par conta como obrigação
-const obOb=(p,k)=>p.obr?!!p.obr[k]:k===0;
-const obPares=p=>{const r=[];for(let k=0;k<obNP(p);k++)if(obFil!=="obr"||obOb(p,k))r.push(k);return r;};
-const obOpsF=p=>[].concat(...obPares(p).map(k=>(p.ops||[]).slice(2*k,2*k+2)));
+// cada operação (cada print) tem o seu quadradinho de obrigação; registros antigos: vale a marcação do par, e os de antes do botão contam como obrigação nas 2 primeiras
+const obOb=(p,i)=>{const o=(p.ops||[])[i];if(o&&typeof o.obr==="boolean")return o.obr;return p.obr?!!p.obr[Math.floor(i/2)]:i<2;};
+const obIdx=p=>(p.ops||[]).map((o,i)=>i).filter(i=>obFil!=="obr"||obOb(p,i));
+const obOpsF=p=>obIdx(p).map(i=>p.ops[i]);
 function obTot(p){let s=0,t=0;obOpsF(p).forEach(o=>{const v=obPts(o.pts);if(v!==null){s+=v;t++;}});return {s,t};}
 function obDias(){const m={};obL().forEach(p=>{if(!p.data)return;obOpsF(p).forEach(o=>{if(obOpV(o))return;const x=m[p.data]||(m[p.data]={n:0,p:0,t:0});x.n++;const v=obPts(o.pts);if(v!==null){x.p+=v;x.t++;}});});return m;}
 function obOrd(){return obL().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(a.cr||0)-(b.cr||0));}
@@ -2923,31 +2924,33 @@ function obCal(){
 }
 const obSel=(f,v,lista,lab)=>`<select data-obf="${f}" aria-label="${lab}"><option value="">—</option>${(v&&!lista.includes(v)?[v,...lista]:lista).map(t=>`<option ${t===v?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
 const obPtsTxt=v=>{const p=obPts(v);return `<span class="obpt ${p===null?"":obCls(p)}">${p===null?"":obFmt(p)+" pts"}</span>`;};
+const obCk=(p,i)=>{const on=obOb(p,i);return `<button class="obck ${on?"on":""}" data-obck aria-pressed="${on}" title="Marcar esta operação como obrigação do preço"><i>${on?"✓":""}</i>Obrigação</button>`;};
 function obOp(p,o,i){
   const gid=p.id+"_"+i,l=obOpc(),ls=o.opr&&!l.includes(o.opr)?[...l,o.opr]:l;
-  return `<div class="obop" data-obn="${i}">
+  return `<div class="obop ${obOb(p,i)?"ob":""}" data-obn="${i}">
     <div class="obtop2"><span class="obon">Operação ${i+1}</span><div class="obtabs" role="group" aria-label="Operacional">${ls.map(t=>`<button class="${t===o.opr?"on":""}" data-obopr="${esc(t)}" aria-pressed="${t===o.opr}">${esc(t)}</button>`).join("")}</div><span id="obo-${gid}">${obPtsTxt(o.pts)}</span></div>
     <div class="obgal" data-obslot="o">${galHTML("o",gid,o.fotos||(o.fotos=[]),"Print "+(i+1))}</div>
     <textarea class="obcm" data-obf="txt" rows="2" maxlength="400" placeholder="Explicação curta da operação" aria-label="Explicação curta">${esc(o.txt||"")}</textarea>
     <div class="obbot"><label>Tempo${obSel("tf",o.tf,OBTF,"Tempo analítico e de gatilho")}</label>
       <label>Pontos<input type="text" inputmode="decimal" data-obf="pts" value="${esc(o.pts??"")}" placeholder="ex.: -80"></label>
-      <span class="obbl">Entrei adiantado?</span><div class="obsn" role="group" aria-label="Entrei adiantado?"><button class="${o.adi==="sim"?"on":""}" data-obadi="sim" aria-pressed="${o.adi==="sim"}">Sim</button><button class="${o.adi==="nao"?"on":""}" data-obadi="nao" aria-pressed="${o.adi==="nao"}">Não</button></div></div>
+      <span class="obbl">Entrei adiantado?</span><div class="obsn" role="group" aria-label="Entrei adiantado?"><button class="${o.adi==="sim"?"on":""}" data-obadi="sim" aria-pressed="${o.adi==="sim"}">Sim</button><button class="${o.adi==="nao"?"on":""}" data-obadi="nao" aria-pressed="${o.adi==="nao"}">Não</button></div>${obCk(p,i)}</div>
   </div>`;
 }
 function obTotTxt(p){const t=obTot(p);return t.t?`Total do pregão: <b class="${obCls(t.s)}">${obFmt(t.s)} pts</b>`:"";}
-const obBtObr=(p,k)=>{const on=obOb(p,k);return `<button class="obobr ${on?"on":""}" data-obobr="${k}" aria-pressed="${on}" title="Marcar as operações ${2*k+1} e ${2*k+2} como obrigação do preço">${on?"✓ ":""}Obrigação</button>`;};
 function obCard(p){
   if(!p.ops||!p.ops.length)p.ops=[obOpN(),obOpN()];if(p.ops.length%2)p.ops.push(obOpN());
-  const dup=p.data&&obL().filter(x=>x.data===p.data).length>1,ks=obPares(p),np=obNP(p),k0=ks[0]===0;
+  const dup=p.data&&obL().filter(x=>x.data===p.data).length>1,np=obNP(p),idx=obIdx(p);
   const par=k=>{const ar=armed==="obp"+p.id+"_"+k;
-    return `<div class="obpar ${obOb(p,k)?"ob":""}" data-obpar="${k}">
-      ${k===0&&k0?"":`<div class="obph"><span>Operações ${2*k+1} e ${2*k+2}</span>${obBtObr(p,k)}${k>0?`<button class="btn sm ghost obdel ${ar?"arm":""}" data-obrmpar="${k}">${ar?"Tirar estas 2?":"Tirar estas 2"}</button>`:""}</div>`}
+    return `<div class="obpar" data-obpar="${k}">
+      ${k===0?"":`<div class="obph"><span>Operações ${2*k+1} e ${2*k+2}</span><button class="btn sm ghost obdel ${ar?"arm":""}" data-obrmpar="${k}">${ar?"Tirar estas 2?":"Tirar estas 2"}</button></div>`}
       <div class="obduo">${obOp(p,p.ops[2*k],2*k)}${obOp(p,p.ops[2*k+1],2*k+1)}</div></div>`;};
+  // em "Só obrigações" aparecem só as operações marcadas, 2 por linha
+  const corpo=obFil==="obr"?(idx.length?`<div class="obduo">${idx.map(i=>obOp(p,p.ops[i],i)).join("")}</div>`:`<p class="obvz">Nenhuma operação marcada como obrigação neste pregão (tem ${np*2} operações em “Todas as operações”).</p>`):Array.from({length:np},(_,k)=>par(k)).join("");
   return `<article class="obpg" id="ob-${p.id}" data-obid="${p.id}">
     <div class="obh"><h3>Operações</h3><input class="obdt" type="date" data-obp="data" value="${esc(p.data||"")}" aria-label="Data do pregão"><span class="obtt" id="obt-${p.id}">${obTotTxt(p)}</span>
-      ${k0?obBtObr(p,0):""}<button class="btn sm ghost obdel ${armed==="ob"+p.id?"arm":""}" data-obdel="${p.id}">${armed==="ob"+p.id?"Apagar este pregão?":"Apagar pregão"}</button></div>
+      <button class="btn sm ghost obdel ${armed==="ob"+p.id?"arm":""}" data-obdel="${p.id}">${armed==="ob"+p.id?"Apagar este pregão?":"Apagar pregão"}</button></div>
     ${dup?`<p class="obwarn">Já existe outro pregão com a data ${obBr(p.data)}.</p>`:""}
-    ${ks.length?ks.map(par).join(""):`<p class="obvz">Nenhuma operação marcada como obrigação neste pregão${np?` (tem ${np*2} operações em “Todas as operações”)`:""}.</p>`}
+    ${corpo}
     <button class="btn sm obmais" data-obmais title="Mais um par de prints lado a lado">+ 2 operações</button>
   </article>`;
 }
@@ -2982,12 +2985,14 @@ $("v-obrig").addEventListener("click",e=>{
   const x=e.target;
   const m=x.closest("[data-obm]");if(m){const [Y,M]=obMes.split("-").map(Number),d=new Date(Y,M-1+ +m.dataset.obm,1);obMes=obIso(d).slice(0,7);obCal();if(!obDia)obList();return;}
   const fl=x.closest("[data-obfil]");if(fl){obLimpa();armed=null;obFil=fl.dataset.obfil;try{localStorage.setItem("ob-fil",obFil);}catch(_){}renderOb();return;}
-  const ob=x.closest("[data-obobr]");if(ob){const c=ob.closest("[data-obid]"),p=c&&obP(c.dataset.obid),k=+ob.dataset.obobr;if(!p)return;
-    if(!p.obr)p.obr=[true];const on=!obOb(p,k);for(let i=0;i<=k;i++)if(p.obr[i]==null)p.obr[i]=false;p.obr[k]=on;p.upd=Date.now();saveOB(0);obSum();obList();
-    toast(on?"Marcado como obrigação.":(obFil==="obr"?"Desmarcado: está agora só em “Todas as operações”.":"Desmarcado como obrigação."));return;}
+  const ob=x.closest("[data-obck]");if(ob){const c=ob.closest("[data-obid]"),p=c&&obP(c.dataset.obid),n=+ob.closest("[data-obn]").dataset.obn,o=p&&p.ops[n];if(!o)return;
+    const on=!obOb(p,n);o.obr=on;p.upd=Date.now();saveOB(0);obSum();
+    if(obFil==="obr"){obList();if(!on)toast("Desmarcado: agora aparece só em “Todas as operações”.");}
+    else{ob.classList.toggle("on",on);ob.setAttribute("aria-pressed",on);ob.querySelector("i").textContent=on?"✓":"";ob.closest(".obop").classList.toggle("ob",on);}
+    return;}
   if(x.closest("[data-obmais]")){const c=x.closest("[data-obid]"),p=c&&obP(c.dataset.obid);if(!p)return;
-    if(!p.obr)p.obr=[true];const k=obNP(p);p.ops.push(obOpN(),obOpN());p.obr[k]=obFil==="obr";p.upd=Date.now();saveOB(0);obList();
-    const el=document.querySelector(`#ob-${p.id} [data-obpar="${k}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
+    const k=obNP(p),f=obFil==="obr";p.ops.push(obOpN(f),obOpN(f));p.upd=Date.now();saveOB(0);obList();
+    const el=document.querySelector(`#ob-${p.id} [data-obn="${2*k}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
   const rp=x.closest("[data-obrmpar]");if(rp){const c=rp.closest("[data-obid]"),p=c&&obP(c.dataset.obid),k=+rp.dataset.obrmpar;if(!p||k<1)return;
     const a=p.ops.slice(2*k,2*k+2),key="obp"+p.id+"_"+k;if(!a.every(obOpV)&&armed!==key){armed=key;obList();return;}armed=null;
     p.ops.splice(2*k,2);if(p.obr)p.obr.splice(k,1);p.upd=Date.now();saveOB(0);
