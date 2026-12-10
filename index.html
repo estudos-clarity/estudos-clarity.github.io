@@ -955,7 +955,7 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .obtop2 .obtabs button{padding:6px 7px;font-size:12px}
 .obtop2 .obpt{font-size:13px}
 .obtop2 select{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:240px;cursor:pointer}
-.obtop2 select:focus{outline:1px solid var(--accent);outline-offset:0}
+.obtop2 input.ioopr{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:240px}.obtop2 input.ioopr:focus,.obtop2 select:focus{outline:1px solid var(--accent);outline-offset:0}
 .obtop2>span:last-child{margin-left:auto}
 .obtabs button,.obsn button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;line-height:1;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:7px 11px;white-space:nowrap}
 .obtabs button:hover,.obsn button:hover{border-color:var(--accent)}
@@ -1625,7 +1625,7 @@ body{font-size:15px;font-weight:400}
         <p>Duas operações de obrigação do preço por pregão, durante 60 pregões. Em cada operação, registre o print, uma explicação curta, o tempo analítico e o de gatilho, a data do pregão e a pontuação.</p></div></div>
       <div class="obkpis" id="io-kpi"></div>
       <div class="obcal" id="io-cal"></div>
-      <div class="obops" id="io-ops"></div>
+      <div class="obops" id="io-ops"></div><datalist id="io-opl"></datalist>
     </div>
   </section>
 
@@ -3490,7 +3490,7 @@ const ioCk=(p,i)=>{const on=ioOb(p,i);return `<button class="obck ${on?"on":""}"
 function ioOp(p,o,i){
   const gid=p.id+"_"+i,l=ioOpc(),ls=o.opr&&!l.includes(o.opr)?[...l,o.opr]:l;
   return `<div class="obop ${ioOb(p,i)?"ob":""}" data-ion="${i}">
-    <div class="obtop2"><span class="obon">Operação ${i+1}</span>${ioSel("opr",o.opr,l,"Operacional")}<span id="ioo-${gid}">${ioPtsTxt(o.pts)}</span></div>
+    <div class="obtop2"><span class="obon">Operação ${i+1}</span><input class="ioopr" type="text" list="io-opl" data-iof="opr" value="${esc(o.opr||"")}" maxlength="80" placeholder="Digite o operacional" aria-label="Operacional"><span id="ioo-${gid}">${ioPtsTxt(o.pts)}</span></div>
     <div class="obgal" data-ioslot="y">${galHTML("y",gid,o.fotos||(o.fotos=[]),"Print "+(i+1))}</div>
     <textarea class="obcm" data-iof="txt" rows="2" maxlength="400" placeholder="Explicação curta da operação" aria-label="Explicação curta">${esc(o.txt||"")}</textarea>
     <div class="obbot"><label>Tempo${ioSel("tf",o.tf,IOTF,"Tempo analítico e de gatilho")}</label>
@@ -3520,7 +3520,7 @@ function ioOpcHTML(){
   return `<div class="obopc"><span>Botões do operacional:</span>${ioOpc().map((t,i)=>`<span class="obchip">${esc(t)}<button data-iorm="${i}" aria-label="Tirar ${esc(t)}">×</button></span>`).join("")}
     <input id="io-novo" maxlength="40" placeholder="Nova opção…" aria-label="Nova opção do operacional"><button class="btn sm" data-ioadd>Adicionar</button></div>`;
 }
-function ioList(){
+function ioList(){const dl=$("io-opl");if(dl)dl.innerHTML=ioOpc().map(t=>`<option value="${esc(t)}">`).join("");
   // sem dia aberto: no filtro "Só obrigações" reúne todas as obrigações do mês do calendário
   if(!ioDia&&ioFil!=="obr"){$("io-ops").innerHTML="";return;}
   const mesN=ioMes?new Date(+ioMes.slice(0,4),+ioMes.slice(5,7)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}):"";
