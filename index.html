@@ -955,7 +955,7 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .obtop2 .obtabs button{padding:6px 7px;font-size:12px}
 .obtop2 .obpt{font-size:13px}
 .obtop2 select{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:240px;cursor:pointer}
-.obtop2 input.ioopr{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:240px}.obtop2 input.ioopr:focus,.obtop2 select:focus{outline:1px solid var(--accent);outline-offset:0}
+.obtop2 input.ioopr{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:240px}.obbot input.iotf{width:110px}.obtop2 input.ioopr:focus,.obtop2 select:focus{outline:1px solid var(--accent);outline-offset:0}
 .obtop2>span:last-child{margin-left:auto}
 .obtabs button,.obsn button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;line-height:1;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:7px 11px;white-space:nowrap}
 .obtabs button:hover,.obsn button:hover{border-color:var(--accent)}
@@ -1625,7 +1625,7 @@ body{font-size:15px;font-weight:400}
         <p>Duas operações de obrigação do preço por pregão, durante 60 pregões. Em cada operação, registre o print, uma explicação curta, o tempo analítico e o de gatilho, a data do pregão e a pontuação.</p></div></div>
       <div class="obkpis" id="io-kpi"></div>
       <div class="obcal" id="io-cal"></div>
-      <div class="obops" id="io-ops"></div><datalist id="io-opl"></datalist>
+      <div class="obops" id="io-ops"></div><datalist id="io-tfl"><option value="M2"><option value="M5"><option value="M10"><option value="M15"><option value="M30"><option value="H1"><option value="H4"><option value="D1"></datalist><datalist id="io-opl"></datalist>
     </div>
   </section>
 
@@ -3450,7 +3450,8 @@ const ioP=id=>IO.lista.find(x=>x.id===id);
 const ioNP=p=>Math.ceil(((p.ops||[]).length)/2);
 // cada operação (cada print) tem o seu quadradinho de obrigação; registros antigos: vale a marcação do par, e os de antes do botão contam como obrigação nas 2 primeiras
 const ioOb=(p,i)=>{const o=(p.ops||[])[i];if(o&&typeof o.obr==="boolean")return o.obr;return p.obr?!!p.obr[Math.floor(i/2)]:i<2;};
-const ioIdx=p=>(p.ops||[]).map((o,i)=>i).filter(i=>ioFil!=="obr"||ioOb(p,i));
+// Indicador OT: cada par de quadros é UMA operação (o 2º quadro é a mesma operação em outro tempo gráfico); conta só o 1º
+const ioIdx=p=>(p.ops||[]).map((o,i)=>i).filter(i=>i%2===0&&(ioFil!=="obr"||ioOb(p,i)));
 const ioOpsF=p=>ioIdx(p).map(i=>p.ops[i]);
 function ioTot(p){let s=0,t=0;ioOpsF(p).forEach(o=>{const v=ioPts(o.pts);if(v!==null){s+=v;t++;}});return {s,t};}
 function ioDias(){const m={};ioL().forEach(p=>{if(!p.data)return;ioOpsF(p).forEach(o=>{if(ioOpV(o))return;const x=m[p.data]||(m[p.data]={n:0,p:0,t:0});x.n++;const v=ioPts(o.pts);if(v!==null){x.p+=v;x.t++;}});});return m;}
@@ -3490,30 +3491,35 @@ const ioCk=(p,i)=>{const on=ioOb(p,i);return `<button class="obck ${on?"on":""}"
 function ioOp(p,o,i){
   const gid=p.id+"_"+i,l=ioOpc(),ls=o.opr&&!l.includes(o.opr)?[...l,o.opr]:l;
   return `<div class="obop ${ioOb(p,i)?"ob":""}" data-ion="${i}">
-    <div class="obtop2"><span class="obon">Operação ${i+1}</span><input class="ioopr" type="text" list="io-opl" data-iof="opr" value="${esc(o.opr||"")}" maxlength="80" placeholder="Digite o operacional" aria-label="Operacional"><span id="ioo-${gid}">${ioPtsTxt(o.pts)}</span></div>
+    ${i%2?`<div class="obtop2"><span class="obon" style="margin-left:0">Operação ${(i+1)/2} · outro tempo</span></div>
+    <div class="obgal" data-ioslot="y">${galHTML("y",gid,o.fotos||(o.fotos=[]),"Print "+(i+1))}</div>
+    <textarea class="obcm" data-iof="txt" rows="2" maxlength="400" placeholder="Explicação curta (outro tempo gráfico)" aria-label="Explicação curta">${esc(o.txt||"")}</textarea>
+    <div class="obbot"><label>Tempo${ioTfIn(o)}</label></div>`:`
+    <div class="obtop2"><span class="obon">Operação ${i/2+1}</span><input class="ioopr" type="text" list="io-opl" data-iof="opr" value="${esc(o.opr||"")}" maxlength="80" placeholder="Digite o operacional" aria-label="Operacional"><span id="ioo-${gid}">${ioPtsTxt(o.pts)}</span></div>
     <div class="obgal" data-ioslot="y">${galHTML("y",gid,o.fotos||(o.fotos=[]),"Print "+(i+1))}</div>
     <textarea class="obcm" data-iof="txt" rows="2" maxlength="400" placeholder="Explicação curta da operação" aria-label="Explicação curta">${esc(o.txt||"")}</textarea>
-    <div class="obbot"><label>Tempo${ioSel("tf",o.tf,IOTF,"Tempo analítico e de gatilho")}</label>
+    <div class="obbot"><label>Tempo${ioTfIn(o)}</label>
       <label>Pontos<input type="text" inputmode="decimal" data-iof="pts" value="${esc(o.pts??"")}" placeholder="ex.: -80"></label>
-      <span class="obbl">Entrei adiantado?</span><div class="obsn" role="group" aria-label="Entrei adiantado?"><button class="${o.adi==="sim"?"on":""}" data-ioadi="sim" aria-pressed="${o.adi==="sim"}">Sim</button><button class="${o.adi==="nao"?"on":""}" data-ioadi="nao" aria-pressed="${o.adi==="nao"}">Não</button></div>${ioCk(p,i)}</div>
+      <span class="obbl">Entrei adiantado?</span><div class="obsn" role="group" aria-label="Entrei adiantado?"><button class="${o.adi==="sim"?"on":""}" data-ioadi="sim" aria-pressed="${o.adi==="sim"}">Sim</button><button class="${o.adi==="nao"?"on":""}" data-ioadi="nao" aria-pressed="${o.adi==="nao"}">Não</button></div>${ioCk(p,i)}</div>`}
   </div>`;
 }
+const ioTfIn=o=>`<input class="iotf" type="text" list="io-tfl" data-iof="tf" value="${esc(o.tf||"")}" maxlength="40" placeholder="ex.: H1" aria-label="Tempo gráfico">`;
 function ioTotTxt(p){const t=ioTot(p);return t.t?`Total do pregão: <b class="${ioCls(t.s)}">${ioFmt(t.s)} pts</b>`:"";}
 function ioCard(p){
   if(!p.ops||!p.ops.length)p.ops=[ioOpN(),ioOpN()];if(p.ops.length%2)p.ops.push(ioOpN());
   const dup=p.data&&ioL().filter(x=>x.data===p.data).length>1,np=ioNP(p),idx=ioIdx(p);
   const par=k=>{const ar=armed==="obp"+p.id+"_"+k;
     return `<div class="obpar" data-iopar="${k}">
-      ${k===0?"":`<div class="obph"><span>Operações ${2*k+1} e ${2*k+2}</span><button class="btn sm ghost obdel ${ar?"arm":""}" data-iormpar="${k}">${ar?"Tirar estas 2?":"Tirar estas 2"}</button></div>`}
+      ${k===0?"":`<div class="obph"><span>Operação ${k+1}</span><button class="btn sm ghost obdel ${ar?"arm":""}" data-iormpar="${k}">${ar?"Tirar esta operação?":"Tirar esta operação"}</button></div>`}
       <div class="obduo">${ioOp(p,p.ops[2*k],2*k)}${ioOp(p,p.ops[2*k+1],2*k+1)}</div></div>`;};
   // em "Só obrigações" aparecem só as operações marcadas, 2 por linha
-  const corpo=ioFil==="obr"?(idx.length?`<div class="obduo">${idx.map(i=>ioOp(p,p.ops[i],i)).join("")}</div>`:`<p class="obvz">Nenhuma operação marcada como obrigação neste pregão (tem ${np*2} operações em “Todas as operações”).</p>`):Array.from({length:np},(_,k)=>par(k)).join("");
+  const corpo=ioFil==="obr"?(idx.length?idx.map(i=>`<div class="obduo">${ioOp(p,p.ops[i],i)}${p.ops[i+1]?ioOp(p,p.ops[i+1],i+1):""}</div>`).join(""):`<p class="obvz">Nenhuma operação marcada como obrigação neste pregão (tem ${np} em “Todas as operações”).</p>`):Array.from({length:np},(_,k)=>par(k)).join("");
   return `<article class="obpg" id="io-${p.id}" data-ioid="${p.id}">
     <div class="obh"><h3>Operações</h3><input class="obdt" type="date" data-iop="data" value="${esc(p.data||"")}" aria-label="Data do pregão"><span class="obtt" id="iot-${p.id}">${ioTotTxt(p)}</span>
       <button class="btn sm ghost obdel ${armed==="ob"+p.id?"arm":""}" data-iodel="${p.id}">${armed==="ob"+p.id?"Apagar este pregão?":"Apagar pregão"}</button></div>
     ${dup?`<p class="obwarn">Já existe outro pregão com a data ${ioBr(p.data)}.</p>`:""}
     ${corpo}
-    <button class="btn sm obmais" data-iomais title="Mais um par de prints lado a lado">+ 2 operações</button>
+    <button class="btn sm obmais" data-iomais title="Mais uma operação (2 quadros: tempo maior e menor)">+ 1 operação</button>
   </article>`;
 }
 function ioOpcHTML(){
