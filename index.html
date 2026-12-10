@@ -3517,7 +3517,7 @@ function ioCard(p){
   return `<article class="obpg" id="io-${p.id}" data-ioid="${p.id}">
     <div class="obh"><h3>Operações</h3><input class="obdt" type="date" data-iop="data" value="${esc(p.data||"")}" aria-label="Data do pregão"><span class="obtt" id="iot-${p.id}">${ioTotTxt(p)}</span>
       <button class="btn sm ghost obdel ${armed==="ob"+p.id?"arm":""}" data-iodel="${p.id}">${armed==="ob"+p.id?"Apagar este pregão?":"Apagar pregão"}</button></div>
-    ${dup?`<p class="obwarn">Já existe outro pregão com a data ${ioBr(p.data)}.</p>`:""}
+    
     ${corpo}
     <button class="btn sm obmais" data-iomais title="Mais uma operação (2 quadros: tempo maior e menor)">+ 1 operação</button>
   </article>`;
