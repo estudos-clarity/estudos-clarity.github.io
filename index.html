@@ -951,22 +951,23 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .obop{border:1px solid var(--line);border-radius:6px;padding:8px;display:grid;gap:6px;align-content:start;min-width:0;background:rgba(0,0,0,.12)}
 .gtbar{display:flex;justify-content:flex-end}
 .gtl{display:grid;gap:18px}
-.gti{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gti{display:grid;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .gti:focus-within{border-color:var(--accent)}
-.gtp{background:#0d0b09;border-right:1px solid var(--line);padding:12px;min-width:0}
+.gth{display:grid;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#22170d,#141009)}
+.gth .gtt{border:0;background:transparent;color:var(--accent);font-family:var(--f-display);font-size:20px;font-weight:600;letter-spacing:.06em;padding:12px 18px 2px;width:100%;box-sizing:border-box}
+.gth .gtt::placeholder{color:var(--muted);opacity:.6;font-weight:400}
+.gth textarea{border:0;background:transparent;color:var(--fg);font:inherit;font-size:17px;line-height:1.55;padding:6px 18px 12px;resize:vertical;min-height:56px;width:100%;box-sizing:border-box}
+.gth .gtt:focus,.gth textarea:focus{outline:none}
+.gts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;background:#0d0b09}
+.gtp{min-width:0}
 .gtp .gal{grid-template-columns:1fr}
 .gtp .ph .im,.gtp .addph{aspect-ratio:16/10}
 .gtp .ph img{object-fit:contain;background:#0d0b09}
 .gtp .leg{display:none}
-.gtc{display:grid;grid-template-rows:auto 1fr auto;min-width:0}
-.gtc .gtt{border:0;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#22170d,#141009);color:var(--accent);font-family:var(--f-display);font-size:20px;font-weight:600;letter-spacing:.06em;padding:14px 18px;width:100%;box-sizing:border-box}
-.gtc .gtt::placeholder{color:var(--muted);opacity:.6;font-weight:400}
-.gtc .gtt:focus{outline:none}
-.gtc textarea{border:0;background:transparent;color:var(--fg);font:inherit;font-size:17px;line-height:1.6;padding:16px 18px;resize:vertical;min-height:220px;width:100%;box-sizing:border-box}
-.gtc textarea:focus{outline:none}
+.gtp .gal:has(.ph) .addph{display:none}
 .gtf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .gtv{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
-@media (max-width:900px){.gti{grid-template-columns:1fr}.gtp{border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:900px){.gts{grid-template-columns:1fr}}
 .obtop2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .obon{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .obtabs{display:flex;flex-wrap:wrap;gap:3px;flex:1}
@@ -1646,8 +1647,7 @@ body{font-size:15px;font-weight:400}
   <section id="v-gatilhos" hidden>
     <div class="ob">
       <div class="obtop"><a class="btn sm ghost" href="#inicio" title="Voltar para o início">‹ Início</a>
-        <div><small>Anotações</small><h2>Gatilhos de entrada</h2>
-        <p>Um print do gráfico e, do lado direito, o comentário sobre o gatilho. Cole o print com Ctrl+V ou arraste a imagem.</p></div></div>
+        <div><small>Anotações</small><h2>Gatilhos de entrada</h2></div></div>
       <div class="gtbar"><button class="btn pri" data-gtnew>+ Novo gatilho</button></div>
       <div class="gtl" id="gt-list"></div>
     </div>
@@ -3231,7 +3231,7 @@ function galOf(k,id){
   if(k==="r"){const q=opOf(id);return q&&q.o&&{f:q.o.fotos||(q.o.fotos=[]),save:d=>{q.r.upd=Date.now();saveR(d);}};}
   if(k==="d"){const c=D.casos.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveD(d);}};}
   if(k==="p"){const c=X.prat.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveX(d);}};}
-  if(k==="j"){const g=gtP(id);return g&&{f:g.fotos||(g.fotos=[]),save:d=>{g.upd=Date.now();saveGT(d);}};}
+  if(k==="j"||k==="J"){const g=gtP(id),c=k==="j"?"fotos":"fotos2";return g&&{f:g[c]||(g[c]=[]),save:d=>{g.upd=Date.now();saveGT(d);}};}
   if(k==="y"||k==="w"){const [pid,n]=id.split("_"),p=IO.lista.find(x=>x.id===pid),o=p&&p.ops&&p.ops[+n],c=k==="y"?"fotos":"fotos2";return o&&{f:o[c]||(o[c]=[]),save:d=>{p.upd=Date.now();saveIO(d);}};}
   if(k==="o"||k==="q"){const [pid,n]=id.split("_"),p=OB.lista.find(x=>x.id===pid),o=p&&p.ops&&p.ops[+n],c=k==="o"?"fotos":"fotos2";return o&&{f:o[c]||(o[c]=[]),save:d=>{p.upd=Date.now();saveOB(d);}};}
 }
@@ -3649,29 +3649,32 @@ const saveGT=(d=300)=>write("gatilhos",()=>GT,d);
 const gtP=id=>GT.lista.find(x=>x.id===id);
 function gtItem(g){const ar=armed==="gt"+g.id,dt=g.cr?new Date(g.cr).toLocaleDateString("pt-BR"):"";
   return `<article class="gti" id="gt-${g.id}" data-gtid="${g.id}">
-    <div class="gtp">${galHTML("j",g.id,g.fotos||(g.fotos=[]),"Print do gatilho")}</div>
-    <div class="gtc"><input class="gtt" data-gtf="tit" maxlength="120" value="${esc(g.tit||"")}" placeholder="Nome do gatilho" aria-label="Nome do gatilho">
-      <textarea data-gtf="txt" placeholder="Comentário sobre o gatilho de entrada" aria-label="Comentário">${esc(g.txt||"")}</textarea>
-      <div class="gtf"><span>${dt}</span><button class="btn sm ghost obdel ${ar?"arm":""}" data-gtdel="${g.id}">${ar?"Apagar este gatilho?":"Apagar"}</button></div></div>
+    <div class="gth"><input class="gtt" data-gtf="tit" maxlength="120" value="${esc(g.tit||"")}" placeholder="Nome do gatilho" aria-label="Nome do gatilho">
+      <textarea data-gtf="txt" rows="2" placeholder="Explicação curta" aria-label="Explicação curta">${esc(g.txt||"")}</textarea></div>
+    <div class="gts"><div class="gtp">${galHTML("j",g.id,g.fotos||(g.fotos=[]),"Print 1")}</div><div class="gtp">${galHTML("J",g.id,g.fotos2||(g.fotos2=[]),"Print 2")}</div></div>
+    <div class="gtf"><span>${dt}</span><button class="btn sm ghost obdel ${ar?"arm":""}" data-gtdel="${g.id}">${ar?"Apagar este gatilho?":"Apagar"}</button></div>
   </article>`;}
+function gtFit(){document.querySelectorAll("#gt-list .gth textarea").forEach(t=>{t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";});}
 function renderGt(){const l=GT.lista.slice().sort((a,b)=>(b.cr||0)-(a.cr||0));
-  $("gt-list").innerHTML=l.length?l.map(gtItem).join(""):`<p class="gtv">Nenhum gatilho ainda. Clique em “+ Novo gatilho”.</p>`;}
-function gtNovo(){const g={id:uid(),tit:"",txt:"",fotos:[],cr:Date.now()};GT.lista.push(g);saveGT(0);renderGt();const el=$("gt-"+g.id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});const t=el.querySelector(".gtt");if(t)setTimeout(()=>t.focus({preventScroll:true}),300);}}
+  $("gt-list").innerHTML=l.length?l.map(gtItem).join(""):`<p class="gtv">Nenhum gatilho ainda. Clique em “+ Novo gatilho”.</p>`;gtFit();}
+function gtNovo(){const g={id:uid(),tit:"",txt:"",fotos:[],fotos2:[],cr:Date.now()};GT.lista.push(g);saveGT(0);renderGt();const el=$("gt-"+g.id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});const t=el.querySelector(".gtt");if(t)setTimeout(()=>t.focus({preventScroll:true}),300);}}
 $("v-gatilhos").addEventListener("click",e=>{const x=e.target;
   if(x.closest("[data-gtnew]")){armed=null;gtNovo();return;}
   const dl=x.closest("[data-gtdel]");if(dl){const id=dl.dataset.gtdel;if(armed!=="gt"+id){armed="gt"+id;renderGt();return;}armed=null;
     const i=GT.lista.findIndex(g=>g.id===id);if(i>=0){const g=GT.lista[i];GT.lista.splice(i,1);saveGT(0);if(typeof assets!=="undefined"&&assets)(g.fotos||[]).forEach(f=>assets.delete(f.id).catch(()=>{}));}
     renderGt();toast("Gatilho apagado.",true);}
 });
-$("v-gatilhos").addEventListener("input",e=>{const x=e.target,f=x.dataset&&x.dataset.gtf;if(!f)return;const c=x.closest("[data-gtid]"),g=c&&gtP(c.dataset.gtid);if(!g)return;g[f]=x.value;g.upd=Date.now();saveGT(800);});
+$("v-gatilhos").addEventListener("input",e=>{const x=e.target,f=x.dataset&&x.dataset.gtf;if(!f)return;const c=x.closest("[data-gtid]"),g=c&&gtP(c.dataset.gtid);if(!g)return;g[f]=x.value;g.upd=Date.now();saveGT(800);if(f==="txt"){x.style.height="auto";x.style.height=(x.scrollHeight+2)+"px";}});
 document.addEventListener("paste",e=>{
   if(tab!=="gatilhos")return;
   const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==="file").map(i=>i.getAsFile()).filter(Boolean);
   if(!fs.length)return;e.preventDefault();
   const a=document.activeElement,c=a&&a.closest&&a.closest("[data-gtid]");
-  let g=c&&gtP(c.dataset.gtid);if(!g){g=GT.lista.slice().sort((a,b)=>(b.cr||0)-(a.cr||0)).find(x=>!(x.fotos||[]).length);}
+  const vz=x=>!(x.fotos||[]).length||!(x.fotos2||[]).length;
+  let g=c&&gtP(c.dataset.gtid);if(!g){g=GT.lista.slice().sort((a,b)=>(b.cr||0)-(a.cr||0)).find(vz);}
   if(!g){gtNovo();g=GT.lista[GT.lista.length-1];}
-  gUpload("j|"+g.id,fs);
+  const k=(g.fotos||[]).length&&!(g.fotos2||[]).length?"J":"j";
+  gUpload(k+"|"+g.id,fs.slice(0,1));if(fs.length>1&&k==="j")gUpload("J|"+g.id,fs.slice(1,2));
 });
 
 // ---------- Perguntar ao Claude ----------
