@@ -966,6 +966,7 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .gtp .leg{display:none}
 .gtp .gal:has(.ph) .addph{display:none}
 .gtf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.gtro [data-gtnew],.gtro [data-gtdel],.gtro .addph,.gtro .ph .del{display:none!important}
 .gtv{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
 @media (max-width:900px){.gts{grid-template-columns:1fr}}
 .obtop2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -3643,36 +3644,42 @@ document.addEventListener("paste",e=>{
   gUpload(k+"|"+p.id+"_"+n,fs);
 });
 
-// ---------- Gatilhos de entrada: print à esquerda, comentário à direita (doc pessoal "gatilhos") ----------
+// ---------- Gatilhos de entrada: material da TURMA (item "gt-turma" na coleção comum "conceitos"; só a dona edita, todas leem) ----------
+// GT = doc pessoal antigo "gatilhos": na 1ª vez a dona tem os gatilhos dela levados para a turma.
 let GT={lista:[]};
-const saveGT=(d=300)=>write("gatilhos",()=>GT,d);
-const gtP=id=>GT.lista.find(x=>x.id===id);
+const gtIt=()=>{if(!K||!Array.isArray(K.itens))return null;let it=K.itens.find(c=>c.id==="gt-turma");if(!it&&isOwn&&K.itens.length){it={id:"gt-turma",sys:1,nome:"_gatilhos_",lista:[],o:9e12+1};kList().push(it);}if(it&&!Array.isArray(it.lista))it.lista=[];return it;};
+const GL=()=>{const it=gtIt();return it?it.lista:[];};
+const saveGT=(d=300)=>{if(isOwn)saveK(d);};
+const gtP=id=>GL().find(x=>x.id===id);
+function gtMig(){if(!isOwn||GT.mig||!(GT.lista||[]).length)return;const it=gtIt();if(!it)return;
+  const has=new Set(it.lista.map(g=>g.id));GT.lista.forEach(g=>{if(!has.has(g.id))it.lista.push(JSON.parse(JSON.stringify(g)));});
+  GT.mig=1;write("gatilhos",()=>GT,0);saveK(0);if(typeof capasTurma==="function")setTimeout(capasTurma,2000);}
 function gtItem(g){const ar=armed==="gt"+g.id,dt=g.cr?new Date(g.cr).toLocaleDateString("pt-BR"):"";
   return `<article class="gti" id="gt-${g.id}" data-gtid="${g.id}">
-    <div class="gth"><input class="gtt" data-gtf="tit" maxlength="120" value="${esc(g.tit||"")}" placeholder="Nome do gatilho" aria-label="Nome do gatilho">
-      <textarea data-gtf="txt" rows="2" placeholder="Explicação curta" aria-label="Explicação curta">${esc(g.txt||"")}</textarea></div>
+    <div class="gth"><input class="gtt" ${isOwn?"":"readonly"} data-gtf="tit" maxlength="120" value="${esc(g.tit||"")}" placeholder="Nome do gatilho" aria-label="Nome do gatilho">
+      <textarea ${isOwn?"":"readonly"} data-gtf="txt" rows="2" placeholder="Explicação curta" aria-label="Explicação curta">${esc(g.txt||"")}</textarea></div>
     <div class="gts"><div class="gtp">${galHTML("j",g.id,g.fotos||(g.fotos=[]),"Print 1")}</div><div class="gtp">${galHTML("J",g.id,g.fotos2||(g.fotos2=[]),"Print 2")}</div></div>
     <div class="gtf"><span>${dt}</span><button class="btn sm ghost obdel ${ar?"arm":""}" data-gtdel="${g.id}">${ar?"Apagar este gatilho?":"Apagar"}</button></div>
   </article>`;}
 function gtFit(){document.querySelectorAll("#gt-list .gth textarea").forEach(t=>{t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";});}
-function renderGt(){const l=GT.lista.slice().sort((a,b)=>(b.cr||0)-(a.cr||0));
-  $("gt-list").innerHTML=l.length?l.map(gtItem).join(""):`<p class="gtv">Nenhum gatilho ainda. Clique em “+ Novo gatilho”.</p>`;gtFit();}
-function gtNovo(){const g={id:uid(),tit:"",txt:"",fotos:[],fotos2:[],cr:Date.now()};GT.lista.push(g);saveGT(0);renderGt();const el=$("gt-"+g.id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});const t=el.querySelector(".gtt");if(t)setTimeout(()=>t.focus({preventScroll:true}),300);}}
-$("v-gatilhos").addEventListener("click",e=>{const x=e.target;
+function renderGt(){gtMig();$("v-gatilhos").classList.toggle("gtro",!isOwn);const l=GL().slice().sort((a,b)=>(b.cr||0)-(a.cr||0));
+  $("gt-list").innerHTML=l.length?l.map(gtItem).join(""):`<p class="gtv">${isOwn?"Nenhum gatilho ainda. Clique em “+ Novo gatilho”.":"Ainda não há gatilhos da turma."}</p>`;gtFit();}
+function gtNovo(){if(!isOwn||!gtIt())return;const g={id:uid(),tit:"",txt:"",fotos:[],fotos2:[],cr:Date.now()};GL().push(g);saveGT(0);renderGt();const el=$("gt-"+g.id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});const t=el.querySelector(".gtt");if(t)setTimeout(()=>t.focus({preventScroll:true}),300);}}
+$("v-gatilhos").addEventListener("click",e=>{const x=e.target;if(!isOwn)return;
   if(x.closest("[data-gtnew]")){armed=null;gtNovo();return;}
   const dl=x.closest("[data-gtdel]");if(dl){const id=dl.dataset.gtdel;if(armed!=="gt"+id){armed="gt"+id;renderGt();return;}armed=null;
-    const i=GT.lista.findIndex(g=>g.id===id);if(i>=0){const g=GT.lista[i];GT.lista.splice(i,1);saveGT(0);if(typeof assets!=="undefined"&&assets)(g.fotos||[]).forEach(f=>assets.delete(f.id).catch(()=>{}));}
+    const L=GL(),i=L.findIndex(g=>g.id===id);if(i>=0){const g=L[i];L.splice(i,1);saveGT(0);if(typeof assets!=="undefined"&&assets)[...(g.fotos||[]),...(g.fotos2||[])].forEach(f=>assets.delete(f.id).catch(()=>{}));}
     renderGt();toast("Gatilho apagado.",true);}
 });
-$("v-gatilhos").addEventListener("input",e=>{const x=e.target,f=x.dataset&&x.dataset.gtf;if(!f)return;const c=x.closest("[data-gtid]"),g=c&&gtP(c.dataset.gtid);if(!g)return;g[f]=x.value;g.upd=Date.now();saveGT(800);if(f==="txt"){x.style.height="auto";x.style.height=(x.scrollHeight+2)+"px";}});
+$("v-gatilhos").addEventListener("input",e=>{const x=e.target,f=x.dataset&&x.dataset.gtf;if(!f||!isOwn)return;const c=x.closest("[data-gtid]"),g=c&&gtP(c.dataset.gtid);if(!g)return;g[f]=x.value;g.upd=Date.now();saveGT(800);if(f==="txt"){x.style.height="auto";x.style.height=(x.scrollHeight+2)+"px";}});
 document.addEventListener("paste",e=>{
-  if(tab!=="gatilhos")return;
+  if(tab!=="gatilhos"||!isOwn)return;
   const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==="file").map(i=>i.getAsFile()).filter(Boolean);
   if(!fs.length)return;e.preventDefault();
   const a=document.activeElement,c=a&&a.closest&&a.closest("[data-gtid]");
   const vz=x=>!(x.fotos||[]).length||!(x.fotos2||[]).length;
-  let g=c&&gtP(c.dataset.gtid);if(!g){g=GT.lista.slice().sort((a,b)=>(b.cr||0)-(a.cr||0)).find(vz);}
-  if(!g){gtNovo();g=GT.lista[GT.lista.length-1];}
+  let g=c&&gtP(c.dataset.gtid);if(!g){g=GL().slice().sort((a,b)=>(b.cr||0)-(a.cr||0)).find(vz);}
+  if(!g){gtNovo();const L=GL();g=L[L.length-1];}if(!g)return;
   const k=(g.fotos||[]).length&&!(g.fotos2||[]).length?"J":"j";
   gUpload(k+"|"+g.id,fs.slice(0,1));if(fs.length>1&&k==="j")gUpload("J|"+g.id,fs.slice(1,2));
 });
@@ -3966,7 +3973,7 @@ function applyDoc(base,x){
   else if(base==="exerc")X={r:x.r||{},prat:x.prat||[]};
   else if(base==="replays")R={lista:x.lista||[]};
   else if(base==="obrig")OB={lista:x.lista||[],opc:x.opc||null,opcV:x.opcV||0};
-  else if(base==="gatilhos")GT={lista:x.lista||[]};
+  else if(base==="gatilhos")GT={lista:x.lista||[],mig:x.mig||0};
   else if(base==="indot")IO={lista:x.lista||[],opc:x.opc||null,opcV:x.opcV||0};
 }
 let pfForm=null;
@@ -4108,6 +4115,7 @@ async function capasTurma(){
   if(!isOwn||!shCol)return;const ids=new Set();
   const walk=o=>{if(!o||typeof o!=="object")return;if(o.capa&&o.capa.id)ids.add(o.capa.id);for(const k in o)if(o[k]&&typeof o[k]==="object")walk(o[k]);};
   walk(K.itens);
+  ((K.itens.find(c=>c.id==="gt-turma")||{}).lista||[]).forEach(g=>[...(g.fotos||[]),...(g.fotos2||[])].forEach(f=>f&&f.id&&ids.add(f.id)));
   for(const id of ids){try{if((await fdb.doc("imgs/"+id).get()).exists)continue;const sn=await fdb.doc(`users/${ME}/imgs/${id}`).get();if(sn.exists)await fdb.doc("imgs/"+id).set({d:sn.data().d,by:ME});}catch(e){console.error("[capas]",e);return;}}
 }
 
@@ -4205,7 +4213,7 @@ async function importar(file){
       setStatus("warn",`Importando imagens ${i+1} de ${ids.length}…`);
       let d=j.imgs[ids[i]];
       if(d.length>=900000)d=await smallDataURL(await (await fetch(d)).blob());
-      await fdb.doc(`users/${ME}/imgs/${ids[i]}`).set({d});IMG.set(ids[i],d);
+      try{await fdb.doc("imgs/"+ids[i]).set({d,by:ME});}catch(_){await fdb.doc(`users/${ME}/imgs/${ids[i]}`).set({d});}IMG.set(ids[i],d);
     }
     for(const id of docs){
       setStatus("warn","Importando anotações…");
