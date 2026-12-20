@@ -986,7 +986,15 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .anbox textarea{border:0;background:transparent;color:var(--fg);font:inherit;font-size:15px;line-height:1.55;padding:10px 14px;resize:vertical;min-height:120px;width:100%;box-sizing:border-box}
 .anbox textarea:focus{outline:none}
 .anres{grid-column:1;grid-row:1/4}
-.anres textarea{height:100%;min-height:300px;resize:none}
+.anres{grid-template-rows:auto auto 1fr}
+.anres textarea{min-height:160px}
+.anrp{align-self:end;margin:10px;border-color:var(--line)}
+.anpr.anrp .gal{grid-template-columns:1fr}
+.anrp .gal:has(.ph) .addph{display:none}
+.anrp .ph .im,.anrp .addph{aspect-ratio:16/10}
+#ana-list textarea{resize:none;overflow:hidden}
+.anprf{display:flex;justify-content:flex-end;padding-top:8px}
+.anpb{min-width:110px;justify-content:center;border-color:var(--accent);color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
 .anpr{display:grid;align-content:start;background:#0d0b09;border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0}
 .anprh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 2px 6px}
 .anprh b{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
@@ -1002,7 +1010,7 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .anft{display:grid;align-content:end;gap:8px;justify-items:end}
 .anft label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .anft input{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;color:var(--fg)}
-@media (max-width:1000px){.ani2{grid-template-columns:1fr}.anres{grid-row:auto}.anres textarea{min-height:200px}.anft{justify-items:start}}
+@media (max-width:1000px){.ani2{grid-template-columns:1fr}.anres{grid-row:auto}.anres textarea{min-height:120px}.anft{justify-items:start}}
 .obtop2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .obon{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .obtabs{display:flex;flex-wrap:wrap;gap:3px;flex:1}
@@ -3281,6 +3289,7 @@ function galOf(k,id){
   if(k==="r"){const q=opOf(id);return q&&q.o&&{f:q.o.fotos||(q.o.fotos=[]),save:d=>{q.r.upd=Date.now();saveR(d);}};}
   if(k==="d"){const c=D.casos.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveD(d);}};}
   if(k==="p"){const c=X.prat.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveX(d);}};}
+  if(k==="D"){const a=anP(id);return a&&{f:a.fd||(a.fd=[]),save:d=>{a.upd=Date.now();saveAN(d);}};}
   if(k==="A"||k==="B"||k==="C"){const a=anP(id),t=(ANTF.find(z=>z[1]===k)||[])[0];if(!a||!t)return null;const fo=a.fo||(a.fo={});return {f:fo[t]||(fo[t]=[]),save:d=>{a.upd=Date.now();saveAN(d);}};}
   if(k==="j"||k==="J"){const g=gtP(id),c=k==="j"?"fotos":"fotos2";return g&&{f:g[c]||(g[c]=[]),save:d=>{g.upd=Date.now();saveGT(d);}};}
   if(k==="y"||k==="w"){const [pid,n]=id.split("_"),p=IO.lista.find(x=>x.id===pid),o=p&&p.ops&&p.ops[+n],c=k==="y"?"fotos":"fotos2";return o&&{f:o[c]||(o[c]=[]),save:d=>{p.upd=Date.now();saveIO(d);}};}
@@ -3751,15 +3760,19 @@ const anIso=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 function anItem(a){const ar=armed==="an"+a.id,tf=a.tf||(a.tf={}),q=a.q||(a.q={}),fo=a.fo||(a.fo={});
   const qs=i=>`<label>${esc(ANQ[i])}<input data-anq="${i}" value="${esc(q[i]||"")}" maxlength="300"></label>`;
   return `<article class="ani2" id="ana-${a.id}" data-anid="${a.id}">
-    <div class="anbox anres"><b>Resumo do dia</b><textarea data-anf="res" placeholder="Como foi o dia" aria-label="Resumo do dia">${esc(a.res||"")}</textarea></div>
+    <div class="anbox anres"><b>Resumo do dia</b><textarea data-anf="res" placeholder="Como foi o dia" aria-label="Resumo do dia">${esc(a.res||"")}</textarea>
+      <div class="anpr anrp ${anSlot&&anSlot.id===a.id&&anSlot.k==="D"?"sel":""}" data-anslot="D"><div class="anprh"><b>Print de destaque</b></div>${galHTML("D",a.id,a.fd||(a.fd=[]),"Print de destaque")}<div class="anprf"><button class="btn sm anpb" data-anpaste="D" title="Colar o print copiado aqui">Colar</button></div></div></div>
     ${ANTF.map(([t,k],i)=>`<div class="anbox" style="grid-column:2;grid-row:${i+1}"><b>${t}</b><textarea data-antf="${t}" placeholder="O que vi no ${t}" aria-label="${t}">${esc(tf[t]||"")}</textarea></div>
-    <div class="anpr ${anSlot&&anSlot.id===a.id&&anSlot.k===k?"sel":""}" data-anslot="${k}" style="grid-column:3;grid-row:${i+1}"><div class="anprh"><b>Prints ${t} +</b><button class="btn sm" data-anpaste="${k}" title="Colar o print que você copiou neste quadro">📋 Colar print</button></div>${galHTML(k,a.id,fo[t]||(fo[t]=[]),"Print "+t)}</div>`).join("")}
+    <div class="anpr ${anSlot&&anSlot.id===a.id&&anSlot.k===k?"sel":""}" data-anslot="${k}" style="grid-column:3;grid-row:${i+1}"><div class="anprh"><b>Prints ${t} +</b></div>${galHTML(k,a.id,fo[t]||(fo[t]=[]),"Print "+t)}<div class="anprf"><button class="btn sm anpb" data-anpaste="${k}" title="Colar o print copiado neste quadro">Colar</button></div></div>`).join("")}
     <div class="anq" style="grid-column:1;grid-row:4">${[0,1,2].map(qs).join("")}</div>
     <div class="anq" style="grid-column:2;grid-row:4">${[3,4,5].map(qs).join("")}</div>
     <div class="anft" style="grid-column:3;grid-row:4"><button class="btn sm ghost obdel ${ar?"arm":""}" data-andel="${a.id}">${ar?"Apagar esta análise?":"Apagar"}</button><div class="anrow"><label class="anhr">Horário da OPB do H1<input type="time" data-anf="hr" value="${esc(a.hr||"")}"></label><label>Data<input type="date" data-anf="data" value="${esc(a.data||"")}"></label></div></div>
   </article>`;}
+// caixas de texto crescem com o texto (sem barra de rolagem)
+function anFit(t){if(!t)return;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
+function anFitSoon(){requestAnimationFrame(()=>document.querySelectorAll("#ana-list textarea").forEach(anFit));}
 function renderAn(){anAtBar();const cur=anCur(),l=AN.lista.filter(a=>anAtv(a)===cur).sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.cr||0)-(a.cr||0));
-  $("ana-list").innerHTML=l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise de ${esc(cur)} ainda. Clique em “+ Nova análise”.</p>`;if(anAdd){const n=$("ana-novo");if(n)n.focus();}}
+  anFitSoon();$("ana-list").innerHTML=l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise de ${esc(cur)} ainda. Clique em “+ Nova análise”.</p>`;if(anAdd){const n=$("ana-novo");if(n)n.focus();}}
 let anSlot=null;
 function anMark(id,k){anSlot={id,k,t:Date.now()};document.querySelectorAll("#v-analise .anpr.sel").forEach(el=>el.classList.remove("sel"));const el=document.querySelector(`#ana-${id} [data-anslot="${k}"]`);if(el)el.classList.add("sel");}
 async function anColar(id,k){anMark(id,k);
@@ -3779,7 +3792,7 @@ $("v-analise").addEventListener("click",e=>{const x=e.target;
     const i=AN.lista.findIndex(a=>a.id===id);if(i>=0){const a=AN.lista[i];AN.lista.splice(i,1);saveAN(0);if(typeof assets!=="undefined"&&assets)Object.values(a.fo||{}).flat().forEach(f=>assets.delete(f.id).catch(()=>{}));}
     renderAn();toast("Análise apagada.",true);}
 });
-function anEdit(e){const x=e.target,ds=x.dataset||{};if(!ds.anf&&!ds.antf&&ds.anq==null)return;const c=x.closest("[data-anid]"),a=c&&anP(c.dataset.anid);if(!a)return;
+function anEdit(e){const x=e.target,ds=x.dataset||{};if(x.tagName==="TEXTAREA"&&x.closest("#ana-list"))anFit(x);if(!ds.anf&&!ds.antf&&ds.anq==null)return;const c=x.closest("[data-anid]"),a=c&&anP(c.dataset.anid);if(!a)return;
   if(ds.anf==="data"||ds.anf==="hr"){if(e.type!=="change")return;a[ds.anf]=x.value;}else if(ds.anf)a[ds.anf]=x.value;else if(ds.antf)(a.tf||(a.tf={}))[ds.antf]=x.value;else (a.q||(a.q={}))[ds.anq]=x.value;
   a.upd=Date.now();saveAN(800);}
 $("v-analise").addEventListener("keydown",e=>{if(e.target.id!=="ana-novo")return;if(e.key==="Enter"){e.preventDefault();anNovoAt();}if(e.key==="Escape"){anAdd=false;renderAn();}});
