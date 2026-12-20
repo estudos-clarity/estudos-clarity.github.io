@@ -969,6 +969,28 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .gtro [data-gtnew],.gtro [data-gtdel],.gtro .addph,.gtro .ph .del{display:none!important}
 .gtv{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
 @media (max-width:900px){.gts{grid-template-columns:1fr}}
+.anl2{display:grid;gap:22px}
+.ani2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.anbox{display:grid;grid-template-rows:auto 1fr;background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.anbox:focus-within{border-color:var(--accent)}
+.anbox>b{font-family:var(--f-display);font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding:7px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#22170d,#141009)}
+.anbox textarea{border:0;background:transparent;color:var(--fg);font:inherit;font-size:15px;line-height:1.55;padding:10px 14px;resize:vertical;min-height:120px;width:100%;box-sizing:border-box}
+.anbox textarea:focus{outline:none}
+.anres{grid-column:1;grid-row:1/4}
+.anres textarea{height:100%;min-height:300px;resize:none}
+.anpr{display:grid;align-content:start;background:#0d0b09;border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0}
+.anpr>b{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:0 2px 6px}
+.anpr .gal{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.anpr .ph img{object-fit:contain;background:#0d0b09}
+.anpr .leg{display:none}
+.anq{display:grid;gap:8px;align-content:start;min-width:0}
+.anq label{display:grid;gap:4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f08a84}
+.anq input{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--fg);width:100%;box-sizing:border-box}
+.anq input:focus{outline:none;border-color:var(--accent)}
+.anft{display:grid;align-content:end;gap:8px;justify-items:end}
+.anft label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.anft input{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;color:var(--fg)}
+@media (max-width:1000px){.ani2{grid-template-columns:1fr}.anres{grid-row:auto}.anres textarea{min-height:200px}.anft{justify-items:start}}
 .obtop2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .obon{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .obtabs{display:flex;flex-wrap:wrap;gap:3px;flex:1}
@@ -1194,6 +1216,11 @@ body{font-size:15px;font-weight:400}
 <path d="M222 92 H282" stroke="#e0b46e" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M282 86 L292 92 L282 98" fill="none" stroke="#e0b46e" stroke-width="1.6"/></svg>
 </div>
           <b>Gatilhos de entrada</b></div>
+        <div class="home-c"><a class="home-m" href="#analise" aria-label="Abrir Análise"></a><div class="home-art"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hg7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22170d"/><stop offset="1" stop-color="#0d0b09"/></linearGradient><radialGradient id="hr7" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#e0b46e" stop-opacity=".32"/><stop offset="1" stop-color="#e0b46e" stop-opacity="0"/></radialGradient></defs><rect width="400" height="130" fill="url(#hg7)"/><rect width="400" height="130" fill="url(#hr7)"/>
+<g stroke-width="1.3"><path d="M140 50 V104" stroke="#e0605a"/><rect x="134" y="60" width="12" height="32" fill="#a8261e" stroke="#e0605a"/><path d="M164 40 V96" stroke="#f1e3c8"/><rect x="158" y="50" width="12" height="36" fill="#f1e3c8" stroke="#f1e3c8"/><path d="M188 30 V82" stroke="#f1e3c8"/><rect x="182" y="38" width="12" height="34" fill="#f1e3c8" stroke="#f1e3c8"/><path d="M212 36 V92" stroke="#e0605a"/><rect x="206" y="44" width="12" height="38" fill="#a8261e" stroke="#e0605a"/></g>
+<g fill="none" stroke="#e0b46e" stroke-width="3"><circle cx="196" cy="64" r="34"/><path d="M220 88 L252 118" stroke-linecap="round" stroke-width="6"/></g></svg>
+</div>
+          <b>Análise</b></div>
       </div>
       <div id="home-sub" hidden></div>
     </div>
@@ -1645,6 +1672,15 @@ body{font-size:15px;font-weight:400}
     </div>
   </section>
 
+  <section id="v-analise" hidden>
+    <div class="ob">
+      <div class="obtop"><a class="btn sm ghost" href="#inicio" title="Voltar para o início">‹ Início</a>
+        <div><small>Estudo do dia</small><h2>Análise</h2></div></div>
+      <div class="gtbar"><button class="btn pri" data-annew>+ Nova análise</button></div>
+      <div class="anl2" id="ana-list"></div>
+    </div>
+  </section>
+
   <section id="v-gatilhos" hidden>
     <div class="ob">
       <div class="obtop"><a class="btn sm ghost" href="#inicio" title="Voltar para o início">‹ Início</a>
@@ -1940,7 +1976,7 @@ function schedOf(id){const out=[];for(const d in S.agenda)if(S.agenda[d].include
 function minutos(id){if(S.dur[id]>0)return S.dur[id];if(DUR[id])return DUR[id]/60;return 0;}
 
 // ---------- abas ----------
-const TABS=["inicio","aprendizado","conceitos","replays","treino","ots","anotacoes","agenda","obrig","indot","gatilhos","fibo"];
+const TABS=["inicio","aprendizado","conceitos","replays","treino","ots","anotacoes","agenda","obrig","indot","gatilhos","analise","fibo"];
 function setTab(t){
   // Aprendizado, Anotações e Agenda saíram do menu (22/11); os dados continuam salvos
   const arT=t==="arena",grT=t==="grafico",sub=arT?"arena":grT?"grafico":"";if(arT||grT)t="treino";
@@ -1966,6 +2002,7 @@ function render(){
   else if(tab==="obrig")renderOb();
   else if(tab==="indot")renderIo();
   else if(tab==="gatilhos")renderGt();
+  else if(tab==="analise")renderAn();
   else if(tab==="fibo")renderFb();
   else if(tab==="treino"){if(window.simShow)window.simShow();}
   else if(tab==="exercicios")renderX();
@@ -3232,6 +3269,7 @@ function galOf(k,id){
   if(k==="r"){const q=opOf(id);return q&&q.o&&{f:q.o.fotos||(q.o.fotos=[]),save:d=>{q.r.upd=Date.now();saveR(d);}};}
   if(k==="d"){const c=D.casos.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveD(d);}};}
   if(k==="p"){const c=X.prat.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveX(d);}};}
+  if(k==="A"||k==="B"||k==="C"){const a=anP(id),t=(ANTF.find(z=>z[1]===k)||[])[0];if(!a||!t)return null;const fo=a.fo||(a.fo={});return {f:fo[t]||(fo[t]=[]),save:d=>{a.upd=Date.now();saveAN(d);}};}
   if(k==="j"||k==="J"){const g=gtP(id),c=k==="j"?"fotos":"fotos2";return g&&{f:g[c]||(g[c]=[]),save:d=>{g.upd=Date.now();saveGT(d);}};}
   if(k==="y"||k==="w"){const [pid,n]=id.split("_"),p=IO.lista.find(x=>x.id===pid),o=p&&p.ops&&p.ops[+n],c=k==="y"?"fotos":"fotos2";return o&&{f:o[c]||(o[c]=[]),save:d=>{p.upd=Date.now();saveIO(d);}};}
   if(k==="o"||k==="q"){const [pid,n]=id.split("_"),p=OB.lista.find(x=>x.id===pid),o=p&&p.ops&&p.ops[+n],c=k==="o"?"fotos":"fotos2";return o&&{f:o[c]||(o[c]=[]),save:d=>{p.upd=Date.now();saveOB(d);}};}
@@ -3684,6 +3722,44 @@ document.addEventListener("paste",e=>{
   gUpload(k+"|"+g.id,fs.slice(0,1));if(fs.length>1&&k==="j")gUpload("J|"+g.id,fs.slice(1,2));
 });
 
+// ---------- Análise do dia: resumo, H1/M10/M2 com prints, perguntas e data (doc pessoal "analise") ----------
+let AN={lista:[]};
+const saveAN=(d=300)=>write("analise",()=>AN,d);
+const ANTF=[["H1","A"],["M10","B"],["M2","C"]];
+const ANQ=["Onde foi o fechamento da OPB?","Até onde chegou no 1º movimento pós OPB?","Depois que tocou no 61,8 retraiu?","Saiu da extremidade?","Qual a estrutura anterior?","Após 38,2 chegou no alvo?"];
+const anP=id=>AN.lista.find(x=>x.id===id);
+const anIso=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function anItem(a){const ar=armed==="an"+a.id,tf=a.tf||(a.tf={}),q=a.q||(a.q={}),fo=a.fo||(a.fo={});
+  const qs=i=>`<label>${esc(ANQ[i])}<input data-anq="${i}" value="${esc(q[i]||"")}" maxlength="300"></label>`;
+  return `<article class="ani2" id="ana-${a.id}" data-anid="${a.id}">
+    <div class="anbox anres"><b>Resumo do dia</b><textarea data-anf="res" placeholder="Como foi o dia" aria-label="Resumo do dia">${esc(a.res||"")}</textarea></div>
+    ${ANTF.map(([t,k],i)=>`<div class="anbox" style="grid-column:2;grid-row:${i+1}"><b>${t}</b><textarea data-antf="${t}" placeholder="O que vi no ${t}" aria-label="${t}">${esc(tf[t]||"")}</textarea></div>
+    <div class="anpr" style="grid-column:3;grid-row:${i+1}"><b>Prints ${t} +</b>${galHTML(k,a.id,fo[t]||(fo[t]=[]),"Print "+t)}</div>`).join("")}
+    <div class="anq" style="grid-column:1;grid-row:4">${[0,1,2].map(qs).join("")}</div>
+    <div class="anq" style="grid-column:2;grid-row:4">${[3,4,5].map(qs).join("")}</div>
+    <div class="anft" style="grid-column:3;grid-row:4"><button class="btn sm ghost obdel ${ar?"arm":""}" data-andel="${a.id}">${ar?"Apagar esta análise?":"Apagar"}</button><label>Data<input type="date" data-anf="data" value="${esc(a.data||"")}"></label></div>
+  </article>`;}
+function renderAn(){const l=AN.lista.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.cr||0)-(a.cr||0));
+  $("ana-list").innerHTML=l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise ainda. Clique em “+ Nova análise”.</p>`;}
+$("v-analise").addEventListener("click",e=>{const x=e.target;
+  if(x.closest("[data-annew]")){armed=null;const a={id:uid(),data:anIso(),res:"",tf:{},q:{},fo:{},cr:Date.now()};AN.lista.push(a);saveAN(0);renderAn();const el=$("ana-"+a.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const dl=x.closest("[data-andel]");if(dl){const id=dl.dataset.andel;if(armed!=="an"+id){armed="an"+id;renderAn();return;}armed=null;
+    const i=AN.lista.findIndex(a=>a.id===id);if(i>=0){const a=AN.lista[i];AN.lista.splice(i,1);saveAN(0);if(typeof assets!=="undefined"&&assets)Object.values(a.fo||{}).flat().forEach(f=>assets.delete(f.id).catch(()=>{}));}
+    renderAn();toast("Análise apagada.",true);}
+});
+function anEdit(e){const x=e.target,ds=x.dataset||{};if(!ds.anf&&!ds.antf&&ds.anq==null)return;const c=x.closest("[data-anid]"),a=c&&anP(c.dataset.anid);if(!a)return;
+  if(ds.anf==="data"){if(e.type!=="change")return;a.data=x.value;}else if(ds.anf)a[ds.anf]=x.value;else if(ds.antf)(a.tf||(a.tf={}))[ds.antf]=x.value;else (a.q||(a.q={}))[ds.anq]=x.value;
+  a.upd=Date.now();saveAN(800);}
+$("v-analise").addEventListener("input",anEdit);$("v-analise").addEventListener("change",anEdit);
+document.addEventListener("paste",e=>{
+  if(tab!=="analise")return;
+  const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==="file").map(i=>i.getAsFile()).filter(Boolean);
+  if(!fs.length)return;e.preventDefault();
+  const el=document.activeElement,c=el&&el.closest&&el.closest("[data-anid]"),a=c&&anP(c.dataset.anid);
+  if(!a){toast("Clique na caixa do tempo gráfico (H1, M10 ou M2) e cole de novo.");return;}
+  const t=(el.dataset&&el.dataset.antf)||"H1",k=(ANTF.find(z=>z[0]===t)||ANTF[0])[1];gUpload(k+"|"+a.id,fs);
+});
+
 // ---------- Perguntar ao Claude ----------
 let sampleFn=null,imgMax=0;const iaBusy={},iaCtl={};
 const fmtIA=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#{1,4}\s*(.+)$/gm,"<b>$1</b>");
@@ -3973,6 +4049,7 @@ function applyDoc(base,x){
   else if(base==="exerc")X={r:x.r||{},prat:x.prat||[]};
   else if(base==="replays")R={lista:x.lista||[]};
   else if(base==="obrig")OB={lista:x.lista||[],opc:x.opc||null,opcV:x.opcV||0};
+  else if(base==="analise")AN={lista:x.lista||[]};
   else if(base==="gatilhos")GT={lista:x.lista||[],mig:x.mig||0};
   else if(base==="indot")IO={lista:x.lista||[],opc:x.opc||null,opcV:x.opcV||0};
 }
