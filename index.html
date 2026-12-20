@@ -970,6 +970,15 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .gtv{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
 @media (max-width:900px){.gts{grid-template-columns:1fr}}
 .anl2{display:grid;gap:22px}
+.anbar2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.anat{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.anat>span{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-right:4px}
+.anat button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;padding:7px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-width:90px}
+.anat button.on{border-color:var(--accent);background:var(--accent);color:#140c04}
+.anat button.anadd{min-width:0;font-size:20px;line-height:1;padding:4px 12px;color:var(--accent)}
+.anat input{background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:7px 10px;font:inherit;color:var(--fg);width:130px}
+.anft .anhr input{width:110px}
+.anrow{display:flex;gap:18px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .ani2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 .anbox{display:grid;grid-template-rows:auto 1fr;background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
 .anbox:focus-within{border-color:var(--accent)}
@@ -1676,7 +1685,7 @@ body{font-size:15px;font-weight:400}
     <div class="ob">
       <div class="obtop"><a class="btn sm ghost" href="#inicio" title="Voltar para o início">‹ Início</a>
         <div><small>Estudo do dia</small><h2>Análise</h2></div></div>
-      <div class="gtbar"><button class="btn pri" data-annew>+ Nova análise</button></div>
+      <div class="anbar2"><div class="anat" id="ana-at"></div><button class="btn pri" data-annew>+ Nova análise</button></div>
       <div class="anl2" id="ana-list"></div>
     </div>
   </section>
@@ -3728,6 +3737,13 @@ const saveAN=(d=300)=>write("analise",()=>AN,d);
 const ANTF=[["H1","A"],["M10","B"],["M2","C"]];
 const ANQ=["Onde foi o fechamento da OPB?","Até onde chegou no 1º movimento pós OPB?","Depois que tocou no 61,8 retraiu?","Saiu da extremidade?","Qual a estrutura anterior?","Após 38,2 chegou no alvo?"];
 const anP=id=>AN.lista.find(x=>x.id===id);
+// ativos: lista pessoal em AN.ativos; o escolhido fica neste navegador (ana-at); análises antigas sem ativo contam como o 1º
+const ANAT0=["XAU/USD","JP225","BTC"];let anAt="",anAdd=false;try{anAt=localStorage.getItem("ana-at")||"";}catch(_){}
+const anAts=()=>{if(!Array.isArray(AN.ativos)||!AN.ativos.length)AN.ativos=ANAT0.slice();return AN.ativos;};
+const anCur=()=>{const l=anAts();if(!l.includes(anAt))anAt=l[0];return anAt;};
+const anAtv=a=>a.ativo||anAts()[0];
+function anAtBar(){const c=anCur();$("ana-at").innerHTML=`<span>Ativo:</span>${anAts().map(t=>`<button class="${t===c?"on":""}" data-anat="${esc(t)}" aria-pressed="${t===c}">${esc(t)}</button>`).join("")}${anAdd?`<input id="ana-novo" maxlength="20" placeholder="Novo ativo" aria-label="Novo ativo"><button class="btn sm" data-anok>Adicionar</button>`:`<button class="anadd" data-anadd title="Adicionar ativo" aria-label="Adicionar ativo">+</button>`}`;}
+function anNovoAt(){const i=$("ana-novo"),v=(i&&i.value||"").trim().toUpperCase();anAdd=false;if(v){const l=anAts();if(!l.includes(v))l.push(v);anAt=v;try{localStorage.setItem("ana-at",v);}catch(_){}saveAN(0);}renderAn();}
 const anIso=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 function anItem(a){const ar=armed==="an"+a.id,tf=a.tf||(a.tf={}),q=a.q||(a.q={}),fo=a.fo||(a.fo={});
   const qs=i=>`<label>${esc(ANQ[i])}<input data-anq="${i}" value="${esc(q[i]||"")}" maxlength="300"></label>`;
@@ -3737,19 +3753,23 @@ function anItem(a){const ar=armed==="an"+a.id,tf=a.tf||(a.tf={}),q=a.q||(a.q={})
     <div class="anpr" style="grid-column:3;grid-row:${i+1}"><b>Prints ${t} +</b>${galHTML(k,a.id,fo[t]||(fo[t]=[]),"Print "+t)}</div>`).join("")}
     <div class="anq" style="grid-column:1;grid-row:4">${[0,1,2].map(qs).join("")}</div>
     <div class="anq" style="grid-column:2;grid-row:4">${[3,4,5].map(qs).join("")}</div>
-    <div class="anft" style="grid-column:3;grid-row:4"><button class="btn sm ghost obdel ${ar?"arm":""}" data-andel="${a.id}">${ar?"Apagar esta análise?":"Apagar"}</button><label>Data<input type="date" data-anf="data" value="${esc(a.data||"")}"></label></div>
+    <div class="anft" style="grid-column:3;grid-row:4"><button class="btn sm ghost obdel ${ar?"arm":""}" data-andel="${a.id}">${ar?"Apagar esta análise?":"Apagar"}</button><div class="anrow"><label class="anhr">Horário da OPB do H1<input type="time" data-anf="hr" value="${esc(a.hr||"")}"></label><label>Data<input type="date" data-anf="data" value="${esc(a.data||"")}"></label></div></div>
   </article>`;}
-function renderAn(){const l=AN.lista.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.cr||0)-(a.cr||0));
-  $("ana-list").innerHTML=l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise ainda. Clique em “+ Nova análise”.</p>`;}
+function renderAn(){anAtBar();const cur=anCur(),l=AN.lista.filter(a=>anAtv(a)===cur).sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.cr||0)-(a.cr||0));
+  $("ana-list").innerHTML=l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise de ${esc(cur)} ainda. Clique em “+ Nova análise”.</p>`;if(anAdd){const n=$("ana-novo");if(n)n.focus();}}
 $("v-analise").addEventListener("click",e=>{const x=e.target;
-  if(x.closest("[data-annew]")){armed=null;const a={id:uid(),data:anIso(),res:"",tf:{},q:{},fo:{},cr:Date.now()};AN.lista.push(a);saveAN(0);renderAn();const el=$("ana-"+a.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const at=x.closest("[data-anat]");if(at){anAt=at.dataset.anat;anAdd=false;try{localStorage.setItem("ana-at",anAt);}catch(_){}renderAn();return;}
+  if(x.closest("[data-anadd]")){anAdd=true;renderAn();return;}
+  if(x.closest("[data-anok]")){anNovoAt();return;}
+  if(x.closest("[data-annew]")){armed=null;const a={id:uid(),ativo:anCur(),data:anIso(),hr:"",res:"",tf:{},q:{},fo:{},cr:Date.now()};AN.lista.push(a);saveAN(0);renderAn();const el=$("ana-"+a.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
   const dl=x.closest("[data-andel]");if(dl){const id=dl.dataset.andel;if(armed!=="an"+id){armed="an"+id;renderAn();return;}armed=null;
     const i=AN.lista.findIndex(a=>a.id===id);if(i>=0){const a=AN.lista[i];AN.lista.splice(i,1);saveAN(0);if(typeof assets!=="undefined"&&assets)Object.values(a.fo||{}).flat().forEach(f=>assets.delete(f.id).catch(()=>{}));}
     renderAn();toast("Análise apagada.",true);}
 });
 function anEdit(e){const x=e.target,ds=x.dataset||{};if(!ds.anf&&!ds.antf&&ds.anq==null)return;const c=x.closest("[data-anid]"),a=c&&anP(c.dataset.anid);if(!a)return;
-  if(ds.anf==="data"){if(e.type!=="change")return;a.data=x.value;}else if(ds.anf)a[ds.anf]=x.value;else if(ds.antf)(a.tf||(a.tf={}))[ds.antf]=x.value;else (a.q||(a.q={}))[ds.anq]=x.value;
+  if(ds.anf==="data"||ds.anf==="hr"){if(e.type!=="change")return;a[ds.anf]=x.value;}else if(ds.anf)a[ds.anf]=x.value;else if(ds.antf)(a.tf||(a.tf={}))[ds.antf]=x.value;else (a.q||(a.q={}))[ds.anq]=x.value;
   a.upd=Date.now();saveAN(800);}
+$("v-analise").addEventListener("keydown",e=>{if(e.target.id!=="ana-novo")return;if(e.key==="Enter"){e.preventDefault();anNovoAt();}if(e.key==="Escape"){anAdd=false;renderAn();}});
 $("v-analise").addEventListener("input",anEdit);$("v-analise").addEventListener("change",anEdit);
 document.addEventListener("paste",e=>{
   if(tab!=="analise")return;
@@ -4049,7 +4069,7 @@ function applyDoc(base,x){
   else if(base==="exerc")X={r:x.r||{},prat:x.prat||[]};
   else if(base==="replays")R={lista:x.lista||[]};
   else if(base==="obrig")OB={lista:x.lista||[],opc:x.opc||null,opcV:x.opcV||0};
-  else if(base==="analise")AN={lista:x.lista||[]};
+  else if(base==="analise")AN={lista:x.lista||[],ativos:x.ativos||null};
   else if(base==="gatilhos")GT={lista:x.lista||[],mig:x.mig||0};
   else if(base==="indot")IO={lista:x.lista||[],opc:x.opc||null,opcV:x.opcV||0};
 }
