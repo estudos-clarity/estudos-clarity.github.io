@@ -988,7 +988,9 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .anres{grid-column:1;grid-row:1/4}
 .anres textarea{height:100%;min-height:300px;resize:none}
 .anpr{display:grid;align-content:start;background:#0d0b09;border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0}
-.anpr>b{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:0 2px 6px}
+.anprh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 2px 6px}
+.anprh b{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.anpr.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .anpr .gal{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .anpr .ph img{object-fit:contain;background:#0d0b09}
 .anpr .leg{display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:5px 8px;font-size:13px;min-height:30px}
@@ -3751,14 +3753,24 @@ function anItem(a){const ar=armed==="an"+a.id,tf=a.tf||(a.tf={}),q=a.q||(a.q={})
   return `<article class="ani2" id="ana-${a.id}" data-anid="${a.id}">
     <div class="anbox anres"><b>Resumo do dia</b><textarea data-anf="res" placeholder="Como foi o dia" aria-label="Resumo do dia">${esc(a.res||"")}</textarea></div>
     ${ANTF.map(([t,k],i)=>`<div class="anbox" style="grid-column:2;grid-row:${i+1}"><b>${t}</b><textarea data-antf="${t}" placeholder="O que vi no ${t}" aria-label="${t}">${esc(tf[t]||"")}</textarea></div>
-    <div class="anpr" style="grid-column:3;grid-row:${i+1}"><b>Prints ${t} +</b>${galHTML(k,a.id,fo[t]||(fo[t]=[]),"Print "+t)}</div>`).join("")}
+    <div class="anpr ${anSlot&&anSlot.id===a.id&&anSlot.k===k?"sel":""}" data-anslot="${k}" style="grid-column:3;grid-row:${i+1}"><div class="anprh"><b>Prints ${t} +</b><button class="btn sm" data-anpaste="${k}" title="Colar o print que você copiou neste quadro">📋 Colar print</button></div>${galHTML(k,a.id,fo[t]||(fo[t]=[]),"Print "+t)}</div>`).join("")}
     <div class="anq" style="grid-column:1;grid-row:4">${[0,1,2].map(qs).join("")}</div>
     <div class="anq" style="grid-column:2;grid-row:4">${[3,4,5].map(qs).join("")}</div>
     <div class="anft" style="grid-column:3;grid-row:4"><button class="btn sm ghost obdel ${ar?"arm":""}" data-andel="${a.id}">${ar?"Apagar esta análise?":"Apagar"}</button><div class="anrow"><label class="anhr">Horário da OPB do H1<input type="time" data-anf="hr" value="${esc(a.hr||"")}"></label><label>Data<input type="date" data-anf="data" value="${esc(a.data||"")}"></label></div></div>
   </article>`;}
 function renderAn(){anAtBar();const cur=anCur(),l=AN.lista.filter(a=>anAtv(a)===cur).sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.cr||0)-(a.cr||0));
   $("ana-list").innerHTML=l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise de ${esc(cur)} ainda. Clique em “+ Nova análise”.</p>`;if(anAdd){const n=$("ana-novo");if(n)n.focus();}}
+let anSlot=null;
+function anMark(id,k){anSlot={id,k,t:Date.now()};document.querySelectorAll("#v-analise .anpr.sel").forEach(el=>el.classList.remove("sel"));const el=document.querySelector(`#ana-${id} [data-anslot="${k}"]`);if(el)el.classList.add("sel");}
+async function anColar(id,k){anMark(id,k);
+  try{if(!navigator.clipboard||!navigator.clipboard.read)throw 0;const its=await navigator.clipboard.read(),fs=[];
+    for(const it of its){const ty=it.types.find(t=>t.startsWith("image/"));if(ty){const bl=await it.getType(ty);fs.push(new File([bl],"print."+(ty.split("/")[1]||"png"),{type:ty}));}}
+    if(!fs.length){toast("Não achei imagem copiada. Copie o print e clique em Colar de novo, ou aperte Ctrl+V agora.");return;}
+    gUpload(k+"|"+id,fs);}
+  catch(_){toast("Agora aperte Ctrl+V: o print vai para este quadro.");}}
 $("v-analise").addEventListener("click",e=>{const x=e.target;
+  const cp=x.closest("[data-anpaste]");if(cp){const c=cp.closest("[data-anid]");if(c)anColar(c.dataset.anid,cp.dataset.anpaste);return;}
+  {const sl=x.closest("[data-anslot]"),c=sl&&sl.closest("[data-anid]");if(sl&&c)anMark(c.dataset.anid,sl.dataset.anslot);}
   const at=x.closest("[data-anat]");if(at){anAt=at.dataset.anat;anAdd=false;try{localStorage.setItem("ana-at",anAt);}catch(_){}renderAn();return;}
   if(x.closest("[data-anadd]")){anAdd=true;renderAn();return;}
   if(x.closest("[data-anok]")){anNovoAt();return;}
@@ -3776,9 +3788,12 @@ document.addEventListener("paste",e=>{
   if(tab!=="analise")return;
   const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==="file").map(i=>i.getAsFile()).filter(Boolean);
   if(!fs.length)return;e.preventDefault();
-  const el=document.activeElement,c=el&&el.closest&&el.closest("[data-anid]"),a=c&&anP(c.dataset.anid);
-  if(!a){toast("Clique na caixa do tempo gráfico (H1, M10 ou M2) e cole de novo.");return;}
-  const t=(el.dataset&&el.dataset.antf)||"H1",k=(ANTF.find(z=>z[0]===t)||ANTF[0])[1];gUpload(k+"|"+a.id,fs);
+  const el=document.activeElement,c=el&&el.closest&&el.closest("[data-anid]");
+  // 1º o quadro de prints escolhido (clique ou botão Colar); senão a caixa de texto do tempo em que está o cursor
+  if(anSlot&&anP(anSlot.id)&&(!c||c.dataset.anid===anSlot.id)&&!(el&&el.dataset&&el.dataset.antf)){gUpload(anSlot.k+"|"+anSlot.id,fs);return;}
+  const a=c&&anP(c.dataset.anid);
+  if(!a){toast("Clique no botão Colar print do quadro (H1, M10 ou M2).");return;}
+  const t=(el.dataset&&el.dataset.antf)||"H1",k=(ANTF.find(z=>z[0]===t)||ANTF[0])[1];anMark(a.id,k);gUpload(k+"|"+a.id,fs);
 });
 
 // ---------- Perguntar ao Claude ----------
