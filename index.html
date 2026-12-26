@@ -1775,7 +1775,7 @@ body{font-size:15px;font-weight:400}
           <span class="siminfo" id="sim-info">Nenhum arquivo carregado.</span>
           <button class="btn sm ghost" id="sim-adel">Apagar este ativo</button>
         </div>
-        <p class="simhelp"><b>MetaTrader 5:</b> aperte Ctrl+U (Símbolos), abra a aba <b>Barras</b>, escolha o ativo, o tempo <b>M5</b> e as datas, clique em <b>Solicitar</b> e depois em <b>Exportar barras</b>. Aqui, escreva o nome do ativo e carregue o arquivo salvo.</p>
+        <p class="simhelp"><b>MetaTrader 5:</b> aperte Ctrl+U (Símbolos), abra a aba <b>Barras</b>, escolha o ativo, o tempo <b>M5</b> (ou <b>M1</b>, que libera o M2) e as datas, clique em <b>Solicitar</b> e depois em <b>Exportar barras</b>. Aqui, escreva o nome do ativo e carregue o arquivo salvo.</p>
         <div class="simpaste" id="sim-paste" hidden>
           <p>No Profit, clique em <b>Exportar › Copiar estudos para o Excel</b>. Depois clique na caixa abaixo e aperte <b>Ctrl+V</b>. Puxe bastante histórico no Profit antes de copiar.</p>
           <textarea id="sim-ptxt" rows="5" placeholder="Cole aqui os dados copiados do Profit (Ctrl+V)"></textarea>
@@ -4488,7 +4488,7 @@ async function restauraOPB(){
 (()=>{
 const $=id=>document.getElementById(id);
 const LS="cs-sim-v1";
-const TFS=[["m1","M1",1],["m5","M5",5],["m10","M10",10],["m15","M15",15],["m30","M30",30],["h1","H1",60],["h4","H4",240],["d","Diário",0],["s","Semanal",0],["mo","Mensal",0]];
+const TFS=[["m1","M1",1],["m2","M2",2],["m5","M5",5],["m10","M10",10],["m15","M15",15],["m30","M30",30],["h1","H1",60],["h4","H4",240],["d","Diário",0],["s","Semanal",0],["mo","Mensal",0]];
 let B=[],BD=[],base=5,cur=-1,tool="",drw=[],pend=null,timer=null,meta={},sel=-1,arm=0,dual=false,boOn=true,unit="R$",mag=false;
 const mods={shift:false,alt:false};
 let pos={q:0,avg:0},orders=[],trades=[],realized=0,hist=[];
@@ -4500,7 +4500,9 @@ let sty={h:{c:"#d9b36c",ls:0,w:2},rect:{c:"#8c8c8c",ls:0,w:1},fib:{c:"#bdbdbd",l
 const toastF=(m,ok)=>{const t=document.getElementById("toast");if(!t)return;t.textContent=m;t.className="toast"+(ok?" good":"");t.hidden=false;clearTimeout(toastF.t);toastF.t=setTimeout(()=>t.hidden=true,3200);};
 const fmt=n=>n==null||!isFinite(n)?"–":n.toLocaleString("pt-BR",{maximumFractionDigits:meta.dec==null?2:Math.max(meta.dec,0),minimumFractionDigits:meta.dec||0});
 const fdt=t=>{const d=new Date(t);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});};
-const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
+// guarda a conta de cada bloco de 15 min: com candles de 1 min o replay chama isso centenas de milhares de vezes por passo
+let dkQ=NaN,dkD=0,dkM=0;const dkOf=t=>{const q=Math.floor(t/9e5);if(q!==dkQ){const d=new Date(q*9e5);dkQ=q;dkD=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();dkM=d.getHours()*60+d.getMinutes();}return q;};
+const dayKey=t=>{dkOf(t);return dkD;};
 
 // ---------- leitura do CSV do Profit (e de outros: MetaTrader, Excel) ----------
 // br=true: arquivo brasileiro (ponto separa milhar, vírgula separa decimal)
@@ -4552,7 +4554,7 @@ function interval(bs){const d=[];for(let i=1;i<Math.min(bs.length,500);i++){cons
 
 // ---------- tempos gráficos ----------
 function agg(list,keyF){const out=[];let k=null,b=null;for(const x of list){const kk=keyF(x.t);if(kk!==k){if(b)out.push(b);k=kk;b={t:x.t,o:x.o,h:x.h,l:x.l,c:x.c,v:x.v};}else{b.h=Math.max(b.h,x.h);b.l=Math.min(b.l,x.l);b.c=x.c;b.v+=x.v;}}if(b)out.push(b);return out;}
-const minOfDay=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes();};
+const minOfDay=t=>{const q=dkOf(t);return dkM+Math.floor((t-q*9e5)/6e4);};
 const wkKey=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();};
 const moKey=t=>{const d=new Date(t);return d.getFullYear()*100+d.getMonth();};
 function daily(){
@@ -4577,7 +4579,7 @@ function hOff(){const k=mkOf(meta.ativo);return k==="win"||k==="wdo"?(meta.off==
 function build(P){
   if(cur<0){P.bars=[];return;}
   if(!tfOk().some(t=>t[0]===P.tf))P.tf="m5";
-  const T=TFS.find(x=>x[0]===P.tf),v0=visB(),vis=T[2]&&T[2]<60?v0.filter(b=>!b.g):v0;let bars;
+  const T=TFS.find(x=>x[0]===P.tf),v0=visB(),vis=T[2]&&T[2]<60?(T[2]<=2&&!GM?v0.slice(-30000):v0).filter(b=>!b.g):v0;let bars;   // M1/M2 no replay: só o trecho recente, para cada passo sair rápido
   if(T[2]){const m=T[2];if(m<=base)bars=vis.map(b=>Object.assign({},b));else bars=agg(vis,t=>dayKey(t)*10000+Math.floor((m>=60?minOfDay(t)-hOff():minOfDay(t))/m));}
   else if(P.tf==="d")bars=daily();
   else if(P.tf==="s")bars=agg(daily(),wkKey);
@@ -5002,6 +5004,10 @@ function bdFit(r){if(!B.length||!r.bars.length)return null;const ref=B.find(b=>b
   for(let k=-4;k<=4;k++){if(!k)continue;const m=Math.pow(10,k);if(q*m>0.8&&q*m<1.25){r.bars.forEach(b=>{b.o*=m;b.h*=m;b.l*=m;b.c*=m;});return null;}}
   const nm=(AL.find(a=>a.id===curA)||{}).nome||"este ativo",d=new Date(ref.t).toLocaleDateString("pt-BR",{timeZone:"UTC"});
   return `Esse diário não parece de ${nm}. Em ${d} o diário fecha em ${db.c.toLocaleString("pt-BR",{maximumFractionDigits:2})} e o 5 min está em ${ref.c.toLocaleString("pt-BR",{maximumFractionDigits:2})}. Confira se o ativo selecionado é o certo.`;}
+// candles finos (M1) por cima dos de 5 min: antes do primeiro bloco completo e depois do último ficam os antigos
+function junta(v,n,ob,nb){if(!n.length)return v;const w=ob*60000,a=Math.ceil(n[0].t/w)*w,z=n[n.length-1].t;return v.filter(b=>b.t<a).concat(n.filter(b=>b.t>=a),v.filter(b=>b.t>z));}
+// o replay guarda o número do candle: depois da troca, aponta para o mesmo horário
+function remapCur(id,v,ob){try{const s=JSON.parse(localStorage.getItem(STK(id))||"null");if(!s||s.cur==null||s.cur<0||!v[s.cur])return;const fim=v[s.cur].t+ob*60000;let i=-1;while(i+1<B.length&&B[i+1].t<fim)i++;s.cur=i;localStorage.setItem(STK(id),JSON.stringify(s));}catch(_){}}
 async function loadMain(txt,nome,colado){const r=parseCSV(txt);const bi=interval(r.bars);
   const typed=$("sim-anome").value.trim(),name=(typed||r.ativo||(colado?"":nome)||"").toUpperCase();
   if(bi>=1440){// diário: junta ao ativo escolhido
@@ -5016,11 +5022,18 @@ async function loadMain(txt,nome,colado){const r=parseCSV(txt);const bi=interval
   const id=findA(nm);
   if(AL.some(a=>a.id===id)){// ativo já existe: soma os candles novos, mantém desenhos e onde parou
     if(id!==curA)await openAsset(id);
+    if(bi<base&&base<=5&&base%bi===0){// arquivo mais fino (ex.: M1 em cima do M5): troca o trecho e libera M1 e M2; desenhos e onde parou continuam
+      if(SALA)return toastF("Saia da sala antes de trocar os candles por "+bi+" min.");
+      if(B.length&&r.bars.length){const u=r.bars[r.bars.length-1],w=B.reduce((a,b)=>b.t<=u.t?b:a,B[0]),q=u.c/w.c;if(!(q>0.6&&q<1.6))return toastF(`Esses preços não parecem de ${nm}. Escolha o ativo certo no campo Ativo e tente de novo.`);}
+      stop();save();const v=B,ob=base;B=limpaB(junta(v,r.bars,ob,bi));base=bi;await saveData();remapCur(id,v,ob);curA=null;await openAsset(id);
+      $("sim-anome").value="";$("sim-dpanel").hidden=true;$("sim-dados").setAttribute("aria-expanded","false");
+      toastF(`${nm}: agora com candles de ${bi} min, até ${new Date(B[B.length-1].t).toLocaleDateString("pt-BR")}.`,true);return;}
     if(Math.abs(bi-base)>0.01)return toastF(`Esse arquivo é de ${bi} min, mas ${nm} está salvo em ${base} min.`);
     // preços muito diferentes do ativo escolhido: não mistura (ex.: WIN dentro do US30)
     if(B.length&&r.bars.length){const q=r.bars[r.bars.length-1].c/B[B.length-1].c;if(!(q>0.6&&q<1.6))return toastF(`Esses preços não parecem de ${nm}. Escolha o ativo certo no campo Ativo e tente de novo.`);}
     const mp=new Map(B.map(b=>[b.t,b]));const n0=B.length,last0=B.length?B[B.length-1].t:0;r.bars.forEach(b=>mp.set(b.t,b));
-    B=limpaB([...mp.values()].sort((a,b)=>a.t-b.t));const novos=B.length-n0;
+    const v0=B;B=limpaB([...mp.values()].sort((a,b)=>a.t-b.t));const novos=B.length-n0;
+    if(GM){remapCur(id,v0,base);cur=B.length-1;}else if(cur>=0&&v0[cur]){const tc=v0[cur].t;let i=-1;while(i+1<B.length&&B[i+1].t<=tc)i++;cur=i;}   // candles que entraram no meio não mudam o dia do replay
     await saveData();info();renderAtivos();$("sim-anome").value="";$("sim-dpanel").hidden=true;$("sim-dados").setAttribute("aria-expanded","false");refresh();
     toastF(novos>0?`${nm}: +${novos.toLocaleString("pt-BR")} candles novos, agora até ${new Date(B[B.length-1].t).toLocaleDateString("pt-BR")}.`:`${nm}: nada novo, os dados já iam até ${new Date(last0).toLocaleDateString("pt-BR")}.`,true);return;}
   if(curA)save();
@@ -5090,7 +5103,7 @@ async function carregaArqs(fs){if(!fs.length)return;if($("sim-anome").hidden)$("
   // vários arquivos (ex.: os do script ClarityExportar do MT5): cada um vai para o ativo do nome do arquivo
   if(fs.length>1)$("sim-anome").value="";const res=[];
   // diários por último: eles precisam do ativo de 5 min já criado
-  const dia=f=>/[_\s-](D1|D|DIA|DIARIO|DIÁRIO|DAILY)(\.|_|$)/i.test(f.name);fs=[...fs].sort((a,b)=>dia(a)-dia(b));
+  const dia=f=>/[_\s-](D1|D|DIA|DIARIO|DIÁRIO|DAILY)(\.|_|$)/i.test(f.name);const mi=f=>+((f.name.match(/_M(\d+)\./i)||[])[1]||0);fs=[...fs].sort((a,b)=>dia(a)-dia(b)||mi(b)-mi(a));
   for(const f of fs){
     if(/\.xlsx?$/i.test(f.name)){res.push(f.name+": é do Excel, use Colar dados");continue;}
     const nm=f.name.replace(/\.\w+$/,"").split(/[_\s-]/)[0];
@@ -5294,7 +5307,7 @@ async function salaCriar(){
   if(!await sInit())return;
   // a sala de cada pessoa tem sempre o mesmo código, então o convite e o link do Zoom servem para sempre
   const code=lsg("cs-sala-code")||Math.random().toString(36).slice(2,8).toUpperCase().replace(/[^A-Z0-9]/g,"X");lss("cs-sala-code",code);
-  const i0=Math.max(0,cur-1500),sl=B.slice(i0,Math.min(B.length,cur+3000)),bd=BD.filter(b=>b.t<=B[cur].t).slice(-400);
+  const kb=base<5?4:1,i0=Math.max(0,cur-1500*kb),sl=B.slice(i0,Math.min(B.length,cur+(base<5?9000:3000))),bd=BD.filter(b=>b.t<=B[cur].t).slice(-400);
   const nm=(AL.find(a=>a.id===curA)||{}).nome||meta.ativo||"Ativo";
   const re=!!(SALA&&SALA.host);if(re){sUnsub.forEach(u=>{try{u();}catch(_){}});sUnsub=[];clearInterval(sTick);sTick=null;}
   SALA={code,host:true,off:i0};
@@ -5612,14 +5625,17 @@ async function atvPull2(){
     if(F.dona&&(+lsg("cs-atv-del-"+id)||0)>=(x.upd||0))continue;   // a dona excluiu agora (a turma sempre recebe de novo)
     try{
       let bars=[];for(let i=0;i<x.partes;i++){const p=await F.db.doc(`ativos/${id}/p/${i}`).get();if(p.exists)bars=bars.concat(sDec(p.data().x));}
-      const loc=await idb.get(id).catch(()=>null),mB=new Map(),mD=new Map();
-      (loc?unpack(loc.B):[]).forEach(b=>mB.set(b.t,b));bars.forEach(b=>mB.set(b.t,b));
+      const loc=await idb.get(id).catch(()=>null),mB=new Map(),mD=new Map(),fino=!!(loc&&(loc.B||[]).length&&(x.base||5)<(loc.base||5));
+      if(fino&&SALA)continue;   // no meio de uma sala não troca os candles: pega na próxima vez
+      if(fino&&id===curA){stop();save();}
+      (loc&&!fino?unpack(loc.B):[]).forEach(b=>mB.set(b.t,b));bars.forEach(b=>mB.set(b.t,b));
       (loc?unpack(loc.BD):[]).forEach(b=>mD.set(b.t,b));sDec(x.bd).forEach(b=>mD.set(b.t,b));
       const srt=m=>[...m.values()].sort((a,b)=>a.t-b.t);
       await idb.set(id,{B:pack(srt(mB)),BD:pack(srt(mD)),base:x.base||5,meta:{...((loc&&loc.meta)||{}),...(x.meta||{})}});
       if(!AL.some(a=>a.id===id))AL.push({id,nome:x.nome||id});
       lss("cs-atv-"+id,String(x.upd||Date.now()));if(F.dona)lss("cs-atv-sig-"+id,atvSig(await idb.get(id).catch(()=>null)));
-      mudou=true;if(id===curA)reabre=true;
+      if(fino){const g=B;B=limpaB(srt(mB));remapCur(id,unpack(loc.B),loc.base||5);B=g;}
+      mudou=true;if(id===curA){if(fino){curA=null;await openAsset(id);}else reabre=true;}
     }catch(e){console.error("[ativos] baixar "+id,e);}
   }
   if(mudou){saveUI();renderAtivos();if(!curA&&AL.length)await openAsset(AL[0].id);else if(reabre)await openAsset(curA);}
