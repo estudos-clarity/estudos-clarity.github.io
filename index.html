@@ -975,6 +975,7 @@ body.homepg .capa-top img{height:clamp(150px,15vw,250px);object-fit:cover;object
 .anat>span{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-right:4px}
 .anat button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;padding:7px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-width:90px}
 .anat button.on{border-color:var(--accent);background:var(--accent);color:#140c04}
+.antop{display:flex;align-items:center;gap:28px;flex-wrap:wrap}.antm button{min-width:110px}
 .anat button.anadd{min-width:0;font-size:20px;line-height:1;padding:4px 12px;color:var(--accent)}
 .anat input{background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:7px 10px;font:inherit;color:var(--fg);width:130px}
 .anft .anhr input{width:110px}
@@ -1699,7 +1700,7 @@ body{font-size:15px;font-weight:400}
   <section id="v-analise" hidden>
     <div class="ob">
       <div class="obtop"><a class="btn sm ghost" href="#inicio" title="Voltar para o início">‹ Início</a>
-        <div><small>Estudo do dia</small><h2>Análise</h2></div></div>
+        <div class="antop"><div><small>Estudo do dia</small><h2>Análise</h2></div><div class="anat antm" id="ana-tm"></div></div></div>
       <div class="anbar2"><div class="anat" id="ana-at"></div><button class="btn pri" data-annew>+ Nova análise</button></div>
       <div class="anl2" id="ana-list"></div>
     </div>
@@ -3294,7 +3295,7 @@ function galOf(k,id){
   if(k==="d"){const c=D.casos.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveD(d);}};}
   if(k==="p"){const c=X.prat.find(x=>x.id===id);return c&&{f:c.fotos||(c.fotos=[]),save:d=>{c.upd=Date.now();saveX(d);}};}
   if(k==="D"){const a=anP(id);return a&&{f:a.fd||(a.fd=[]),save:d=>{a.upd=Date.now();saveAN(d);}};}
-  if(k==="A"||k==="B"||k==="C"){const a=anP(id),t=(ANTF.find(z=>z[1]===k)||[])[0];if(!a||!t)return null;const fo=a.fo||(a.fo={});return {f:fo[t]||(fo[t]=[]),save:d=>{a.upd=Date.now();saveAN(d);}};}
+  if(k==="A"||k==="B"||k==="C"){const a=anP(id),t=a&&(anTF(a).find(z=>z[1]===k)||[])[0];if(!a||!t)return null;const fo=a.fo||(a.fo={});return {f:fo[t]||(fo[t]=[]),save:d=>{a.upd=Date.now();saveAN(d);}};}
   if(k==="j"||k==="J"){const g=gtP(id),c=k==="j"?"fotos":"fotos2";return g&&{f:g[c]||(g[c]=[]),save:d=>{g.upd=Date.now();saveGT(d);}};}
   if(k==="y"||k==="w"){const [pid,n]=id.split("_"),p=IO.lista.find(x=>x.id===pid),o=p&&p.ops&&p.ops[+n],c=k==="y"?"fotos":"fotos2";return o&&{f:o[c]||(o[c]=[]),save:d=>{p.upd=Date.now();saveIO(d);}};}
   if(k==="o"||k==="q"){const [pid,n]=id.split("_"),p=OB.lista.find(x=>x.id===pid),o=p&&p.ops&&p.ops[+n],c=k==="o"?"fotos":"fotos2";return o&&{f:o[c]||(o[c]=[]),save:d=>{p.upd=Date.now();saveOB(d);}};}
@@ -3753,6 +3754,16 @@ const saveAN=(d=300)=>write("analise",()=>AN,d);
 const ANTF=[["H1","A"],["M10","B"],["M2","C"]];
 const ANQ=["Onde foi o fechamento da OPB?","Até onde chegou no 1º movimento pós OPB?","Depois que tocou no 61,8 retraiu?","Saiu da extremidade?","Qual a estrutura anterior?","Após 38,2 chegou no alvo?"];
 const anP=id=>AN.lista.find(x=>x.id===id);
+// temas: OPB (perguntas fixas, H1/M10/M2) e os outros (sem perguntas, Diário/M30/M5, só data); análises antigas = OPB
+const ANTF2=[["Diário","A"],["M30","B"],["M5","C"]];
+const ANTM0=["OPB","Fechamento do dia anterior"];let anTm="",anTAdd=false;try{anTm=localStorage.getItem("ana-tm")||"";}catch(_){}
+const anTms=()=>{if(!Array.isArray(AN.temas)||!AN.temas.length)AN.temas=ANTM0.slice();return AN.temas;};
+const anTmCur=()=>{const l=anTms();if(!l.includes(anTm))anTm=l[0];return anTm;};
+const anTema=a=>a.tema||"OPB";
+const anOPB=a=>anTema(a)==="OPB";
+const anTF=a=>anOPB(a)?ANTF:ANTF2;
+function anTmBar(){const c=anTmCur();$("ana-tm").innerHTML=`${anTms().map(t=>`<button class="${t===c?"on":""}" data-antm="${esc(t)}" aria-pressed="${t===c}">${esc(t)}</button>`).join("")}${anTAdd?`<input id="ana-tnovo" maxlength="40" placeholder="Novo tema" aria-label="Novo tema"><button class="btn sm" data-antok>Adicionar</button>`:`<button class="anadd" data-antadd title="Adicionar tema" aria-label="Adicionar tema">+</button>`}`;}
+function anNovoTm(){const i=$("ana-tnovo"),v=(i&&i.value||"").trim();anTAdd=false;if(v){const l=anTms();if(!l.includes(v))l.push(v);anTm=v;try{localStorage.setItem("ana-tm",v);}catch(_){}saveAN(0);}renderAn();}
 // ativos: lista pessoal em AN.ativos; o escolhido fica neste navegador (ana-at); análises antigas sem ativo contam como o 1º
 const ANAT0=["XAU/USD","JP225","BTC"];let anAt="",anAdd=false;try{anAt=localStorage.getItem("ana-at")||"";}catch(_){}
 const anAts=()=>{if(!Array.isArray(AN.ativos)||!AN.ativos.length)AN.ativos=ANAT0.slice();return AN.ativos;};
@@ -3761,22 +3772,22 @@ const anAtv=a=>a.ativo||anAts()[0];
 function anAtBar(){const c=anCur();$("ana-at").innerHTML=`<span>Ativo:</span>${anAts().map(t=>`<button class="${t===c?"on":""}" data-anat="${esc(t)}" aria-pressed="${t===c}">${esc(t)}</button>`).join("")}${anAdd?`<input id="ana-novo" maxlength="20" placeholder="Novo ativo" aria-label="Novo ativo"><button class="btn sm" data-anok>Adicionar</button>`:`<button class="anadd" data-anadd title="Adicionar ativo" aria-label="Adicionar ativo">+</button>`}`;}
 function anNovoAt(){const i=$("ana-novo"),v=(i&&i.value||"").trim().toUpperCase();anAdd=false;if(v){const l=anAts();if(!l.includes(v))l.push(v);anAt=v;try{localStorage.setItem("ana-at",v);}catch(_){}saveAN(0);}renderAn();}
 const anIso=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
-function anItem(a){const ar=armed==="an"+a.id,tf=a.tf||(a.tf={}),q=a.q||(a.q={}),fo=a.fo||(a.fo={});
+function anItem(a){const TF=anTF(a),op=anOPB(a),ar=armed==="an"+a.id,tf=a.tf||(a.tf={}),q=a.q||(a.q={}),fo=a.fo||(a.fo={});
   const qs=i=>`<div class="anqq"><span>${esc(ANQ[i])}</span><div class="anq2">${i===4?`<label style="grid-column:1/-1"><i>H1</i><textarea rows="1" data-anq="${i}" aria-label="${esc(ANQ[i])} H1">${esc(q[i]||"")}</textarea></label>`:`<label><i>M10</i><textarea rows="1" data-anq="${i}" aria-label="${esc(ANQ[i])} M10">${esc(q[i]||"")}</textarea></label><label><i>M2</i><textarea rows="1" data-anq="${i}b" aria-label="${esc(ANQ[i])} M2">${esc(q[i+"b"]||"")}</textarea></label>`}</div></div>`;
   return `<article class="ani2" id="ana-${a.id}" data-anid="${a.id}">
     <div class="anbox anres"><b>Resumo do dia</b><textarea data-anf="res" placeholder="Como foi o dia" aria-label="Resumo do dia">${esc(a.res||"")}</textarea>
       <div class="anpr anrp ${anSlot&&anSlot.id===a.id&&anSlot.k==="D"?"sel":""}" data-anslot="D"><div class="anprh"><b>Print de destaque</b></div>${galHTML("D",a.id,a.fd||(a.fd=[]),"Print de destaque")}<div class="anprf"><button class="btn sm anpb" data-anpaste="D" title="Colar o print copiado aqui">Colar</button></div></div></div>
-    ${ANTF.map(([t,k],i)=>`<div class="anbox" style="grid-column:2;grid-row:${i+1}"><b>${t}</b><textarea data-antf="${t}" placeholder="O que vi no ${t}" aria-label="${t}">${esc(tf[t]||"")}</textarea></div>
+    ${TF.map(([t,k],i)=>`<div class="anbox" style="grid-column:2;grid-row:${i+1}"><b>${t}</b><textarea data-antf="${t}" placeholder="O que vi no ${t}" aria-label="${t}">${esc(tf[t]||"")}</textarea></div>
     <div class="anpr ${anSlot&&anSlot.id===a.id&&anSlot.k===k?"sel":""}" data-anslot="${k}" style="grid-column:3;grid-row:${i+1}"><div class="anprh"><b>Prints ${t} +</b></div>${galHTML(k,a.id,fo[t]||(fo[t]=[]),"Print "+t)}<div class="anprf"><button class="btn sm anpb" data-anpaste="${k}" title="Colar o print copiado neste quadro">Colar</button></div></div>`).join("")}
-    <div class="anq" style="grid-column:1;grid-row:4">${[0,1,2].map(qs).join("")}</div>
-    <div class="anq" style="grid-column:2;grid-row:4">${[3,4,5].map(qs).join("")}</div>
-    <div class="anft" style="grid-column:3;grid-row:4"><button class="btn sm ghost obdel ${ar?"arm":""}" data-andel="${a.id}">${ar?"Apagar esta análise?":"Apagar"}</button><div class="anrow"><label class="anhr">Horário da OPB do H1<input type="time" data-anf="hr" value="${esc(a.hr||"")}"></label><label>Data<input type="date" data-anf="data" value="${esc(a.data||"")}"></label></div></div>
+    ${op?`<div class="anq" style="grid-column:1;grid-row:4">${[0,1,2].map(qs).join("")}</div>
+    <div class="anq" style="grid-column:2;grid-row:4">${[3,4,5].map(qs).join("")}</div>`:""}
+    <div class="anft" style="grid-column:3;grid-row:4"><button class="btn sm ghost obdel ${ar?"arm":""}" data-andel="${a.id}">${ar?"Apagar esta análise?":"Apagar"}</button><div class="anrow">${op?`<label class="anhr">Horário da OPB do H1<input type="time" data-anf="hr" value="${esc(a.hr||"")}"></label>`:""}<label>Data<input type="date" data-anf="data" value="${esc(a.data||"")}"></label></div></div>
   </article>`;}
 // caixas de texto crescem com o texto (sem barra de rolagem)
 function anFit(t){if(!t)return;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
 function anFitSoon(){requestAnimationFrame(()=>document.querySelectorAll("#ana-list textarea").forEach(anFit));}
-function renderAn(){anAtBar();const cur=anCur(),l=AN.lista.filter(a=>anAtv(a)===cur).sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.cr||0)-(a.cr||0));
-  anFitSoon();$("ana-list").innerHTML=l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise de ${esc(cur)} ainda. Clique em “+ Nova análise”.</p>`;if(anAdd){const n=$("ana-novo");if(n)n.focus();}}
+function renderAn(){anAtBar();anTmBar();const cur=anCur(),tm=anTmCur(),l=AN.lista.filter(a=>anAtv(a)===cur&&anTema(a)===tm).sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.cr||0)-(a.cr||0));
+  anFitSoon();$("ana-list").innerHTML=l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise de ${esc(tm)} em ${esc(cur)} ainda. Clique em “+ Nova análise”.</p>`;if(anAdd){const n=$("ana-novo");if(n)n.focus();}if(anTAdd){const n=$("ana-tnovo");if(n)n.focus();}}
 let anSlot=null;
 function anMark(id,k){anSlot={id,k,t:Date.now()};document.querySelectorAll("#v-analise .anpr.sel").forEach(el=>el.classList.remove("sel"));const el=document.querySelector(`#ana-${id} [data-anslot="${k}"]`);if(el)el.classList.add("sel");}
 async function anColar(id,k){anMark(id,k);
@@ -3791,7 +3802,10 @@ $("v-analise").addEventListener("click",e=>{const x=e.target;
   const at=x.closest("[data-anat]");if(at){anAt=at.dataset.anat;anAdd=false;try{localStorage.setItem("ana-at",anAt);}catch(_){}renderAn();return;}
   if(x.closest("[data-anadd]")){anAdd=true;renderAn();return;}
   if(x.closest("[data-anok]")){anNovoAt();return;}
-  if(x.closest("[data-annew]")){armed=null;const a={id:uid(),ativo:anCur(),data:anIso(),hr:"",res:"",tf:{},q:{},fo:{},cr:Date.now()};AN.lista.push(a);saveAN(0);renderAn();const el=$("ana-"+a.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const tmb=x.closest("[data-antm]");if(tmb){anTm=tmb.dataset.antm;anTAdd=false;try{localStorage.setItem("ana-tm",anTm);}catch(_){}renderAn();return;}
+  if(x.closest("[data-antadd]")){anTAdd=true;renderAn();return;}
+  if(x.closest("[data-antok]")){anNovoTm();return;}
+  if(x.closest("[data-annew]")){armed=null;const a={id:uid(),ativo:anCur(),tema:anTmCur(),data:anIso(),hr:"",res:"",tf:{},q:{},fo:{},cr:Date.now()};AN.lista.push(a);saveAN(0);renderAn();const el=$("ana-"+a.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
   const dl=x.closest("[data-andel]");if(dl){const id=dl.dataset.andel;if(armed!=="an"+id){armed="an"+id;renderAn();return;}armed=null;
     const i=AN.lista.findIndex(a=>a.id===id);if(i>=0){const a=AN.lista[i];AN.lista.splice(i,1);saveAN(0);if(typeof assets!=="undefined"&&assets)Object.values(a.fo||{}).flat().forEach(f=>assets.delete(f.id).catch(()=>{}));}
     renderAn();toast("Análise apagada.",true);}
@@ -3799,7 +3813,7 @@ $("v-analise").addEventListener("click",e=>{const x=e.target;
 function anEdit(e){const x=e.target,ds=x.dataset||{};if(x.tagName==="TEXTAREA"&&x.closest("#ana-list"))anFit(x);if(!ds.anf&&!ds.antf&&ds.anq==null)return;const c=x.closest("[data-anid]"),a=c&&anP(c.dataset.anid);if(!a)return;
   if(ds.anf==="data"||ds.anf==="hr"){if(e.type!=="change")return;a[ds.anf]=x.value;}else if(ds.anf)a[ds.anf]=x.value;else if(ds.antf)(a.tf||(a.tf={}))[ds.antf]=x.value;else (a.q||(a.q={}))[ds.anq]=x.value;
   a.upd=Date.now();saveAN(800);}
-$("v-analise").addEventListener("keydown",e=>{if(e.target.id!=="ana-novo")return;if(e.key==="Enter"){e.preventDefault();anNovoAt();}if(e.key==="Escape"){anAdd=false;renderAn();}});
+$("v-analise").addEventListener("keydown",e=>{const tn=e.target.id==="ana-tnovo";if(e.target.id!=="ana-novo"&&!tn)return;if(e.key==="Enter"){e.preventDefault();tn?anNovoTm():anNovoAt();}if(e.key==="Escape"){anAdd=false;anTAdd=false;renderAn();}});
 $("v-analise").addEventListener("input",anEdit);$("v-analise").addEventListener("change",anEdit);
 document.addEventListener("paste",e=>{
   if(tab!=="analise")return;
@@ -3809,8 +3823,8 @@ document.addEventListener("paste",e=>{
   // 1º o quadro de prints escolhido (clique ou botão Colar); senão a caixa de texto do tempo em que está o cursor
   if(anSlot&&anP(anSlot.id)&&(!c||c.dataset.anid===anSlot.id)&&!(el&&el.dataset&&el.dataset.antf)){gUpload(anSlot.k+"|"+anSlot.id,fs);return;}
   const a=c&&anP(c.dataset.anid);
-  if(!a){toast("Clique no botão Colar print do quadro (H1, M10 ou M2).");return;}
-  const t=(el.dataset&&el.dataset.antf)||"H1",k=(ANTF.find(z=>z[0]===t)||ANTF[0])[1];anMark(a.id,k);gUpload(k+"|"+a.id,fs);
+  if(!a){toast("Clique no botão Colar do quadro onde vai o print.");return;}
+  const TF=anTF(a),t=(el.dataset&&el.dataset.antf)||TF[0][0],k=(TF.find(z=>z[0]===t)||TF[0])[1];anMark(a.id,k);gUpload(k+"|"+a.id,fs);
 });
 
 // ---------- Perguntar ao Claude ----------
