@@ -3787,7 +3787,8 @@ function anItem(a){const TF=anTF(a),op=anOPB(a),ar=armed==="an"+a.id,tf=a.tf||(a
 function anFit(t){if(!t)return;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
 function anFitSoon(){requestAnimationFrame(()=>document.querySelectorAll("#ana-list textarea").forEach(anFit));}
 function renderAn(){anAtBar();anTmBar();const cur=anCur(),tm=anTmCur(),l=AN.lista.filter(a=>anAtv(a)===cur&&anTema(a)===tm).sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.cr||0)-(a.cr||0));
-  anFitSoon();$("ana-list").innerHTML=l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise de ${esc(tm)} em ${esc(cur)} ainda. Clique em “+ Nova análise”.</p>`;if(anAdd){const n=$("ana-novo");if(n)n.focus();}if(anTAdd){const n=$("ana-tnovo");if(n)n.focus();}}
+  anFitSoon();const turma=typeof anTurmaHTML==="function"?anTurmaHTML(cur,tm):"";if(typeof anTurmaBar==="function")anTurmaBar(tm);
+  $("ana-list").innerHTML=(l.length?l.map(anItem).join(""):`<p class="gtv">Nenhuma análise de ${esc(tm)} em ${esc(cur)} ainda. Clique em “+ Nova análise”.</p>`)+turma;if(anAdd){const n=$("ana-novo");if(n)n.focus();}if(anTAdd){const n=$("ana-tnovo");if(n)n.focus();}}
 let anSlot=null;
 function anMark(id,k){anSlot={id,k,t:Date.now()};document.querySelectorAll("#v-analise .anpr.sel").forEach(el=>el.classList.remove("sel"));const el=document.querySelector(`#ana-${id} [data-anslot="${k}"]`);if(el)el.classList.add("sel");}
 async function anColar(id,k){anMark(id,k);
@@ -4231,7 +4232,7 @@ function imgURL(id){
   if(!ME)return PIXEL();
   if(!IMG_PEND.has(id)){
     IMG_PEND.add(id);
-    const tries=["imgs/"+id,`users/${VIEW||ME}/imgs/${id}`];if(VIEW&&VIEW!==ME)tries.push(`users/${ME}/imgs/${id}`);
+    const tries=["imgs/"+id,`users/${VIEW||ME}/imgs/${id}`];(ANT_UIDS||[]).forEach(u=>tries.push(`users/${u}/imgs/${id}`));if(VIEW&&VIEW!==ME)tries.push(`users/${ME}/imgs/${id}`);
     (async()=>{for(const p of tries){try{const sn=await fdb.doc(p).get();const d=sn.exists&&sn.data().d;if(d){IMG.set(id,d);return;}}catch(_){}}IMG.set(id,"");})()
       .finally(()=>{IMG_PEND.delete(id);clearTimeout(imgT);imgT=setTimeout(()=>{if(busy())pendingRender=true;else render();},150);});
   }
@@ -4449,12 +4450,58 @@ function conectar(alvo){
   renderWho();render();verNoOts();
 }
 
+// ---------- Análise > OPB: análises compartilhadas com a turma ----------
+// quem compartilha: users/{uid}.anpub (a própria pessoa liga) ou a lista do item comum "an-pub" (a dona liga vendo os estudos da pessoa)
+var ANT={},ANTU={},ANT_UIDS=[];
+const anPubIt=()=>((typeof K!=="undefined"&&K&&K.itens)||[]).find(x=>x.id==="an-pub");
+function anTurmaSync(){if(!ME||!Array.isArray(USERS))return;
+  const s=new Set(USERS.filter(u=>u.anpub).map(u=>u.uid));((anPubIt()||{}).uids||[]).forEach(u=>s.add(u));
+  ANT_UIDS=[...s];
+  for(const u of Object.keys(ANTU))if(!s.has(u)){ANTU[u]();delete ANTU[u];delete ANT[u];}
+  for(const u of s)if(!ANTU[u])ANTU[u]=fdb.doc(`users/${u}/docs/analise`).onSnapshot(sn=>{ANT[u]=sn.exists?JSON.parse(JSON.stringify(sn.data()||{})):{};if(tab==="analise"){if(busy())pendingRender=true;else renderAn();}},e=>{console.error("[analise turma]",e);ANT[u]={};});
+}
+function anIsPub(u){return !!(((USERS||[]).find(x=>x.uid===u)||{}).anpub)||((anPubIt()||{}).uids||[]).includes(u);}
+function anTurmaBar(tm){if(!ME)return;
+  let b=$("ana-share");if(!b){b=document.createElement("button");b.id="ana-share";b.className="btn sm ghost";const nb=document.querySelector("#v-analise [data-annew]");nb.before(b);
+    b.addEventListener("click",anShareClick);}
+  const ro=VIEW!==ME,pode=tm==="OPB"&&(!ro||isOwn);b.hidden=!pode;if(!pode)return;
+  const on=anIsPub(VIEW);
+  b.textContent=on?(ro?`✓ Análises de OPB de ${nomeDe(VIEW)} compartilhadas com todos (parar)`:"✓ Minhas análises de OPB compartilhadas com todos (parar)"):(ro?`Compartilhar as análises de OPB de ${nomeDe(VIEW)} com todos`:"Compartilhar minhas análises de OPB com todos");
+}
+async function anShareClick(){
+  const on=anIsPub(VIEW);
+  try{
+    if(VIEW===ME){await fdb.doc(`users/${ME}`).set({anpub:!on},{merge:true});const u=USERS.find(x=>x.uid===ME);if(u)u.anpub=!on;}
+    const it0=anPubIt();
+    if(isOwn&&shCol&&(VIEW!==ME||(on&&it0&&(it0.uids||[]).includes(ME)))){let it=it0;if(!it){it={id:"an-pub",sys:1,nome:"_anpub_",uids:[],o:9e12+2};K.itens.push(it);}
+      const l=it.uids||[];it.uids=on?l.filter(u=>u!==VIEW):[...new Set([...l,VIEW])];saveK(0);}
+    else if(VIEW!==ME){toast("Só a dona pode compartilhar os estudos de outra pessoa.");return;}
+    anTurmaSync();renderAn();toast(on?"Pronto: essas análises de OPB não aparecem mais para a turma.":"Pronto: as análises de OPB agora aparecem para todos, na aba Análise > OPB.",true);
+  }catch(e){console.error(e);toast("Não consegui gravar. Tente de novo.");}
+}
+function anTurmaHTML(cur,tm){
+  if(tm!=="OPB"||!ME||!Array.isArray(ANT_UIDS))return "";anTurmaSync();
+  const out=[];
+  for(const u of ANT_UIDS){if(u===VIEW)continue;const d=ANT[u]||{},at0=(Array.isArray(d.ativos)&&d.ativos[0])||"XAU/USD";
+    (d.lista||[]).filter(a=>(a.tema||"OPB")==="OPB"&&(a.ativo||at0)===cur).forEach(a=>out.push({a,u}));}
+  if(!out.length)return "";
+  out.sort((x,y)=>(y.a.data||"").localeCompare(x.a.data||"")||(y.a.cr||0)-(x.a.cr||0));
+  return `<h3 class="anturh">Análises compartilhadas com a turma</h3>`+out.map(({a,u})=>`<div class="anro"><p class="anwho">Análise de <b>${esc(nomeDe(u))}</b></p>${anItem(a)}</div>`).join("");
+}
+fbStyle.textContent+=`
+.anturh{margin:26px 0 4px;font-family:var(--f-display);color:var(--accent);font-size:1.5rem}
+.anwho{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.anro{display:grid;gap:0}
+.anro .anpb,.anro [data-andel],.anro .addph,.anro [data-gdel],.anro [data-rm],.anro [data-del]{display:none!important}
+.anro textarea,.anro input{pointer-events:none}
+`;
+
 fauth.onAuthStateChanged(async u=>{
   if(!u){gate.hidden=false;return;}
   ME=u.uid;window.__FB.uid=ME;FULLNAME=u.displayName||"";MYNAME=(FULLNAME||"Aluno").split(" ")[0];gate.hidden=true;
   fdb.doc(`users/${ME}`).set({nome:FULLNAME||"Aluno",foto:u.photoURL||"",upd:Date.now(),turma:2},{merge:true}).catch(e=>console.error(e));
   if(unsubUsers)unsubUsers();
-  unsubUsers=fdb.collection("users").onSnapshot(qs=>{USERS=qs.docs.filter(d=>d.data().turma===2||d.id===ME).map(d=>({uid:d.id,nome:(d.data().apelido||d.data().nome||"Aluno")}));renderWho();},e=>console.error(e));
+  unsubUsers=fdb.collection("users").onSnapshot(qs=>{USERS=qs.docs.filter(d=>d.data().turma===2||d.id===ME).map(d=>({uid:d.id,nome:(d.data().apelido||d.data().nome||"Aluno"),anpub:!!d.data().anpub}));renderWho();if(tab==="analise"&&!busy())renderAn();else anTurmaSync();},e=>console.error(e));
   const docsOk=new Promise(r=>firstRes=r);
   conectar(ME);syncOts();
   const [dona]=await Promise.all([souDona(),docsOk]);
